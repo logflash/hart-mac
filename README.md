@@ -45,3 +45,17 @@ python app.py \
   --text_model_path models/Qwen2-VL-1.5B-Instruct \
   --shield_model_path models/shieldgemma-2b
 ```
+
+# Comparison w NVIDIA GPUs 
+On an NVIDIA GPU, in the original HART repo:
+```bash
+    python <path>/eval/compare_kernels_cuda_mps.py --mode reference --out hart_kernels_cuda.pt
+    python <path>/eval/compare_cuda_mps.py --mode record --out hart_cuda_reference.pt \
+      --model_path <...>/hart-0.7b-1024px/llm --text_model_path <...>/Qwen2-VL-1.5B-Instruct
+```
+On the Mac, in this repo:
+```bash
+    python eval/compare_kernels_cuda_mps.py --mode compare --ref hart_kernels_cuda.pt
+    python eval/compare_cuda_mps.py --mode replay --ref hart_cuda_reference.pt \
+      --model_path models/hart-0.7b-1024px/llm --text_model_path models/Qwen2-VL-1.5B-Instruct
+```

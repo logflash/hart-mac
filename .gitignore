@@ -170,3 +170,5 @@ models/
 __pycache__/
 .gitignore
 .gradio/certificate.pem
+*.pt
+samples/
