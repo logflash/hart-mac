@@ -56,7 +56,8 @@ def main(args):
     model.eval()
 
     if args.use_ema:
-        ema_model = copy.deepcopy(model)
+        # ema_model = copy.deepcopy(model)
+        ema_model = model
         ema_model.load_state_dict(
             # torch.load(os.path.join(args.model_path, "ema_model.bin"))
             torch.load(os.path.join(args.model_path, "ema_model.bin"), map_location="cpu")
@@ -115,6 +116,7 @@ def main(args):
                 args.use_llm_system_prompt,
             )
 
+            
             infer_func = (
                 ema_model.autoregressive_infer_cfg
                 if args.use_ema
