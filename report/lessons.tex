@@ -1,0 +1,111 @@
+\sloppy
+Each item below cost us time or would have silently corrupted a result. They are ordered roughly by
+how much they matter for anyone repeating this work.
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{HART's sampler is chaotic across scales, so pixel parity needs per-scale forcing.}
+  With every random draw injected from the reference (sampled ids, Gumbel noise, diffusion noise),
+  the fp32 MLX port matches scale~0 to $10^{-6}$ relative error, yet the final image is only
+  \FreePSNRMean{}\,dB from the reference. The error grows about $3\times$ per scale because each
+  scale's input is $\mathrm{softmax}((\ell(1+r)+g)/\tau)$ with $\tau$ as low as 0.033, which amplifies
+  logit differences about $58\times$. Feeding each scale the reference's previous-scale input
+  (\emph{strict} forcing) isolates per-scale error and recovers \ParityPSNRMin{}\,dB or better.
+  Consequence: any cross-platform or cross-precision comparison of HART \emph{must} be
+  distributional (KID/CLIP), as upstream's own CUDA fp16 vs.\ fp32 runs would diverge the same way.
+\item \textbf{The 250 padding states are precision-fragile, and HART attends to them.}
+  Upstream pads every prompt to 300 tokens and never masks padding inside HART's attention; its head
+  also takes a max over all 300 states. Real-token states survive fp16 and bf16 (cosine $\ge0.999$),
+  but padding states fall to cosine \PadCosFP{} (fp16) and \PadCosBF{} (bf16) against fp32. Upstream on
+  CUDA already runs Qwen2 under fp16 autocast, so fp16 text encoding is upstream-faithful, but this
+  also means \emph{trimming} padding is not output-preserving (Section~\ref{sec:opt}).
+\item \textbf{bf16 deviates far more than fp16 per step, yet no distribution shift is detected (N=150).} Teacher-forced,
+  the fp16 transformer keeps per-call logit KL $\le$\KLFPSixteenMax{} and top-1 agreement $\ge$\TopOneFPSixteenMin{},
+  while bf16 reaches KL \KLBFMax{} and top-1 \TopOneBFMin{} (its 8-bit mantissa, amplified by the sharp Gumbel-softmax).
+  On the 150-prompt quality test, however, bf16 is within noise of fp16. Since bf16 is also no faster on this GPU,
+  fp16 remains the default; parity and quality answer different questions, and both are needed.
+\item \textbf{PyTorch MPS gaps (torch 2.15), all confirmed.} (a) \code{F.interpolate(mode="area")}
+  to a non-divisor size (64$\to$27, 21, \dots) raises ``Adaptive pool MPS: input sizes must be
+  divisible''; (b) the diffusion schedule's float64 tables cannot be moved to MPS; (c) the sampling
+  \code{torch.Generator} must live on MPS (upstream creates it on CPU when CUDA is absent). Bicubic
+  upsampling, MPS generators and fp16 autocast all work.
+\item \textbf{Dependency conflict.} \code{mlx-lm} 0.32.2 requires \code{transformers}$\ge$5.7;
+  upstream HART subclasses \code{PreTrainedModel} against 4.42.2. We keep two environments
+  (\code{.venv} for MLX, \code{.venv-ref} for upstream PyTorch).
+\item \textbf{The ``Qwen2'' text-encoder checkpoint carries a 665M-parameter vision tower.}
+  \code{mit-han-lab/Qwen2-VL-1.5B-Instruct} declares \code{Qwen2ForCausalLM} but stores \code{visual.*}
+  weights (1.3\,GB in bf16) next to the 1,544M language parameters. HF's \code{AutoModel} silently ignores
+  them; \code{mlx-lm}'s strict loader refuses the checkpoint. We load only \code{model.*}, strictly.
+\item \textbf{A 380\,MB training-only tensor ships in the EMA checkpoint and is allocated at
+  inference.} \code{attn_bias_for_masking} ($9750^2$ fp32) is a persistent buffer, so upstream
+  allocates and loads it even though inference never reads it. The MLX converter drops it.
+\item \textbf{Recording intermediates from code that mutates in place.} Our first reference dump was
+  silently wrong: \code{Tensor.numpy()} shares memory, and upstream then applies \code{masked_fill_}
+  to the logits (top-$k$) and \code{add_} to $\hat f$. Every recorded $\hat f$ equalled the final one
+  and the logits contained $-\infty$. Always \code{.clone()} before recording.
+\item \textbf{\code{mlx-lm}'s Qwen2 forward uses a causal-only mask.} Real-token states are identical
+  (they precede the padding), but padding states differ from HF's, which masks padded keys. We reuse
+  \code{mlx-lm}'s layers with our own mask.
+\item \textbf{Upstream quirks a faithful port must reproduce}: attention scale $0.25/\sqrt{d}$ (not
+  $1/\sqrt{d}$); a 2-D RoPE whose cos/sin layout is $[x f, x f, y f, y f]$ combined with
+  \code{rotate_half} pairing dimension $i$ with $i{+}32$ (so a pair rotates by mixed $x/y$ angles; we
+  replicate it elementwise rather than ``fixing'' it); stale CFG ratio at the final scale; scale-0
+  logits taken at position 299 (usually padding); Gumbel-softmax over top-$k$-masked logits; one shared
+  RMSNorm weight per block.
+\item \textbf{Smaller upstream bugs.} \code{sample.py} seeds no RNG, so runs are not reproducible;
+  \code{--prompt_list} reads a non-existent \code{args.prompts}; \code{type=bool} flags cannot be set
+  to False; a missing comma in \code{default_prompts} fuses two prompts into one.
+\item \textbf{Framework details.} MLX's \code{GroupNorm} needs \code{pytorch_compatible=True} to
+  match PyTorch's grouping; NumPy cannot read MLX bf16 buffers (cast to fp32 first); MLX is lazy, so
+  stage timers must \code{mx.eval} the stage's outputs before reading the clock.
+\item \textbf{MLX's buffer cache dominates the footprint.} MLX keeps freed buffers for reuse; with default
+  settings the fp16 process footprint is \FootprintDefault{}\,GB although the live peak is 12.8\,GB.
+  \code{mx.set_cache_limit(0)} gives \FootprintCacheZero{}\,GB at no latency cost. Measure the OS footprint, not
+  just \code{mx.get_peak_memory()}, when the question is ``does it fit on a 16\,GB Mac''. We learned this the hard
+  way: two uncapped MLX processes on our 48\,GB machine pushed 38\,GB into swap and stalled image generation.
+\item \textbf{On a compute-bound model, weight-only quantization slows inference down, in both frameworks.} W8/W4
+  added about 3.5\% latency in MLX and W8 about 4\% on MPS: the quantized GEMM dequantizes inside the kernel, which
+  costs 6--10\% at $\ge$512 rows and only pays off below about 300 rows. Dequantizing each layer \emph{once} per large
+  matmul and using the fp16 GEMM keeps W4's memory at fp16 speed (+1\%). On MPS, int8 weights did not even lower the
+  footprint (allocator-held kernel buffers): measure memory, do not infer it from weight sizes.
+\item \textbf{At laptop-feasible sample sizes, FID cannot tell real images from generated ones.} With 150 images,
+  the real MJHQ images score FID \RealFID{} against the 30K reference, HART \FIDBase{}, and HART with different seeds
+  differs by several FID points. KID is unbiased and, with paired bootstrap CIs over identical prompts and seeds,
+  separates variants; use it (and paired CLIP) for every optimization decision, and reserve FID for full 30K runs.
+\item \textbf{A training-time sparsity result does not make inference-time sparsity free.} The HART paper reports
+  that restricting attention to the first three and the two most recent stages during training costs nothing; applying
+  the same restriction at inference to the densely trained model is 8\% faster but measurably degrades images
+  (Section~\ref{sec:opt}). The cause is attention sinks: the 16 tokens of the $4\times4$ stage alone are indispensable at
+  the final scale, and no stage can be dropped below 3.5$\times$ fp16 noise (Section~\ref{sec:round2}). Every
+  approximation must go through strict forcing and the paired quality test, however well motivated.
+\item \textbf{The padding tokens are conditioning information, not filler.} Each pad position attends to the prompt
+  inside Qwen2 and holds a distinct state; dropping them (``trim prompt padding'') breaks HART, keeping the scale-0
+  sampling position or the head's full maximum does not help, and keeping 64 of them with a multiplicity bias is still
+  ten times fp16 noise \emph{and} slower (Section~\ref{sec:round2}).
+\item \textbf{AWQ is not automatically better than round-to-nearest.} For the Qwen2 text encoder, mlx-lm's AWQ (W4)
+  calibrated on HART-shaped prompts kept the conditioning no closer to fp32 than plain round-to-nearest W4.
+\item \textbf{The proposal's ``trim prompt padding'' breaks HART} (Section~\ref{sec:opt}); and its
+  ``reduce CPU--GPU synchronization'' and ``reuse buffers'' items do not change latency in MLX, though buffer reuse
+  matters for memory.
+\input{generated/lessons_extra}
+\item \textbf{Distributional metrics can miss local artifacts entirely.} FastVAR passes paired KID and CLIP at
+  $N=500$ (KID even improves) while a quarter to two thirds of its images, on every platform and in the official code, show blocky texture in smooth regions. Always look at
+  random same-prompt pairs, not only at the metric-selected worst cases.
+\item \textbf{Small-sample tests miss compounding effects.} Each 4-bit component passed at $N=150$; together they
+  cost 0.4 CLIP points, detectable only at $N=500$. Re-test the final combination, not just its parts.
+\item \textbf{fp16 HART needs a guard in the residual diffusion.} IDDPM's learned-variance extrapolation can push a
+  few latent values to $\sim\!10^7$; fp32 absorbs it, fp16 overflows and blanks the whole image (about one in several
+  hundred). Clamp the MLP input, not the sampler state. Scan every generated set for blank or constant images.
+\item \textbf{Key caches on content, not on names.} Our feature cache was keyed on file names and silently kept
+  the features of an image we had regenerated.
+\item \textbf{An fp32 guard written for CUDA can be a no-op elsewhere.} Upstream keeps RoPE tables and the
+  quantizer in fp32 under fp16 autocast with \code{torch.cuda.amp.autocast(enabled=False)} and with a device-type
+  switch that maps MPS to \code{"cpu"}. On MPS neither disables anything, and HART silently ran those regions in fp16,
+  four times noisier than CUDA fp16. The first-round CPU-reference validation could not catch this, because fp32 runs
+  are unaffected. Only comparing the fp16 run against the official fp16 \emph{budget} did
+  (Section~\ref{sec:xplat-validation}). Validate each precision against the reference implementation's own error
+  budget, not only fp32 against fp32.
+\item \textbf{Hard selections amplify precision choices.} FastVAR's top-$K$ token selection turns a harmless
+  difference, an fp16 instead of an fp32 residual stream, into many flipped tokens and a large distance from the
+  official fp16 run. The image distribution is unaffected, but parity tests of pruning methods need either matched
+  precision for the selection score or a distributional criterion.
+\end{enumerate}

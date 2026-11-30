@@ -1,0 +1,51 @@
+
+\paragraph{Protocol.} 500 prompts from MJHQ-30K (15 per category, disjoint from the validation prompts,
+fixed seeds identical across variants), generated at $1024^2$ on the Apple M4 Pro. FID and KID use
+clean-fid (Inception-v3, \code{mode="clean"}) against all 30,000 MJHQ-30K images; CLIP score is
+$100\cdot\max(\cos,0)$ with OpenAI CLIP ViT-L/14, prompts truncated to 77 tokens (the backbone FastVAR's HART
+evaluation uses).
+
+\paragraph{Calibrating the metrics at small $N$.} Scoring the \emph{real} MJHQ images of the same 150 prompts against
+the 30K reference gives FID 149.2 (a random real subset: 150.6), essentially the
+same as HART's 77.0: with 150 samples in a 2048-dimensional feature space, FID is almost entirely
+estimator bias and cannot rank variants. KID is unbiased (real images: -0.52$\times10^{-3}$) and is
+our primary distribution metric; the ``other seeds'' row (same model, seeds offset by 1000) gives its noise floor.
+Real images score CLIP 27.30, so our CLIP scale sits below the paper's (HART: 29.09); only differences
+between rows are meaningful.
+
+\begin{table}[h]\centering\small
+\caption{Image quality on the fixed MJHQ-30K subset (KID $\times10^3$; lower FID/KID is better). $\Delta$ columns: paired
+difference to MLX fp16 over identical prompts and seeds, with 95\% bootstrap CI (1,000 resamples); a CI that excludes 0
+is a measurable change. KID uses a fixed 2,000-image reference subsample.}\label{tab:quality}
+\footnotesize\begin{tabular}{@{}lcccccc@{}}\toprule
+Variant & $N$ & FID & KID & $\Delta$KID [95\% CI] & CLIP & $\Delta$CLIP [95\% CI] \\\midrule
+MJHQ-30K real images, same prompts & 150 & 149.2 & -0.52 & -- & 27.30 & -- \\
+\midrule
+MLX fp16 & 500 & 77.0 & 4.24 & -- & 25.97 & -- \\
+MLX fp16, other seeds (noise floor) & 150 & 154.6 & 3.40 & -0.15 [-1.42, +1.08] & 26.28 & +0.28 [-0.08, +0.71] \\
+MLX fp32 & 150 & 150.9 & 3.32 & -0.23 [-1.26, +0.86] & 26.03 & +0.02 [-0.18, +0.23] \\
+MLX bf16 & 150 & 150.3 & 2.85 & -0.70 [-1.81, +0.44] & 26.07 & +0.07 [-0.24, +0.34] \\
+fp16 + W8 transformer & 150 & 150.9 & 3.28 & -0.27 [-1.36, +0.78] & 26.31 & +0.30 [+0.04, +0.57] \\
+fp16 + W4 transformer & 150 & 155.7 & 4.06 & +0.51 [-0.77, +1.93] & 25.90 & -0.11 [-0.46, +0.32] \\
+fp16 + W4 text encoder & 150 & 149.7 & 3.34 & -0.21 [-1.60, +1.20] & 25.81 & -0.19 [-0.66, +0.24] \\
+fp16 + FastVAR & 500 & 76.5 & 2.94 & -1.29 [-1.89, -0.67] & 25.94 & -0.04 [-0.21, +0.12] \\
+fp16 + stage-sparse attention & 150 & 165.2 & 10.66 & +7.11 [+4.67, +10.01] & 24.73 & -1.28 [-1.72, -0.83] \\
+fp16 + padding trim & 50 & 290.3 & 68.08 & +63.90 [+41.93, +86.83] & 17.16 & -8.95 [-10.36, -7.42] \\
+PyTorch MPS, fp16 autocast & 150 & 152.6 & 3.56 & +0.01 [-1.15, +1.12] & 26.26 & +0.25 [-0.16, +0.67] \\
+SDXL-Turbo $512^2$, 1 step & 150 & 155.6 & 3.44 & -0.11 [-2.54, +2.40] & 26.88 & +0.87 [+0.36, +1.38] \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/samples.pdf}
+\caption{The recommended configurations of every platform on the same five MJHQ prompts (one per row, same seed in
+every column). MLX fp16 stands for the low-memory configuration too, whose images are bit-identical
+(Section~\ref{sec:xplat-paper}). Within a platform, FastVAR and the 4-bit variants keep the composition and change
+detail; across platforms the same seed gives a different image because the random streams differ by device.
+FastVAR's blocky smooth regions (the logo's flat backdrop, the skies of rows 1 and 5) appear on every platform.}
+\label{fig:samples}\end{figure}
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/samples_ablation.pdf}
+\caption{The MLX ablations on the same five prompts and seeds as Figure~\ref{fig:samples} (SDXL-Turbo, a
+different model, for scale). Composition differences between variants are expected (Section~\ref{sec:lessons},
+item~1). Stage-sparse attention smears detail (the face in row 4). The 4-bit variants change detail and sometimes
+the composition: the W4 text encoder produces a different logo in row 3, because it perturbs the conditioning.}
+\label{fig:samples-abl}\end{figure}

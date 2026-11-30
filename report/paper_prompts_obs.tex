@@ -1,0 +1,33 @@
+\begin{itemize}
+\item \textbf{Every platform renders the prompts' subjects and styles.} The same seed gives a different composition on
+  each platform (different random streams), and every platform's composition differs from the paper's panels.
+\item \textbf{Single-seed outcomes vary as much as one would expect from different seeds.}
+  \begin{itemize}
+  \item Seed 8 (``a melting apple''): CUDA's apple barely melts, while MPS and MLX produce dripping apples like the
+    paper's.
+  \item Seed 6 (the Op-Art starry sky): MPS draws abstract swirls with no man, and MLX fp16 a close-up of one.
+  \item Seed 1 (the French street portrait): MPS comes out in black and white.
+  \end{itemize}
+  The 150-prompt comparison averages over exactly this kind of variation and detects no statistically significant platform difference
+  (Table~\ref{tab:xplat-pairs}).
+\item \textbf{Within a platform, FastVAR keeps the composition} (CUDA and MPS columns, same seed), as it only changes
+  the last two scales. The 4-bit text encoder can change the composition (MLX columns, e.g.\ Figure~11 examples 1
+  and 4): it perturbs the text conditioning, which enters at the first scales, where the sampler amplifies any
+  difference (Section~\ref{sec:lessons}, item~1).
+\item \textbf{FastVAR's artifacts appear on these curated prompts too, on every platform.} With FastVAR, flat
+  backgrounds turn blocky or streaky: the white background of Figure~11 example 1 and the backdrops of examples 4--5
+  on CUDA, the sky and starfield of Figure~12 examples 1--2. Close-up skin and faces are also damaged on every
+  platform (Figure~\ref{fig:xplat-faces}): a smeared face on CUDA (Figure~11 example 2), patched necks and cheeks on
+  MPS, and a displaced mouth in MLX (Figure~12 example 5). Severity varies from image to image, and three portraits
+  cannot rank the platforms. The 4-bit variants are no cleaner than FastVAR alone. Whether 4-bit weights add damage
+  of their own cannot be resolved from these prompts; the 500-prompt test measured 0.4 CLIP points for both 4-bit
+  components together.
+\item \textbf{Latency matches the benchmarks} (Table~\ref{tab:xplat-paper}). The low-memory MLX configurations
+  produce bit-identical images to the default ones on all ten prompts, for fp16 and for FastVAR. This confirms that
+  the quality results of the default configurations carry over to the low-memory ones. Some per-prompt MLX fp16 tiles
+  carry background-load noise of up to about 1\,s; their median, 8.78\,s, matches the benchmark's 8.70\,s.
+\end{itemize}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/xplat_faces.pdf}
+\caption{Native-resolution crops of the three portrait prompts (Figure~11 example 2, Figure~12 examples 3 and 5).
+FastVAR damages skin and facial features on every platform, including the official CUDA fork. The 4-bit MLX variants
+inherit FastVAR's damage.}\label{fig:xplat-faces}\end{figure}

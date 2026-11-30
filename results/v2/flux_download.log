@@ -1,0 +1,12 @@
+/Users/nicolaspigadas/Desktop/tinyHART/tinyhart/.venv/lib/python3.12/site-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/Users/nicolaspigadas/.cache/huggingface/hub/models--argmaxinc--mlx-FLUX.1-schnell/snapshots/3e96c558fac390d5665196b390624153f6e3010d/config.json
+/Users/nicolaspigadas/.cache/huggingface/hub/models--argmaxinc--mlx-FLUX.1-schnell/snapshots/3e96c558fac390d5665196b390624153f6e3010d/ae.safetensors
+/Users/nicolaspigadas/.cache/huggingface/hub/models--argmaxinc--mlx-FLUX.1-schnell/snapshots/3e96c558fac390d5665196b390624153f6e3010d/flux-schnell.safetensors
+/Users/nicolaspigadas/.cache/huggingface/hub/models--argmaxinc--stable-diffusion/snapshots/7b7a9946015fe6ae602464dfc026c19f6b6306f9/clip_l/config.json
+/Users/nicolaspigadas/.cache/huggingface/hub/models--argmaxinc--stable-diffusion/snapshots/7b7a9946015fe6ae602464dfc026c19f6b6306f9/clip_l/model.fp16.safetensors
+/Users/nicolaspigadas/.cache/huggingface/hub/models--argmaxinc--stable-diffusion/snapshots/7b7a9946015fe6ae602464dfc026c19f6b6306f9/tokenizer_l/vocab.json
+/Users/nicolaspigadas/.cache/huggingface/hub/models--argmaxinc--stable-diffusion/snapshots/7b7a9946015fe6ae602464dfc026c19f6b6306f9/tokenizer_l/merges.txt
+/Users/nicolaspigadas/.cache/huggingface/hub/models--argmaxinc--stable-diffusion/snapshots/7b7a9946015fe6ae602464dfc026c19f6b6306f9/t5/t5xxl.safetensors
+t5 config ok

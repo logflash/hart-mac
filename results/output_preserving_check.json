@@ -1,0 +1,22 @@
+{
+ "mlx_fp16": {
+  "max_abs_diff_u8": 0,
+  "frac_pixels_differ": 0.0
+ },
+ "mlx_fp16_nosync": {
+  "max_abs_diff_u8": 0,
+  "frac_pixels_differ": 0.0
+ },
+ "mlx_fp16_prealloc": {
+  "max_abs_diff_u8": 0,
+  "frac_pixels_differ": 0.0
+ },
+ "mlx_fp16_compile": {
+  "max_abs_diff_u8": 0,
+  "frac_pixels_differ": 0.0
+ },
+ "mlx_fp16_lowmem": {
+  "max_abs_diff_u8": 0,
+  "frac_pixels_differ": 0.0
+ }
+}

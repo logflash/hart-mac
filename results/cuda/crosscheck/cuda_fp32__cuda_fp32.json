@@ -1,0 +1,656 @@
+{
+ "ref": "results/dumps/cuda_fp32",
+ "device": "cuda",
+ "strict": false,
+ "impl": "upstream",
+ "impl_dir": "/home/user/Desktop/tinyhart_nvidia./tinyhart_nvidia/hart",
+ "precision": "fp32",
+ "weights": "torch.float32",
+ "autocast_fp16": false,
+ "attention": "sdpa",
+ "patches": [],
+ "cfg": 4.5,
+ "more_smooth": true,
+ "top_k": "600 (si < 7) / 300 (upstream internal)",
+ "top_p": 0.0,
+ "diffusion_steps": 8,
+ "context_tokens": 300,
+ "system_prompt": true,
+ "resolution": 1024,
+ "batch": 1,
+ "math": {
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": false,
+  "cudnn_benchmark": false,
+  "sdpa_flash": true,
+  "sdpa_mem_efficient": true,
+  "sdpa_math": true
+ },
+ "torch": "2.3.0+cu121",
+ "rows": [
+  {
+   "seed": 0,
+   "t_gen": 19.049936056137085,
+   "logits": [
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999999
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999998
+    }
+   ],
+   "idx_equal": true,
+   "fhat": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "diff_z": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 1.0
+   },
+   "diff_out": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 0.9999999999999998
+   },
+   "fhat_final": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 1.0
+   },
+   "image_psnr": 200.0,
+   "image_max_abs": 0.0,
+   "bit_identical": true,
+   "decoder_only_psnr": 200.0
+  },
+  {
+   "seed": 1,
+   "t_gen": 19.352304697036743,
+   "logits": [
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999998
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999999
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999999
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    }
+   ],
+   "idx_equal": true,
+   "fhat": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "diff_z": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 1.0
+   },
+   "diff_out": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 0.9999999999999998
+   },
+   "fhat_final": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 1.0
+   },
+   "image_psnr": 200.0,
+   "image_max_abs": 0.0,
+   "bit_identical": true,
+   "decoder_only_psnr": 200.0
+  },
+  {
+   "seed": 2,
+   "t_gen": 19.142508506774902,
+   "logits": [
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999999
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999999
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999998
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999998
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999999
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999999
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999998
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    }
+   ],
+   "idx_equal": true,
+   "fhat": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "diff_z": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 0.9999999999999999
+   },
+   "diff_out": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 1.0
+   },
+   "fhat_final": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 1.0
+   },
+   "image_psnr": 200.0,
+   "image_max_abs": 0.0,
+   "bit_identical": true,
+   "decoder_only_psnr": 200.0
+  },
+  {
+   "seed": 3,
+   "t_gen": 19.097596645355225,
+   "logits": [
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999999
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 0.9999999999999998
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0000000000000002
+    },
+    {
+     "kl": 0.0,
+     "top1": 1.0,
+     "max_abs": 0.0,
+     "mean_abs": 0.0,
+     "rel": 0.0,
+     "cos": 1.0
+    }
+   ],
+   "idx_equal": true,
+   "fhat": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "diff_z": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 1.0000000000000002
+   },
+   "diff_out": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 1.0000000000000002
+   },
+   "fhat_final": {
+    "max_abs": 0.0,
+    "mean_abs": 0.0,
+    "rel": 0.0,
+    "cos": 1.0
+   },
+   "image_psnr": 200.0,
+   "image_max_abs": 0.0,
+   "bit_identical": true,
+   "decoder_only_psnr": 200.0
+  }
+ ]
+}

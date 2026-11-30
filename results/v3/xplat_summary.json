@@ -1,0 +1,25 @@
+{
+ "identity": {
+  "mlx_fp16==mlx_fp16_lowmem": [
+   10,
+   10
+  ],
+  "mlx_fp16_fastvar==mlx_fast_lowmem": [
+   10,
+   10
+  ]
+ },
+ "paper_totals": {
+  "cuda_fp16_half_fastvar_offload": 2.111719468002775,
+  "cuda_fp16_half_offload": 2.8526801710013387,
+  "mlx_best": 5.570941728990874,
+  "mlx_best_textfp16": 5.595834874991851,
+  "mlx_fast_lowmem": 5.44224268799735,
+  "mlx_fast_lowmem_textw4": 5.424528583505889,
+  "mlx_fp16": 8.777231104002567,
+  "mlx_fp16_fastvar": 5.33147747899784,
+  "mlx_fp16_lowmem": 8.9326686465065,
+  "torch_mps_fp16": 9.817885604003095,
+  "torch_mps_fp16_half_fastvar": 6.617891041998519
+ }
+}

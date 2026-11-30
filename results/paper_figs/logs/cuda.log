@@ -1,0 +1,25 @@
+=== upstream 02:52:20 46, 210 MHz
+{"id": "fig11-1", "total_s": 3.134, "final_scale_s": 0.892, "untimed_s": 3.137, "peak_alloc_gb": 5.77, "identical": true}
+{"id": "fig11-2", "total_s": 3.134, "final_scale_s": 0.894, "untimed_s": 3.146, "peak_alloc_gb": 5.77, "identical": true}
+{"id": "fig11-3", "total_s": 3.139, "final_scale_s": 0.895, "untimed_s": 3.145, "peak_alloc_gb": 5.77, "identical": true}
+{"id": "fig11-4", "total_s": 3.145, "final_scale_s": 0.896, "untimed_s": 3.143, "peak_alloc_gb": 5.78, "identical": true}
+{"id": "fig11-5", "total_s": 3.145, "final_scale_s": 0.895, "untimed_s": 3.142, "peak_alloc_gb": 5.78, "identical": true}
+{"id": "fig12-1", "total_s": 3.145, "final_scale_s": 0.896, "untimed_s": 3.141, "peak_alloc_gb": 5.78, "identical": true}
+{"id": "fig12-2", "total_s": 3.149, "final_scale_s": 0.897, "untimed_s": 3.153, "peak_alloc_gb": 5.78, "identical": true}
+{"id": "fig12-3", "total_s": 3.153, "final_scale_s": 0.897, "untimed_s": 3.143, "peak_alloc_gb": 5.78, "identical": true}
+{"id": "fig12-4", "total_s": 3.145, "final_scale_s": 0.897, "untimed_s": 3.142, "peak_alloc_gb": 5.78, "identical": true}
+{"id": "fig12-5", "total_s": 3.137, "final_scale_s": 0.895, "untimed_s": 3.142, "peak_alloc_gb": 5.78, "identical": true}
+{"variant": "cuda_fp16_half_offload", "load_s": 9.3, "text_load": 0.292, "text": 0.043, "ar_loop": 0.971, "final_scale": 0.896, "diffusion": 0.295, "decode": 0.647, "ar_total": 1.868, "total": 3.145, "untimed_total": 3.142, "total_excl_text_load": 2.853, "all_identical": true}
+=== fastvar 02:55:08 47, 210 MHz
+{"id": "fig11-1", "total_s": 2.398, "final_scale_s": 0.313, "untimed_s": 2.398, "peak_alloc_gb": 6.17, "identical": true}
+{"id": "fig11-2", "total_s": 2.401, "final_scale_s": 0.313, "untimed_s": 2.402, "peak_alloc_gb": 6.17, "identical": true}
+{"id": "fig11-3", "total_s": 2.405, "final_scale_s": 0.313, "untimed_s": 2.405, "peak_alloc_gb": 6.17, "identical": true}
+{"id": "fig11-4", "total_s": 2.401, "final_scale_s": 0.314, "untimed_s": 2.406, "peak_alloc_gb": 6.17, "identical": true}
+{"id": "fig11-5", "total_s": 2.403, "final_scale_s": 0.314, "untimed_s": 2.406, "peak_alloc_gb": 6.17, "identical": true}
+{"id": "fig12-1", "total_s": 2.403, "final_scale_s": 0.314, "untimed_s": 2.4, "peak_alloc_gb": 6.17, "identical": true}
+{"id": "fig12-2", "total_s": 2.401, "final_scale_s": 0.314, "untimed_s": 2.409, "peak_alloc_gb": 6.17, "identical": true}
+{"id": "fig12-3", "total_s": 2.402, "final_scale_s": 0.314, "untimed_s": 2.398, "peak_alloc_gb": 6.18, "identical": true}
+{"id": "fig12-4", "total_s": 2.4, "final_scale_s": 0.314, "untimed_s": 2.398, "peak_alloc_gb": 6.17, "identical": true}
+{"id": "fig12-5", "total_s": 2.399, "final_scale_s": 0.314, "untimed_s": 2.403, "peak_alloc_gb": 6.18, "identical": true}
+{"variant": "cuda_fp16_half_fastvar_offload", "load_s": 8.9, "text_load": 0.288, "text": 0.044, "ar_loop": 0.816, "final_scale": 0.314, "diffusion": 0.291, "decode": 0.649, "ar_total": 1.13, "total": 2.401, "untimed_total": 2.402, "total_excl_text_load": 2.112, "all_identical": true}
+paper figs done 02:57:04

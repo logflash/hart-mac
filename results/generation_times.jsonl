@@ -1,0 +1,17 @@
+{"variant": "mlx_fp16", "n": 109, "mean_s": 9.38061827828435}
+{"variant": "mlx_fp16_fastvar", "n": 150, "mean_s": 5.816633416126776}
+{"variant": "mlx_fp16_seedoff1000", "n": 150, "mean_s": 9.161124958026642}
+{"variant": "mlx_fp16_w4", "n": 150, "mean_s": 9.500435277233313}
+{"variant": "mlx_fp16_textw4", "n": 150, "mean_s": 9.03943507799327}
+{"variant": "mlx_fp16_sparse", "n": 150, "mean_s": 8.298596010873432}
+{"variant": "mlx_fp16_trim", "n": 50, "mean_s": 8.886615653320405}
+{"variant": "mlx_bf16", "n": 150, "mean_s": 8.92016373503313}
+{"variant": "sdxl_turbo_512_1step", "n": 150, "mean_s": 0.6569055560733492}
+{"variant": "mlx_fp16_w8", "n": 150, "mean_s": 9.805171855813192}
+{"variant": "mlx_fp32", "n": 150, "mean_s": 12.12833135696664}
+{"variant": "mlx_best", "n": 250, "mean_s": 5.443796513512032}
+{"variant": "mlx_fp16", "n": 350, "mean_s": 8.8189692652455}
+{"variant": "mlx_fp16_fastvar", "n": 350, "mean_s": 5.392973219159965}
+{"variant": "mlx_best_textfp16", "n": 500, "mean_s": 5.423032045599743}
+{"variant": "mlx_fast_lowmem_textw4", "n": 500, "mean_s": 5.343679344997872}
+{"variant": "mlx_fp16_fastvar", "n": 1, "mean_s": 5.258523583004717}

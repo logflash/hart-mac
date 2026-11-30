@@ -1,0 +1,20 @@
+The HART paper shows ten text-to-image examples in its Figures 11--12. The NVIDIA side extracted the prompts verbatim,
+using the full caption text where a figure row shortens a prompt, and fixed the seeds at the index in figure order
+(0--9). We generated all ten on every platform in the configurations this report recommends: official CUDA HART with
+and without FastVAR, MPS fp16 and MPS FastVAR (fp16 weights), and four MLX configurations. The protocol was the
+benchmark's: 2 warm-ups, then 3 timed runs and 1 untimed run per prompt.
+
+Every run of every prompt was bit-identical, on every platform (Table~\ref{tab:xplat-paper}). Figures~\ref{fig:paper11}
+and~\ref{fig:paper12} show the images next to the paper's own panels. The paper does not state the seed or hardware of
+its panels, so they are a visual reference, not a pixel target.
+\input{generated/xplat_paper}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/xplat_paper_fig11.pdf}
+\caption{HART paper Figure 11 prompts (rows: examples 1--5, seeds 0--4) on every platform; the first column is the
+paper's own image. Each tile is labelled with its median end-to-end latency (CUDA without the text-weight copy). Within a
+platform the seed is the same in every column: FastVAR keeps the composition, while the 4-bit text encoder can change
+it. Across platforms the random streams differ.}\label{fig:paper11}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/xplat_paper_fig12.pdf}
+\caption{As Figure~\ref{fig:paper11}, for the HART paper Figure 12 prompts (seeds 5--9).}\label{fig:paper12}\end{figure}
+
+\paragraph{What the images show.}
+\input{paper_prompts_obs}

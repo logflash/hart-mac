@@ -1,0 +1,17 @@
+% CUDA reference track: all sections in one insertion. In report/main.tex, add for example before
+% "\section{Discussion}":
+%     \input{cuda/cuda_all}
+% Each file below can also be \input on its own inside an existing section (they start at \subsection level and
+% load their own macros, cuda/generated/cuda_macros.tex, which only uses \providecommand).
+\section{NVIDIA CUDA reference track}
+\label{sec:cuda}
+To check the Mac implementations against the code HART was released with, we ran the official CUDA implementation
+of HART, and the official FastVAR, on an NVIDIA GPU. The settings are those of the Mac tracks. This section
+reports the platform, numerical agreement with the Mac implementations, latency and memory, image quality, a
+reproduction of the paper's Figure 11--12 prompts, and the validation that remains to be done on the Apple GPU.
+\input{cuda/hardware_software}
+\input{cuda/cuda_validation}
+\input{cuda/cuda_performance}
+\input{cuda/quality_cross_platform}
+\input{cuda/paper_prompts}
+\input{cuda/apple_gpu_validation}

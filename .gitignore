@@ -1,0 +1,42 @@
+# --- environments, tools, caches
+.venv/
+.venv-ref/
+.venv-flux/
+__pycache__/
+*.pyc
+.DS_Store
+tools/tectonic
+cuda/build/
+
+# --- model checkpoints, datasets, third-party clones (fetched by scripts/setup.sh / documented in README)
+checkpoints/
+baselines/
+
+# --- large generated data: reference dumps, image sets, feature caches
+results/dumps/
+results/images/
+results/features/
+results/smoke/
+results/torch_samples/
+results/cuda/images/
+results/cuda/features/
+results/cuda/samples/
+results/v3/mps_prefix_images/
+results/v3/throttled/
+results/v3/tmp_paper/
+results/v3/xplat_features/features/
+results/v3/attn_real.npz
+results/**/*.png
+results/**/*.jpg
+results/**/*.npz
+results/**/*.npy
+results/**/*.pt
+# the HART paper's own panels (extracted from the arXiv PDF): not ours to redistribute
+results/paper_figs/paper_hart/
+report/cuda/figures/
+
+# --- LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc

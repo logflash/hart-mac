@@ -1,0 +1,159 @@
+=== torch_mps_fp16 22:49:21
+Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
+torch.Size([1, 1, 9750, 9750])
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  3.13it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  5.03it/s]
+loaded in 3.3s; text dtype torch.float32
+We detected that you are passing `past_key_values` as a tuple and this is deprecated and will be removed in v4.43. Please use an appropriate `Cache` class (https://huggingface.co/docs/transformers/v4.41.3/en/internal/generation_utils#transformers.Cache)
+{"id": "fig11-1", "total_s": 9.798, "identical": true}
+{"id": "fig11-2", "total_s": 9.905, "identical": true}
+{"id": "fig11-3", "total_s": 9.869, "identical": true}
+{"id": "fig11-4", "total_s": 9.838, "identical": true}
+{"id": "fig11-5", "total_s": 9.864, "identical": true}
+{"id": "fig12-1", "total_s": 9.849, "identical": true}
+{"id": "fig12-2", "total_s": 9.774, "identical": true}
+{"id": "fig12-3", "total_s": 9.78, "identical": true}
+{"id": "fig12-4", "total_s": 9.791, "identical": true}
+{"id": "fig12-5", "total_s": 9.774, "identical": true}
+{"variant": "torch_mps_fp16", "text": 0.251, "ar_loop": 4.058, "final_scale": 3.684, "diffusion": 0.888, "decode": 0.922, "total": 9.818, "untimed_total": 9.827}
+=== torch_mps_fp16_half_fastvar 22:56:22
+Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
+torch.Size([1, 1, 9750, 9750])
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  3.16it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  5.08it/s]
+loaded in 2.9s; text dtype torch.float32
+We detected that you are passing `past_key_values` as a tuple and this is deprecated and will be removed in v4.43. Please use an appropriate `Cache` class (https://huggingface.co/docs/transformers/v4.41.3/en/internal/generation_utils#transformers.Cache)
+{"id": "fig11-1", "total_s": 6.551, "identical": true}
+{"id": "fig11-2", "total_s": 6.562, "identical": true}
+{"id": "fig11-3", "total_s": 6.568, "identical": true}
+{"id": "fig11-4", "total_s": 9.013, "identical": true}
+{"id": "fig11-5", "total_s": 10.265, "identical": true}
+{"id": "fig12-1", "total_s": 10.192, "identical": true}
+{"id": "fig12-2", "total_s": 10.309, "identical": true}
+{"id": "fig12-3", "total_s": 10.292, "identical": true}
+{"id": "fig12-4", "total_s": 10.287, "identical": true}
+{"id": "fig12-5", "total_s": 10.353, "identical": true}
+{"variant": "torch_mps_fp16_half_fastvar", "text": 0.343, "ar_loop": 5.155, "final_scale": 1.85, "diffusion": 1.409, "decode": 1.46, "total": 10.228, "untimed_total": 10.235}
+=== mlx_fp16 23:02:45
+{"id": "fig11-1", "total_s": 13.95, "identical": true}
+{"id": "fig11-2", "total_s": 13.968, "identical": true}
+{"id": "fig11-3", "total_s": 16.08, "identical": true}
+{"id": "fig11-4", "total_s": 15.353, "identical": true}
+=== resume 23:21:14  -InternalBattery-0 (id=22872163)	25%; charging; 1:27 remaining present: true
+=== torch_mps_fp16_half_fastvar 23:21:14
+Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
+torch.Size([1, 1, 9750, 9750])
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.26s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.52it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:01<00:00,  1.33it/s]
+loaded in 4.6s; text dtype torch.float32
+We detected that you are passing `past_key_values` as a tuple and this is deprecated and will be removed in v4.43. Please use an appropriate `Cache` class (https://huggingface.co/docs/transformers/v4.41.3/en/internal/generation_utils#transformers.Cache)
+{"id": "fig11-1", "total_s": 6.598, "identical": true}
+{"id": "fig11-2", "total_s": 6.6, "identical": true}
+{"id": "fig11-3", "total_s": 6.601, "identical": true}
+{"id": "fig11-4", "total_s": 6.589, "identical": true}
+{"id": "fig11-5", "total_s": 6.616, "identical": true}
+{"id": "fig12-1", "total_s": 6.67, "identical": true}
+{"id": "fig12-2", "total_s": 6.708, "identical": true}
+{"id": "fig12-3", "total_s": 6.667, "identical": true}
+{"id": "fig12-4", "total_s": 6.772, "identical": true}
+{"id": "fig12-5", "total_s": 6.62, "identical": true}
+{"variant": "torch_mps_fp16_half_fastvar", "text": 0.225, "ar_loop": 3.354, "final_scale": 1.23, "diffusion": 0.875, "decode": 0.923, "total": 6.618, "untimed_total": 6.6}
+=== mlx_fp16 23:26:03 30%
+{"id": "fig11-1", "total_s": 8.707, "identical": true}
+{"id": "fig11-2", "total_s": 10.2, "identical": true}
+{"id": "fig11-3", "total_s": 10.672, "identical": true}
+{"id": "fig11-4", "total_s": 10.688, "identical": true}
+{"id": "fig11-5", "total_s": 11.057, "identical": true}
+{"id": "fig12-1", "total_s": 10.696, "identical": true}
+{"id": "fig12-2", "total_s": 10.578, "identical": true}
+{"id": "fig12-3", "total_s": 11.459, "identical": true}
+{"id": "fig12-4", "total_s": 9.888, "identical": true}
+{"id": "fig12-5", "total_s": 8.912, "identical": true}
+{"variant": "mlx_fp16", "text": 0.352, "ar_loop": 3.867, "final_scale": 3.628, "diffusion": 0.698, "decode": 1.709, "total": 10.625, "untimed_total": 10.273}
+=== mlx_fp16_lowmem 23:33:26 37%
+{"id": "fig11-1", "total_s": 8.923, "identical": true}
+{"id": "fig11-2", "total_s": 8.933, "identical": true}
+{"id": "fig11-3", "total_s": 8.941, "identical": true}
+{"id": "fig11-4", "total_s": 8.921, "identical": true}
+{"id": "fig11-5", "total_s": 8.925, "identical": true}
+{"id": "fig12-1", "total_s": 8.98, "identical": true}
+{"id": "fig12-2", "total_s": 8.95, "identical": true}
+{"id": "fig12-3", "total_s": 8.932, "identical": true}
+{"id": "fig12-4", "total_s": 8.97, "identical": true}
+{"id": "fig12-5", "total_s": 8.915, "identical": true}
+{"variant": "mlx_fp16_lowmem", "text": 0.2, "ar_loop": 3.557, "final_scale": 3.655, "diffusion": 0.714, "decode": 0.806, "total": 8.933, "untimed_total": 8.88}
+=== mlx_fp16_fastvar 23:39:46 43%
+{"id": "fig11-1", "total_s": 5.337, "identical": true}
+{"id": "fig11-2", "total_s": 5.292, "identical": true}
+{"id": "fig11-3", "total_s": 5.311, "identical": true}
+{"id": "fig11-4", "total_s": 5.347, "identical": true}
+{"id": "fig11-5", "total_s": 5.321, "identical": true}
+{"id": "fig12-1", "total_s": 5.334, "identical": true}
+{"id": "fig12-2", "total_s": 5.359, "identical": true}
+{"id": "fig12-3", "total_s": 5.315, "identical": true}
+{"id": "fig12-4", "total_s": 5.341, "identical": true}
+{"id": "fig12-5", "total_s": 5.329, "identical": true}
+{"variant": "mlx_fp16_fastvar", "text": 0.195, "ar_loop": 2.796, "final_scale": 0.887, "diffusion": 0.705, "decode": 0.747, "total": 5.331, "untimed_total": 5.295}
+=== mlx_fast_lowmem 23:43:45 46%
+{"id": "fig11-1", "total_s": 5.47, "identical": true}
+{"id": "fig11-2", "total_s": 5.477, "identical": true}
+{"id": "fig11-3", "total_s": 5.469, "identical": true}
+{"id": "fig11-4", "total_s": 5.484, "identical": true}
+{"id": "fig11-5", "total_s": 5.458, "identical": true}
+{"id": "fig12-1", "total_s": 5.427, "identical": true}
+{"id": "fig12-2", "total_s": 5.424, "identical": true}
+{"id": "fig12-3", "total_s": 5.422, "identical": true}
+{"id": "fig12-4", "total_s": 5.416, "identical": true}
+{"id": "fig12-5", "total_s": 5.424, "identical": true}
+{"variant": "mlx_fast_lowmem", "text": 0.199, "ar_loop": 2.804, "final_scale": 0.912, "diffusion": 0.713, "decode": 0.813, "total": 5.442, "untimed_total": 5.359}
+=== mlx_fast_lowmem_textw4 23:47:38 50%
+{"id": "fig11-1", "total_s": 5.425, "identical": true}
+{"id": "fig11-2", "total_s": 5.432, "identical": true}
+{"id": "fig11-3", "total_s": 5.418, "identical": true}
+{"id": "fig11-4", "total_s": 5.413, "identical": true}
+{"id": "fig11-5", "total_s": 5.442, "identical": true}
+{"id": "fig12-1", "total_s": 5.421, "identical": true}
+{"id": "fig12-2", "total_s": 5.424, "identical": true}
+{"id": "fig12-3", "total_s": 5.442, "identical": true}
+{"id": "fig12-4", "total_s": 5.43, "identical": true}
+{"id": "fig12-5", "total_s": 5.414, "identical": true}
+{"variant": "mlx_fast_lowmem_textw4", "text": 0.201, "ar_loop": 2.795, "final_scale": 0.91, "diffusion": 0.712, "decode": 0.807, "total": 5.425, "untimed_total": 5.348}
+=== mlx_best_textfp16 23:51:28 53%
+{"id": "fig11-1", "total_s": 5.504, "identical": true}
+{"id": "fig11-2", "total_s": 5.503, "identical": true}
+{"id": "fig11-3", "total_s": 5.476, "identical": true}
+{"id": "fig11-4", "total_s": 5.495, "identical": true}
+{"id": "fig11-5", "total_s": 5.59, "identical": true}
+{"id": "fig12-1", "total_s": 5.606, "identical": true}
+{"id": "fig12-2", "total_s": 5.611, "identical": true}
+{"id": "fig12-3", "total_s": 5.602, "identical": true}
+{"id": "fig12-4", "total_s": 5.617, "identical": true}
+{"id": "fig12-5", "total_s": 5.612, "identical": true}
+{"variant": "mlx_best_textfp16", "text": 0.2, "ar_loop": 2.89, "final_scale": 0.934, "diffusion": 0.726, "decode": 0.834, "total": 5.596, "untimed_total": 5.533}
+=== mlx_best 23:55:25 57%
+{"id": "fig11-1", "total_s": 5.646, "identical": true}
+{"id": "fig11-2", "total_s": 5.566, "identical": true}
+{"id": "fig11-3", "total_s": 5.633, "identical": true}
+{"id": "fig11-4", "total_s": 5.605, "identical": true}
+{"id": "fig11-5", "total_s": 5.576, "identical": true}
+{"id": "fig12-1", "total_s": 5.576, "identical": true}
+{"id": "fig12-2", "total_s": 5.476, "identical": true}
+{"id": "fig12-3", "total_s": 5.472, "identical": true}
+{"id": "fig12-4", "total_s": 5.47, "identical": true}
+{"id": "fig12-5", "total_s": 5.478, "identical": true}
+{"variant": "mlx_best", "text": 0.199, "ar_loop": 2.874, "final_scale": 0.933, "diffusion": 0.722, "decode": 0.827, "total": 5.571, "untimed_total": 5.481}
+=== bench fp32-residual diagnostic 23:59:20
+{"variant": "mlx_fp16_fastvar", "load_s": 1.25, "first_gen_s": 7.48, "text": 0.196, "ar_loop": 2.809, "final_scale": 0.88, "diffusion": 0.701, "decode": 0.738, "total": 5.331, "cached": 5.099, "untime
+{"variant": "mlx_fp16_fastvar_fp32res", "load_s": 3.03, "first_gen_s": 7.38, "text": 0.196, "ar_loop": 2.795, "final_scale": 0.911, "diffusion": 0.702, "decode": 0.735, "total": 5.339, "cached": 5.143
+done 00:02:07
+=== mlx_fp16 rerun 00:02:34 (previous run contended: decode 2x)
+{"id": "fig11-1", "total_s": 8.781, "identical": true}
+{"id": "fig11-2", "total_s": 8.774, "identical": true}
+{"id": "fig11-3", "total_s": 9.437, "identical": true}
+{"id": "fig11-4", "total_s": 19.772, "identical": true}
+{"id": "fig11-5", "total_s": 9.077, "identical": true}
+{"id": "fig12-1", "total_s": 8.772, "identical": true}
+{"id": "fig12-2", "total_s": 8.796, "identical": true}
+{"id": "fig12-3", "total_s": 8.761, "identical": true}
+{"id": "fig12-4", "total_s": 8.758, "identical": true}
+{"id": "fig12-5", "total_s": 8.749, "identical": true}
+{"variant": "mlx_fp16", "text": 0.193, "ar_loop": 3.548, "final_scale": 3.601, "diffusion": 0.698, "decode": 0.737, "total": 8.777, "untimed_total": 8.74}
+{"id": "fig11-4", "total_s": 9.757, "identical": true}
+{"variant": "mlx_fp16", "text": 0.227, "ar_loop": 3.704, "final_scale": 3.584, "diffusion": 0.7, "decode": 1.34, "total": 9.757, "untimed_total": 10.764}

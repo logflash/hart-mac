@@ -1,0 +1,16 @@
+{"variant": "mlx_fp32", "load_s": 2.31, "first_gen_s": 13.13, "text": 0.227, "ar_loop": 4.325, "final_scale": 4.498, "diffusion": 0.872, "decode": 1.433, "total": 11.363, "cached": 11.145, "untimed": 11.282, "mlx_peak_gb": 25.58, "footprint_gb": 38.62}
+{"variant": "mlx_fp16", "load_s": 2.94, "first_gen_s": 10.41, "text": 0.192, "ar_loop": 3.542, "final_scale": 3.619, "diffusion": 0.702, "decode": 0.748, "total": 8.806, "cached": 8.614, "untimed": 8.777, "mlx_peak_gb": 12.83, "footprint_gb": 38.45}
+{"variant": "mlx_fp16_textfp32", "load_s": 2.91, "first_gen_s": 10.08, "text": 0.224, "ar_loop": 3.551, "final_scale": 3.619, "diffusion": 0.702, "decode": 0.746, "total": 8.845, "cached": 8.595, "untimed": 8.806, "mlx_peak_gb": 15.92, "footprint_gb": 38.62}
+{"variant": "mlx_bf16", "load_s": 3.01, "first_gen_s": 8.98, "text": 0.193, "ar_loop": 3.564, "final_scale": 3.615, "diffusion": 0.701, "decode": 0.745, "total": 8.819, "cached": 8.596, "untimed": 8.77, "mlx_peak_gb": 12.83, "footprint_gb": 35.54}
+{"variant": "mlx_fp16_nosync", "load_s": 2.37, "first_gen_s": 10.3, "text": 0.193, "ar_loop": 3.533, "final_scale": 3.619, "diffusion": 0.702, "decode": 0.745, "total": 8.795, "cached": 8.578, "untimed": 8.774, "mlx_peak_gb": 12.83, "footprint_gb": 38.58}
+{"variant": "mlx_fp16_prealloc", "load_s": 3.09, "first_gen_s": 8.79, "text": 0.192, "ar_loop": 3.535, "final_scale": 3.6, "diffusion": 0.702, "decode": 0.745, "total": 8.776, "cached": 8.556, "untimed": 8.739, "mlx_peak_gb": 12.83, "footprint_gb": 32.09}
+{"variant": "mlx_fp16_compile", "load_s": 1.79, "first_gen_s": 9.74, "text": 0.194, "ar_loop": 3.448, "final_scale": 3.554, "diffusion": 0.703, "decode": 0.746, "total": 8.647, "cached": 8.472, "untimed": 8.625, "mlx_peak_gb": 12.83, "footprint_gb": 38.29}
+{"variant": "mlx_fp16_trim", "load_s": 3.07, "first_gen_s": 9.84, "text": 0.087, "ar_loop": 3.373, "final_scale": 3.569, "diffusion": 0.703, "decode": 0.744, "total": 8.475, "cached": 8.373, "untimed": 8.434, "mlx_peak_gb": 12.83, "footprint_gb": 38.62}
+{"variant": "mlx_fp16_w8", "load_s": 3.06, "first_gen_s": 9.92, "text": 0.191, "ar_loop": 3.715, "final_scale": 3.78, "diffusion": 0.702, "decode": 0.746, "total": 9.144, "cached": 9.009, "untimed": 10.572, "mlx_peak_gb": 12.19, "footprint_gb": 38.49}
+{"variant": "mlx_fp16_w4", "load_s": 3.1, "first_gen_s": 10.08, "text": 0.191, "ar_loop": 3.701, "final_scale": 3.777, "diffusion": 0.703, "decode": 0.745, "total": 9.117, "cached": 8.97, "untimed": 9.097, "mlx_peak_gb": 11.85, "footprint_gb": 38.2}
+{"variant": "mlx_fp16_textw4", "load_s": 3.05, "first_gen_s": 9.7, "text": 0.194, "ar_loop": 3.53, "final_scale": 3.616, "diffusion": 0.702, "decode": 0.745, "total": 8.791, "cached": 8.596, "untimed": 8.777, "mlx_peak_gb": 10.61, "footprint_gb": 37.66}
+{"variant": "mlx_fp16_fastvar", "load_s": 3.05, "first_gen_s": 7.29, "text": 0.194, "ar_loop": 2.768, "final_scale": 0.859, "diffusion": 0.703, "decode": 0.749, "total": 5.276, "cached": 5.098, "untimed": 5.241, "mlx_peak_gb": 13.85, "footprint_gb": 38.58}
+{"variant": "torch_mps_fp16", "error": true}
+{"variant": "torch_mps_none", "error": true}
+{"variant": "torch_cpu_none", "error": true}
+Sun Nov 29 05:41:52 EST 2026

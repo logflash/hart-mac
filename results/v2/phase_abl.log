@@ -1,0 +1,8 @@
+mlx_best_textfp16: 481/500  5.34s/img  elapsed 2642s
+mlx_fast_lowmem_textw4: 481/500  5.35s/img  elapsed 2600s
+ablation gen done Sun Nov 29 18:29:59 EST 2026
+{"variant": "mlx_best_textfp16", "load_s": 1.25, "first_gen_s": 5.49, "text": 0.2, "ar_loop": 2.839, "final_scale": 0.924, "diffusion": 0.712, "decode": 0.828, "total": 5.502, "cached": 5.303, "untime
+{"variant": "mlx_fast_lowmem_textw4", "load_s": 1.27, "first_gen_s": 5.44, "text": 0.2, "ar_loop": 2.799, "final_scale": 0.911, "diffusion": 0.712, "decode": 0.833, "total": 5.457, "cached": 5.258, "u
+{"variant": "mlx_best", "load_s": 1.28, "first_gen_s": 5.5, "text": 0.201, "ar_loop": 2.833, "final_scale": 0.917, "diffusion": 0.712, "decode": 0.831, "total": 5.494, "cached": 5.294, "untimed": 5.41
+{"variant": "mlx_fast_lowmem", "load_s": 1.23, "first_gen_s": 5.45, "text": 0.2, "ar_loop": 2.8, "final_scale": 0.913, "diffusion": 0.712, "decode": 0.834, "total": 5.46, "cached": 5.26, "untimed": 5.
+ablation bench done Sun Nov 29 18:36:33 EST 2026

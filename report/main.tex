@@ -1,0 +1,218 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,graphicx,amsmath,amssymb,microtype,enumitem,caption,subcaption,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible}
+\setlist{itemsep=1pt,topsep=3pt}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\input{generated/macros}
+\input{generated/xplat_macros}
+
+\title{tinyHART: Porting, Validating and Optimizing HART on Apple Silicon\\[2pt]
+\large Final report: MLX, PyTorch MPS and the NVIDIA CUDA reference (6.5940 final project)}
+\author{Ian Henriques \and Sasha Ronaghi \and Nicolas Pigadas \and Kaylynn Chen \and Sophia Torrellas\\
+\small Massachusetts Institute of Technology}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+HART is a 732M-parameter hybrid autoregressive text-to-image model whose released implementation targets NVIDIA GPUs.
+We bring HART inference to Apple Silicon in two ways: a native MLX implementation, and the unmodified upstream PyTorch
+code on MPS through runtime shims. We validate, benchmark and evaluate both against the official CUDA implementation,
+run on an NVIDIA RTX 4070 Laptop GPU.
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Correctness.} Teacher-forced against the official CUDA reference tensors, both Mac implementations
+  reproduce official fp32 HART to rounding, with and without FastVAR (logit KL $\le2\times10^{-8}$, image $\ge$80\,dB).
+  In fp16 both stay within the official error budget. On MPS this required a fix: upstream's fp32 guards for RoPE
+  and the quantizer do not apply on MPS, which made PyTorch-on-MPS fp16 about four times noisier than CUDA fp16. The
+  exception is MLX's fp16 FastVAR at the two pruned scales, where token selection on an fp16 residual stream flips more
+  tokens than the official run; an fp32-residual option closes this gap. On 150 shared
+  MJHQ-30K prompts no statistically significant difference between the three platforms' image distributions was
+  detected.
+\item \textbf{Speed and memory.} On an \MachineChip{} MacBook Pro (\MachineMem{}), the fp16 MLX port generates a
+  $1024\times1024$ image in \XpMlxBase{}\,s (MPS: \XpMpsBase{}\,s; the 8\,GB laptop RTX 4070: \XpCudaBase{}\,s, measured with the text encoder offloaded and
+  its per-prompt weight-transfer time subtracted). FastVAR cached-token pruning speeds HART up by \XpCudaFVSpeed$\times$ on CUDA and
+  \XpMlxFVSpeed$\times$ on MLX. With memory engineering and a 4-bit text encoder, MLX HART runs in \RtAbltxtlat{}\,s within
+  \RtAbltxtfp{}\,GB, with no paired KID or CLIP degradation detected over 500 prompts. HART with FastVAR is
+  \RtVscoreml$\times$ faster than Core ML SDXL (20 steps) and \RtVsflux$\times$ faster than FLUX.1-schnell at $1024^2$.
+\item \textbf{What the metrics miss.} FastVAR, including the official implementation on CUDA, produces visible blocky
+  artifacts in smooth regions on a quarter to two thirds of prompts, while lowering KID and leaving CLIP unchanged. Two
+  4-bit components that are individually harmless together cost 0.4 CLIP points, which only the 500-prompt test
+  detects.
+\item \textbf{Negative results.} HART at 1024px is compute-bound on Apple Silicon (the final scale runs at
+  \FinalTFLOPS{} of a measured \PeakFPSixteen{}\,TFLOPS), so weight-only quantization saves memory but not time.
+  Padding trimming discards conditioning information carried by the padding states; inference-time stage-sparse
+  attention removes attention-sink tokens; AWQ does not improve on round-to-nearest.
+\end{itemize}
+We also fixed a rare fp16 overflow in HART's residual diffusion that blanked about one image in several hundred, and we
+reproduce the HART paper's Figure 11--12 prompts on all three platforms.
+\end{abstract}
+
+\input{generated/summary}
+
+\section{Introduction}
+HART~\cite{hart} generates $1024\times1024$ images with a next-scale-prediction autoregressive
+transformer over discrete tokens plus a 37M-parameter residual-diffusion MLP that adds the detail the
+codebook cannot represent. Its efficiency claims (3.1--5.9$\times$ lower latency than diffusion models)
+were measured on an A100, and its code depends on CUDA kernels, so it does not run on a Mac. This
+report covers the whole project:
+\begin{enumerate}[label=(\roman*)]
+\item a native MLX implementation;
+\item a harness that runs the unmodified upstream code on the Mac's CPU and GPU (MPS) and records every intermediate;
+\item stage-by-stage validation, first against upstream on the Mac's CPU and then against official CUDA reference
+  tensors recorded on an NVIDIA GPU;
+\item latency and memory benchmarks;
+\item optimizations, carried to both Mac frameworks;
+\item image-quality evaluation on all three platforms, including the HART paper's own Figure 11--12 prompts.
+\end{enumerate}
+Section~\ref{sec:lessons} lists the non-obvious problems we found; most of them would silently corrupt results rather
+than crash. Section~\ref{sec:xplat} brings the three platforms together.
+
+\section{HART inference in brief}
+\label{sec:hart}
+Table~\ref{tab:model} summarizes the released 1024px checkpoint (from its pinned configs).
+Inference proceeds in five stages:
+\begin{enumerate}
+\item \textbf{Text encoding.} A Qwen2-1.5B language model encodes a fixed system prompt followed by
+  the user prompt padded to 300 tokens; the final-layer hidden states of all 300 positions
+  (padding included) condition the generator.
+\item \textbf{Scale loop.} Scales $1,2,3,4,5,7,9,12,16,21,27,36,48$ are generated one at a time by a
+  24-block transformer (width 1536, 24 heads) with a growing KV cache and classifier-free guidance (CFG,
+  which doubles the batch). Each scale samples top-$k$ tokens, forms a Gumbel-softmax \emph{soft}
+  codebook embedding (\code{more_smooth}, on by default), upsamples it bicubically to $64\times64$,
+  passes it through one of four shared $3\times3$ ``$\Phi$'' convolutions, accumulates it into the
+  latent $\hat f$, and area-downsamples $\hat f$ to the next scale's size.
+\item \textbf{Final scale.} One transformer pass over all $64\times64=4{,}096$ tokens, attending to
+  9,750 cached positions.
+\item \textbf{Residual diffusion.} An MLP denoiser (6 residual blocks, width 1024; IDDPM, cosine
+  schedule, 8 steps, CFG inside the MLP) predicts the continuous residual of each token,
+  conditioned on the last hidden state plus the embedding of the sampled discrete token.
+\item \textbf{Decoding.} A convolutional VAE decoder (with self-attention at $64\times64$) maps the
+  $64\times64\times32$ latent to the image.
+\end{enumerate}
+\input{generated/tab_model}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[node distance=4mm, every node/.style={font=\footnotesize},
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=12mm, text width=24mm, inner sep=2pt},
+  arr/.style={-{Latex[length=2mm]}}]
+\node[box] (t) {\textbf{Text encoder}\\Qwen2-1.5B\\system + 300 tok\\\StageText\,s};
+\node[box, right=of t] (s) {\textbf{Scales 1--13}\\24-block transformer\\KV cache, CFG $\times$2\\\StageAR\,s};
+\node[box, right=of s] (f) {\textbf{Final scale}\\$64^2$ = 4,096 tokens\\over 9,750 keys\\\StageFinal\,s};
+\node[box, right=of f] (d) {\textbf{Residual diffusion}\\MLP, 8 IDDPM steps\\$2\times4096$ tokens\\\StageDiff\,s};
+\node[box, right=of d] (v) {\textbf{VAE decode}\\$64^2{\times}32 \to 1024^2$\\conv + attn\\\StageDec\,s};
+\draw[arr] (t) -- (s); \draw[arr] (s) -- (f); \draw[arr] (f) -- (d); \draw[arr] (d) -- (v);
+\draw[arr] (s.north) .. controls +(0.4,0.6) and +(-0.4,0.6) .. node[above, font=\scriptsize]{13$\times$} (s.north east);
+\end{tikzpicture}
+\caption{HART inference, with the median per-stage latency of the MLX fp16 port on the \MachineChip{}.}\label{fig:pipeline}
+\end{figure}
+
+\section{Implementation}
+\subsection{Reference harness: upstream PyTorch on the Mac}
+We never edit upstream code. \code{reference/upstream_shim.py} installs runtime patches:
+a pure-PyTorch replacement for the CUDA RMSNorm extension (\code{hart_backend}) reproducing the
+kernel's operation order (fp32 statistics, cast to the input dtype, then multiply by the weight);
+\code{Tensor.cuda()}/\code{Module.cuda()} redirected to the chosen device; and the sampling
+generator moved to that device. Fused RoPE kernels are not on the inference path (upstream already uses
+the plain PyTorch RoPE) and xformers is hard-disabled upstream, so neither needs replacing.
+On MPS three further gaps must be patched (Section~\ref{sec:lessons}). A fourth, found by validating against
+official CUDA, is that upstream's fp32 regions under fp16 autocast (RoPE tables, quantizer, context embedding) are
+guarded in ways that do not apply on MPS. The shim restores them (Section~\ref{sec:xplat-validation}).
+\code{reference/dump_reference.py} wraps the sampler, the Gumbel-softmax, the scale transition,
+the diffusion sampler and the decoder to record, per prompt: tokens, mask, positions and all 300
+text states; CFG-mixed logits, sampled ids and Gumbel noise for all 14 sampling calls; $\hat f$ and
+the next-scale input after every scale; diffusion conditions, all 9 noise draws and the output; the final
+latent and the image. All RNGs are seeded per prompt (upstream \code{sample.py} seeds none).
+
+\subsection{MLX implementation}
+\code{mlx_hart/} (about 1,000 lines for converter, model and pipeline; 1,165 with validation and CLI) contains:
+\begin{itemize}
+\item \textbf{Weights.} EMA weights only; the 380\,MB training-only attention mask stored in the
+  checkpoint, the all-zero $k$ bias and the VAE encoder/discriminator are dropped
+  (732.4M transformer parameters, matching the paper). Conv weights go OIHW$\to$OHWI (NHWC).
+\item \textbf{Interpolation as matrices.} PyTorch's bicubic (\code{align_corners=False}) and
+  area interpolation are separable linear operators. We extract their exact 1-D matrices once in
+  float64 and apply them as $M X M^\top$; this reproduces \code{F.interpolate} to $<10^{-10}$, needs
+  no framework support for area mode (MLX has none, MPS cannot do non-divisor sizes), and is cheap.
+\item \textbf{Text encoder.} Qwen2 layers and weights come from \code{mlx-lm}, but we run our own
+  15-line forward with HF's exact mask (causal $\wedge$ key-not-padding). \code{mlx-lm}'s forward
+  builds a causal-only mask, which leaves real-token states unchanged but alters the padding states
+  that HART attends to.
+\item \textbf{Transformer.} Fused \code{mx.fast.scaled_dot_product_attention} with HART's unusual
+  scale $0.25/\sqrt{64}$; 1-D RoPE for text, HART's 2-D RoPE layout for image tokens (grid scaled to
+  64, offset by the last text position); one RMSNorm weight shared by the attention and MLP branches
+  (\code{disable_aln}); the head's AdaLN takes a max over \emph{all} 300 context states.
+\item \textbf{Exact upstream quirks.} The final scale reuses the stale loop ratio $12/13$ for its CFG
+  weight and Gumbel temperature; scale 0 samples from the hidden state of the last (usually padding)
+  position; the Gumbel-softmax is applied to top-$k$-masked logits.
+\item \textbf{Diffusion.} The schedule tables are built in float64 in NumPy (replicating
+  \code{space_timesteps} and the learned-range variance) and stored as float32.
+\end{itemize}
+
+\section{Validation}
+\label{sec:validation}
+\input{generated/parity_text}
+
+\section{Lessons learned and fixes}
+\label{sec:lessons}
+\input{lessons}
+
+\section{Latency and memory}
+\label{sec:bench}
+\input{generated/bench_text}
+
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/memory.pdf}
+\caption{Peak live MLX memory per stage of one fp16 generation (cache limit 0). The KV cache grows with the
+scales; *decode is measured in isolation (with the KV cache released), and is the largest transient.}\label{fig:memory}\end{figure}
+
+\section{Optimizations}
+\label{sec:opt}
+\input{generated/opt_text}
+
+\section{Image quality}
+\label{sec:quality}
+\input{generated/quality_text}
+
+\input{generated/round2}
+
+\section{Cross-platform results: NVIDIA CUDA, PyTorch MPS and MLX}
+\label{sec:xplat}
+\input{crossplatform}
+
+\clearpage
+\section{Discussion}
+\label{sec:discussion}
+\input{discussion}
+
+\section{Reproducibility}
+\label{sec:repro}
+\input{repro}
+
+\section{Limitations and next steps}
+\label{sec:limits}
+\input{limitations}
+
+\begin{thebibliography}{9}\small
+\bibitem{hart} H.~Tang, Y.~Wu, S.~Yang, et al. HART: Efficient visual generation with hybrid
+autoregressive transformer. ICLR 2025. arXiv:2410.10812.
+\bibitem{var} K.~Tian, Y.~Jiang, Z.~Yuan, B.~Peng, L.~Wang. Visual autoregressive modeling: scalable
+image generation via next-scale prediction. NeurIPS 2024.
+\bibitem{fastvar} H.~Guo, Y.~Li, T.~Zhang, et al. FastVAR: Linear visual autoregressive modeling via
+cached token pruning. ICCV 2025.
+\bibitem{mlx} MLX contributors. MLX: an array framework for Apple Silicon. \url{https://github.com/ml-explore/mlx}.
+\bibitem{cleanfid} G.~Parmar, R.~Zhang, J.-Y.~Zhu. On aliased resizing and surprising subtleties in GAN
+evaluation (clean-fid). CVPR 2022.
+\bibitem{mjhq} D.~Li, A.~Kamko, E.~Akhgari, et al. Playground v2.5. arXiv:2402.17245 (MJHQ-30K).
+\bibitem{clip} A.~Radford et al. Learning transferable visual models from natural language supervision. ICML 2021.
+\end{thebibliography}
+
+\appendix
+\input{appendix_cuda}
+\input{proposal_audit}
+\end{document}

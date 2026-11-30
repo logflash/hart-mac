@@ -1,0 +1,249 @@
+% tinyHART poster (48 x 36 in, landscape), following the course template: maroon header, three columns,
+% light-grey section boxes. Build: cd poster && ../tools/tectonic poster.tex   (figures from ../report/figures, ../assets)
+\documentclass{article}
+\usepackage[paperwidth=48in,paperheight=36in,margin=0in]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage{xcolor,graphicx,tikz,booktabs,array,enumitem,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\definecolor{mitred}{HTML}{750014}
+\definecolor{boxgrey}{HTML}{EFF0F2}
+\definecolor{capgrey}{HTML}{5F6670}
+\definecolor{good}{HTML}{1F7A3A}
+\definecolor{warn}{HTML}{B45309}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\graphicspath{{../report/figures/}{../assets/}}
+
+% sizes (pt) for a 48x36 in poster read at ~1.5 m
+\newcommand{\bodysize}{\fontsize{27}{35}\selectfont}
+\newcommand{\capsize}{\fontsize{21}{26}\selectfont}
+\newcommand{\smallsize}{\fontsize{22}{28}\selectfont}
+\setlist{leftmargin=1.1em, itemsep=0.25em, topsep=0.3em, parsep=0pt}
+\setlist[itemize]{label={\color{mitred}\textbullet}}
+
+\newtcolorbox{pbox}[2][]{enhanced, colback=boxgrey, colframe=boxgrey, boxrule=0pt, arc=0pt,
+  left=0.45in, right=0.45in, top=0.35in, bottom=0.35in, height=#2, valign=top,
+  fontupper=\bodysize, #1}
+\newcommand{\sectitle}[1]{{\fontsize{50}{60}\selectfont\bfseries\color{mitred}#1}\par\vspace{0.3em}}
+\newcommand{\pcap}[2]{\par\vspace{0.15em}{\capsize\itshape\color{capgrey}Figure #1. #2}\par\vspace{0.35em}}
+\newcommand{\hl}[1]{{\bfseries\color{mitred}#1}}
+
+\begin{document}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[mitred] (current page.north west) rectangle ([yshift=-5.2in]current page.north east);
+  \node[anchor=north west, text=white, align=left, inner sep=0] at ([xshift=0.9in,yshift=-0.75in]current page.north west)
+    {{\fontsize{86}{100}\selectfont\bfseries tinyHART: Hybrid Autoregressive Image Generation on Apple Silicon}\\[0.35em]
+     {\fontsize{50}{60}\selectfont Porting, validating and optimizing HART with native MLX and PyTorch MPS, against the official CUDA code}\\[0.5em]
+     {\fontsize{44}{54}\selectfont Ian Henriques, Sasha Ronaghi, Nicolas Pigadas, Kaylynn Chen, Sophia Torrellas}\\[0.3em]
+     {\fontsize{36}{44}\selectfont\color{white!85!mitred} Massachusetts Institute of Technology \;$\cdot$\; 6.5940 TinyML and Efficient Deep Learning Computing}};
+  \node[draw=white, dashed, line width=2pt, minimum width=5.4in, minimum height=3.6in, text=white,
+        font=\fontsize{40}{48}\selectfont] at ([xshift=-3.6in,yshift=-2.6in]current page.north east) {MIT logo};
+\end{tikzpicture}
+
+\begin{tikzpicture}[remember picture, overlay]
+\node[anchor=north west, inner sep=0] at ([xshift=0.9in,yshift=-5.8in]current page.north west) {%
+% =============================================================================================== column 1
+\begin{minipage}[t]{14.9in}
+\begin{pbox}{9.6in}
+\sectitle{Motivation}
+\begin{minipage}[t]{8.9in}
+\begin{itemize}
+\item \textbf{HART} [1] generates $1024^2$ images with a 732M-parameter hybrid autoregressive model,
+  \textbf{3.1--5.9$\times$ faster than diffusion models}, measured on an A100. Its code depends on CUDA kernels.
+\item \textbf{Local generation} on a laptop keeps prompts private, works offline and costs nothing per image.
+  But a MacBook has far less bandwidth than an A100, and the model must fit in unified memory shared with
+  everything else (16\,GB machines).
+\item \hl{Does HART's efficiency survive on a MacBook GPU?} Which framework (PyTorch MPS or native MLX) and which
+  optimizations make it fast, small and still correct?
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{4.9in}\vspace{0.2in}
+\includegraphics[width=\linewidth]{hero_melting_apple.jpg}\par
+{\capsize\itshape\color{capgrey}``A melting apple'': native MLX, fp16, $1024^2$, \textbf{9.0\,s and 9.9\,GB} on an M4 Pro MacBook.}
+\end{minipage}
+\end{pbox}
+
+\vspace{0.6in}
+\begin{pbox}{19.4in}
+\sectitle{Background}
+\textbf{HART} [1] predicts an image coarse to fine, as VAR does [3]. One transformer pass per scale generates discrete
+tokens over 14 scales, from $1^2$ to $64^2$. A small residual-diffusion MLP then adds the detail the codebook cannot
+represent, and a VAE decodes the result.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.32in, every node/.style={font=\smallsize},
+  box/.style={draw=mitred, line width=1.6pt, fill=white, rounded corners=6pt, align=center, minimum height=2.4in,
+              text width=2.3in, inner sep=4pt},
+  arr/.style={-{Latex[length=0.22in]}, line width=2pt, color=mitred}]
+\node[box] (t) {\textbf{Text encoder}\\Qwen2-1.5B\\300 tokens\\[3pt]\textbf{0.20\,s}};
+\node[box, right=of t] (s) {\textbf{Scales $1^2$--$48^2$}\\24 blocks\\KV cache, CFG\\[3pt]\textbf{3.51\,s}};
+\node[box, right=of s] (f) {\textbf{Final scale}\\$64^2$ tokens\\9,750 keys\\[3pt]\textbf{3.57\,s}};
+\node[box, right=of f] (d) {\textbf{Residual diffusion}\\MLP, 8 steps\\[3pt]\textbf{0.69\,s}};
+\node[box, right=of d] (v) {\textbf{VAE decode}\\$\to1024^2$\\[3pt]\textbf{0.72\,s}};
+\draw[arr] (t) -- (s); \draw[arr] (s) -- (f); \draw[arr] (f) -- (d); \draw[arr] (d) -- (v);
+\draw[arr] (s.north west) .. controls +(0.3,0.9) and +(-0.3,0.9) .. node[above, font=\smallsize]{13 scales} (s.north east);
+\end{tikzpicture}
+\end{center}
+\pcap{1}{HART inference, with the median stage latencies of our MLX fp16 port on the M4 Pro (8.70\,s per image).}
+
+Two properties shaped the whole project:
+\begin{itemize}
+\item \hl{The sampler is chaotic.} A low-temperature Gumbel-softmax amplifies rounding differences about
+  2.7$\times$ per scale. The same seed gives different images on different devices, so correctness has to be checked
+  \emph{per scale} under teacher forcing, and quality has to be compared \emph{distributionally}.
+\item \hl{The last two scales take 59\% of the time.} They are the target of \textbf{FastVAR} [2], a
+  training-free cached-token pruning method. At the $48^2$ and $64^2$ scales it forwards only the 50\% / 25\% most
+  ``pivotal'' tokens and restores the rest from the $36^2$ scale's cached outputs.
+\item \textbf{The proposal's optimizations:} fewer CPU--GPU syncs, buffer reuse, trimming the padding of the
+  300-token prompt, 4/8-bit weights and AWQ, FastVAR, and memory limits for 16\,GB Macs.
+\end{itemize}
+\vspace{0.3em}
+\textbf{The hardware gap.} The proposal worried about a MacBook's lower memory bandwidth. Compute turned out to
+matter more:\par\vspace{0.2em}
+{\smallsize\setlength{\tabcolsep}{9pt}\begin{tabular}{@{}lrrr@{}}\toprule
+ & fp16 peak & Bandwidth & HART fp16 latency\\\midrule
+NVIDIA A100 (paper) & 312 TFLOPS$^s$ & 1,555 GB/s$^s$ & 0.75\,s [1]\\
+RTX 4070 Laptop (CUDA track) & -- & -- & 2.86\,s\\
+Apple M4 Pro, 20-core GPU & \textbf{7.5 TFLOPS}$^m$ & \textbf{207 GB/s}$^m$ & 8.70\,s (MLX)\\\bottomrule
+\end{tabular}\par
+{\capsize\color{capgrey}$^s$spec sheet; $^m$measured with MLX matmul and copy benchmarks. HART at batch 1 uses the M4 Pro's
+GPU far more fully than the A100's.}}
+\end{pbox}
+\end{minipage}};
+\node[anchor=north west, inner sep=0] at ([xshift=16.4in,yshift=-5.8in]current page.north west) {%
+\begin{minipage}[t]{14.9in}
+\begin{pbox}{29.6in}
+\sectitle{Methods}
+\textbf{1. Two ports of one model.}
+\begin{itemize}
+\item \textbf{PyTorch MPS:} the \emph{unmodified} upstream code, through a runtime shim. The shim replaces the CUDA
+  RMSNorm kernel, redirects device placement, patches three missing MPS operations, and keeps upstream's fp32 regions
+  in fp32.
+\item \textbf{Native MLX:} a re-implementation of about 1,000 lines. It converts the weights, applies exact interpolation
+  matrices, runs Qwen2 through mlx-lm with HART's padding mask, and uses fused attention and a preallocated KV cache.
+\end{itemize}
+
+\textbf{2. Validation against the official CUDA code.}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\smallsize, align=center},
+  b/.style={draw=mitred, line width=1.6pt, fill=white, rounded corners=6pt, inner sep=7pt},
+  arr/.style={-{Latex[length=0.22in]}, line width=2pt, color=mitred}]
+\node[b, text width=3.9in] (c) {\textbf{NVIDIA RTX 4070 Laptop}\\official HART + FastVAR\\fp32 / fp16 reference runs};
+\node[b, text width=3.4in, right=0.8in of c] (d) {\textbf{Reference dumps}\\114 tensors per prompt:\\logits, tokens, noise,\\latents, image};
+\node[b, text width=3.3in, right=1.3in of d, yshift=0.8in] (m) {\textbf{MLX} (Apple GPU)};
+\node[b, text width=3.3in, right=1.3in of d, yshift=-0.8in] (p) {\textbf{PyTorch MPS}};
+\draw[arr] (c) -- (d); \draw[arr] (d.east) -- (m.west); \draw[arr] (d.east) -- (p.west);
+\end{tikzpicture}
+\end{center}
+\pcap{2}{Strict teacher forcing. Every random draw is replayed and every scale restarts from the reference
+latent, so each scale's error is measured in isolation. Each result is compared with the official error budget, the
+same metric between two correct runs of the CUDA code.}
+
+\textbf{3. Profiling-guided optimization.} Per-stage timing with GPU syncs, an analytic FLOP model and measured
+roofs (Fig.~3) decide what can pay off. We ported every optimization to \emph{both} frameworks:
+\begin{itemize}
+\item FastVAR; 8- and 4-bit weights, plus a just-in-time dequantized W4; a 4-bit text encoder and AWQ;
+\item memory engineering: an MLX cache limit, a preallocated KV cache released before diffusion;
+\item padding trim and stage-sparse attention, both of which failed.
+\end{itemize}
+\vspace{0.2em}
+\begin{center}\includegraphics[width=0.97\linewidth]{roofline.pdf}\end{center}
+\pcap{3}{Roofline of the 14 transformer scales (MLX, M4 Pro). The large scales run at $\approx$85\% of the
+measured fp16 peak: compute-bound. 4-bit weights move the points right, but not up.}
+
+\textbf{4. Evaluation.}
+\begin{itemize}
+\item Latency: batch 1, after warm-up, per stage.
+\item Peak memory footprint.
+\item Image quality on MJHQ-30K: the same 150 prompts and seeds on every platform, 500 for the key MLX
+  configurations. FID, KID and CLIP, with \textbf{paired bootstrap} 95\% intervals.
+\item Side-by-side review of random images.
+\item Diffusion baselines: Core ML SDXL, FLUX.1-schnell and SDXL-Turbo.
+\end{itemize}
+\end{pbox}
+\end{minipage}};
+\node[anchor=north west, inner sep=0] at ([xshift=31.9in,yshift=-5.8in]current page.north west) {%
+\begin{minipage}[t]{14.9in}
+\begin{pbox}{17.2in}
+\sectitle{Results}
+\includegraphics[width=\linewidth]{fig_paper3.pdf}
+\pcap{4}{Three of the HART paper's Figure 12 prompts on every platform (all ten: report, Figs.~17--18); tiles show the measured latency. Every run is
+bit-reproducible, and compositions differ across devices only because each device has its own random streams.}
+\vspace{-0.2em}
+{\smallsize\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+ & Latency & Memory & FID & KID$\times$10$^3$ & CLIP\\\midrule
+CUDA fp16 / FastVAR & 2.86 / 2.12\,s & 5.8 / 6.2$^\dagger$ & 151.6 / 152.3 & 3.68 / 2.51 & 26.21 / 25.93\\
+MPS fp16 / FastVAR & 9.84 / 6.58\,s & 22.1 / 18.2 & 152.6 / 153.3 & 3.56 / 2.46 & 26.26 / 26.26\\
+MLX fp16 / FastVAR & 8.70 / 5.23\,s & 10.4 / 11.5$^\ast$ & 150.7 / 151.3 & 3.55 / 2.60 & 26.01 / 25.96\\
+\textbf{MLX FastVAR + W4 text} & \textbf{5.46\,s} & \textbf{9.3} & 153.8 & 2.69 & 25.90\\
+MLX FastVAR + both W4 & 5.45\,s & 8.3 & 155.9 & 3.40 & 25.81\\\midrule
+Core ML SDXL, 20 steps & 49.5\,s & 4.2$^\ddagger$ & -- & -- & --\\
+FLUX.1-schnell, 4 steps & 68.4\,s & 42.0 & -- & -- & --\\
+SDXL-Turbo, $512^2$, 1 step & 0.64\,s & 25.2 & 155.6 & 3.44 & 26.88\\\bottomrule
+\end{tabular}\par\vspace{0.15em}
+{\capsize\color{capgrey} $1024^2$, batch 1. CUDA: RTX 4070 Laptop (8\,GB), text encoder offloaded, transfer time
+subtracted; Mac: M4 Pro (48\,GB). Memory in GB; $^\dagger$GPU allocator peak vs.\ Mac process footprint, so the two are
+not directly comparable. $^\ast$Low-memory mode, which produces bit-identical images. $^\ddagger$Under-counted
+(file-mapped). Quality: the same 150 MJHQ prompts for every row. At $N{=}150$ FID is bias-dominated (real images score
+149.2). The diffusion speed-ups are not quality-equivalence claims.}\par}
+\vspace{0.25em}
+\begin{itemize}
+\item \hl{Correct.} MLX and MPS reproduce official fp32 HART to rounding (KL $\le2{\times}10^{-8}$, $\ge$80\,dB) and stay
+  within the official fp16 budget. No significant difference between the platforms' image distributions was detected.
+\item \hl{Fast and small.} On MLX, 8.70\,s $\to$ \textbf{5.46\,s in 9.3\,GB}, with no significant KID or CLIP change at
+  $N{=}500$. That is 9.1$\times$ faster than Core ML SDXL and 12.6$\times$ faster than FLUX.1-schnell, and faster than
+  PyTorch MPS at every level.
+\end{itemize}
+\end{pbox}
+
+\vspace{0.45in}
+\begin{pbox}{9.6in}
+\sectitle{Conclusions}
+\begin{minipage}[t]{7.2in}
+{\color{good}\bfseries\checkmark\ As expected}
+\begin{itemize}
+\item FastVAR speeds HART up everywhere: 1.66$\times$ MLX, 1.50$\times$ MPS, 1.35$\times$ CUDA.
+\item HART's efficiency carries over to a laptop GPU.
+\end{itemize}
+{\color{warn}\bfseries ! Unexpected}
+\begin{itemize}
+\item \textbf{The metrics miss FastVAR's damage.} It produces blocky smooth regions on 25--65\% of prompts, also in
+  the official code, with no significant KID/CLIP change (Fig.~5).
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{6.6in}
+\begin{itemize}
+\item \textbf{Compute-bound:} 4-bit weights save memory, never time.
+\item \textbf{A silent MPS bug:} upstream's fp32 guards do nothing on MPS, so fp16 was 4$\times$ noisier than CUDA.
+  Found through the CUDA error budget, and fixed.
+\item Padding tokens carry conditioning; early stages are attention sinks; two harmless 4-bit parts cost 0.4 CLIP
+  together.
+\end{itemize}
+\end{minipage}
+\par\vspace{0.1em}
+\begin{minipage}[c]{5.9in}\includegraphics[width=\linewidth]{xplat_fastvar.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{7.8in}{\capsize\itshape\color{capgrey}Figure 5. The same seed with and without FastVAR on CUDA
+(official), MPS and MLX.}\par\vspace{0.3em}
+\hl{Takeaway:} validate per scale against the reference's error budget, use paired statistics, and look at the
+images.\end{minipage}
+\end{pbox}
+
+\vspace{0.45in}
+\begin{pbox}[top=0.2in, bottom=0.12in]{1.85in}
+{\fontsize{38}{44}\selectfont\bfseries\color{mitred}References}\par
+{\fontsize{17}{21}\selectfont
+[1] Tang et al., HART: Efficient Visual Generation with Hybrid Autoregressive Transformer, ICLR 2025.\;
+[2] Guo et al., FastVAR: Linear Visual Autoregressive Modeling via Cached Token Pruning, ICCV 2025.\;
+[3] Tian et al., VAR: Visual Autoregressive Modeling, NeurIPS 2024.\;
+[4] MLX, Apple, 2023.\;
+[5] Li et al., Playground v2.5 / MJHQ-30K, 2024.\;
+[6] Parmar et al., clean-fid, CVPR 2022.\;
+[7] Radford et al., CLIP, ICML 2021.\par}
+\end{pbox}
+\end{minipage}};
+\end{tikzpicture}
+\end{document}

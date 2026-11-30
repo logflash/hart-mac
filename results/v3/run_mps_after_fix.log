@@ -1,0 +1,22 @@
+=== bench mps fp16  22:02:38
+{"variant": "torch_mps_fp16", "load_s": 3.2, "first_gen_s": 10.65, "text": 0.253, "ar_total": 7.761, "diffusion": 0.892, "decode": 0.926, "total": 9.837, "footprint_gb": 22.15}
+{"variant": "torch_mps_fp16", "machine": {"hardware": "Model Name: MacBook Pro\n      Chip: Apple M4 Pro\n      Total Number of Cores: 14 (10 Performance and 4 Efficiency)\n      Memory: 48 GB", "gpu"
+=== bench mps fp16 --half 22:03:43
+{"variant": "torch_mps_fp16_half", "load_s": 3.5, "first_gen_s": 10.16, "text": 0.214, "ar_total": 7.491, "diffusion": 0.877, "decode": 0.924, "total": 9.513, "footprint_gb": 18.72}
+{"variant": "torch_mps_fp16_half", "machine": {"hardware": "Model Name: MacBook Pro\n      Chip: Apple M4 Pro\n      Total Number of Cores: 14 (10 Performance and 4 Efficiency)\n      Memory: 48 GB", 
+=== bench mps fp16 --half --fastvar 22:04:46
+{"variant": "torch_mps_fp16_half_fastvar", "load_s": 3.5, "first_gen_s": 7.24, "text": 0.213, "ar_total": 4.565, "diffusion": 0.874, "decode": 0.924, "total": 6.578, "footprint_gb": 18.22}
+{"variant": "torch_mps_fp16_half_fastvar", "machine": {"hardware": "Model Name: MacBook Pro\n      Chip: Apple M4 Pro\n      Total Number of Cores: 14 (10 Performance and 4 Efficiency)\n      Memory: 
+=== bench mps fp16 --half --w8 22:05:31
+{"variant": "torch_mps_fp16_half_w8", "load_s": 3.7, "first_gen_s": 10.53, "text": 0.219, "ar_total": 7.847, "diffusion": 0.875, "decode": 0.924, "total": 9.862, "footprint_gb": 17.6}
+{"variant": "torch_mps_fp16_half_w8", "machine": {"hardware": "Model Name: MacBook Pro\n      Chip: Apple M4 Pro\n      Total Number of Cores: 14 (10 Performance and 4 Efficiency)\n      Memory: 48 GB
+=== bench mps fp16 --half --fastvar --w8 22:06:36
+{"variant": "torch_mps_fp16_half_fastvar_w8", "load_s": 3.7, "first_gen_s": 7.41, "text": 0.222, "ar_total": 4.744, "diffusion": 0.877, "decode": 0.926, "total": 6.778, "footprint_gb": 18.82}
+{"variant": "torch_mps_fp16_half_fastvar_w8", "machine": {"hardware": "Model Name: MacBook Pro\n      Chip: Apple M4 Pro\n      Total Number of Cores: 14 (10 Performance and 4 Efficiency)\n      Memor
+=== gen fp16 22:07:23
+121/150 elapsed 1218s
+141/150 elapsed 1417s
+=== gen half fastvar 22:32:34
+121/150 elapsed 810s
+141/150 elapsed 943s
+done 22:49:21

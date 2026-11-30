@@ -1,0 +1,38 @@
+% CUDA reference track -- reproducing the prompts of HART Figures 11-12. Needs cuda/generated/* and cuda/figures/*.
+\input{cuda/generated/cuda_macros}
+\subsection{Reproducing the HART paper's Figure 11--12 prompts}
+\label{sec:cuda-paper}
+\paragraph{Prompts and settings.}
+\begin{itemize}
+\item We regenerated all ten text-to-image prompts of HART Figures 11--12~\cite{hart} with official CUDA HART and
+  official CUDA HART + FastVAR.
+\item Each prompt is verbatim from the paper (Table~\ref{tab:cuda-paper-prompts}). Where the figure row
+  abbreviates a prompt, the full prompt comes from the figure caption, character for character. Where upstream's
+  demo strings differ slightly, the paper's text was used.
+\item Seeds are fixed at the index in figure order (0--9).
+\item Generation uses the benchmark configuration of Section~\ref{sec:cuda-perf}: $1024^2$, cfg 4.5, 8 diffusion
+  steps, fp16. There were 2 warm-up generations, then 3 timed runs and 1 untimed run per prompt.
+\end{itemize}
+
+\paragraph{Latency and reproducibility.}
+\begin{itemize}
+\item The median end-to-end latency over the ten prompts is \CudaPaperHART\,s for HART and \CudaPaperFV\,s with
+  FastVAR, consistent with the benchmark.
+\item The runs of each prompt produced bit-identical images (\CudaPaperIdentical{} prompts, both configurations).
+\end{itemize}
+\input{cuda/generated/tab_paper_prompts}
+
+\paragraph{Figures.}
+Figures~\ref{fig:cuda-paper-fig11} and~\ref{fig:cuda-paper-fig12} show each prompt next to the paper's own HART
+image. We extracted those byte-exact from the arXiv PDF; their seed and hardware are not stated, so they serve as a
+visual reference rather than a pixel target.
+\begin{itemize}
+\item The regenerated images follow the paper's subjects and styles.
+\item With the same seed on the same GPU, FastVAR keeps each composition and changes fine detail. That is expected,
+  since it only alters the $48^2$ and $64^2$ scales.
+\item The one visible FastVAR artifact is faint vertical streaking in the dark, flat sky of \code{fig12-2}. It is
+  consistent with pruned tokens being restored from the upsampled $36\times36$ cache in low-texture regions.
+\item MPS and MLX columns (\code{paper_figs/generate_mac.py}) are added to these figures automatically once they
+  have been generated on the Mac (Section~\ref{sec:cuda-apple}).
+\end{itemize}
+\input{cuda/generated/fig_paper_prompts}

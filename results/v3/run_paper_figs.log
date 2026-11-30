@@ -1,0 +1,5 @@
+=== torch_mps_fp16 22:49:21
+{"variant": "torch_mps_fp16", "text": 0.251, "ar_loop": 4.058, "final_scale": 3.684, "diffusion": 0.888, "decode": 0.922, "total": 9.818, "untimed_total": 9.827}
+=== torch_mps_fp16_half_fastvar 22:56:22
+{"variant": "torch_mps_fp16_half_fastvar", "text": 0.343, "ar_loop": 5.155, "final_scale": 1.85, "diffusion": 1.409, "decode": 1.46, "total": 10.228, "untimed_total": 10.235}
+=== mlx_fp16 23:02:45

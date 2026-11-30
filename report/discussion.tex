@@ -1,0 +1,63 @@
+\paragraph{Does HART's efficiency carry over to a laptop GPU?} Yes, and against multi-step diffusion the advantage grows.
+On the \MachineChip{}, a $1024^2$ HART image costs \RtFOneSixNew{}\,s in fp16 and \RtMlxbest{}\,s with FastVAR and
+4-bit weights. Core ML SDXL base (20 steps) takes \RtCoremllat{}\,s and FLUX.1-schnell (4 steps) \RtFluxlat{}\,s, so HART
+is \RtVscoreml$\times$ and \RtVsflux$\times$ faster (Section~\ref{sec:round2}). On the A100 the paper reports 3.1$\times$
+lower latency than SDXL.
+
+HART's fp16 latency on the Mac is about \AHundredRatio$\times$ the paper's A100 latency (0.75\,s), although the A100's
+fp16 tensor-core peak (312\,TFLOPS) is about 40$\times$ the \PeakFPSixteen{}\,TFLOPS we measured: at batch 1 the laptop
+GPU is used far more fully. The 8\,GB NVIDIA laptop GPU runs official HART in \XpCudaBase{}\,s, \XpCudaVsMlx$\times$
+faster than MLX (Section~\ref{sec:xplat-perf}), but only by offloading the text encoder. A 48\,GB Mac holds everything;
+on a 16\,GB Mac the low-memory MLX configurations fit. The workload is compute-bound, so HART's MAC advantage translates
+directly into latency (with the FastVAR fidelity caveat below). The memory-bandwidth gap the proposal worried about
+does not bite.
+
+\paragraph{The exception: distilled few-step diffusion.} SDXL-Turbo (1--4 steps) is in HART's latency class: at its native
+$512^2$ with one step it takes \SDXLFiveOne{}\,s, and on our MJHQ subset it matches HART's KID and scores a higher CLIP
+(paired $\Delta$CLIP \SDXLDCLIP), while HART produces 4$\times$ the pixels. At matched $1024^2$ (outside SDXL-Turbo's training
+resolution) HART with FastVAR is \HARTvsSDXL{} 4-step SDXL-Turbo. HART's advantage is therefore against multi-step
+diffusion and at native $1024^2$, not against step-distilled models.
+
+\paragraph{MLX or MPS?} Both can run HART correctly. After the MPS autocast fix, both reproduce official CUDA within its
+own fp32 and fp16 budgets (except MLX's fp16 FastVAR selection, Section~\ref{sec:xplat-validation}), and no statistically significant difference between their image distributions, or from CUDA's, was detected
+(Section~\ref{sec:xplat}). With identical optimizations, the speed levers and their failures are the same in both
+frameworks: FastVAR helps, weight-only quantization slows down. MLX is ahead at every level (same session): fp16
+\RtFOneSixNew{}\,s vs.\ \RtMpsbase{}\,s (MPS, upstream fp16-autocast recipe), and best \RtMlxfastlow{}\,s vs.\
+\RtMpsbest{}\,s (\RtBestvsbest$\times$).
+
+The larger practical differences are memory and control. MLX reaches \RtMlxbestfp{}\,GB through the cache limit,
+KV-cache management and a JIT-dequantized W4, whereas on MPS int8 weights did not reduce the footprint. PyTorch keeps
+the upstream code untouched, but needs runtime patches for three unsupported operations. It also needs a fourth, for
+fp32 guards that silently do nothing on MPS; this is the more dangerous kind of gap, because nothing fails.
+
+\paragraph{What the metrics miss.} The quality evidence has two layers that disagree for FastVAR. Paired KID and CLIP
+detect no degradation on any platform (KID is even lower), at $N=500$ on MLX and $N=150$ on CUDA and MPS. Yet a quarter
+to two thirds of images show visible blocky artifacts in smooth regions, and so does the official FastVAR fork on CUDA, on
+the same prompts. Both statements are correct: FastVAR's damage is local texture in regions that Inception and CLIP
+features largely ignore.
+
+FastVAR is therefore a speed/fidelity trade-off that the proposal's metrics alone would have called free. Whether it is
+acceptable depends on the use case: fine for previews and textured photographic scenes, not for flat-background
+graphics, logos or portraits.
+
+\paragraph{Recommendations for the team.}
+\begin{enumerate}
+\item Default MLX configuration: fp16 transformer, diffusion MLP and VAE; Qwen2 in fp16 (as upstream on CUDA); zero MLX
+  cache limit; preallocated KV cache released before diffusion (\RtFOneSixNew{}\,s at full fidelity).
+\item Fast mode: add FastVAR (\RtMlxfastlow{}\,s, 11.5\,GB) when visible texture artifacts in smooth regions are acceptable;
+  do not use it for graphics, logos or portraits without review.
+\item 16\,GB Macs: add the W4 text encoder (\RtAbltxtfp{}\,GB, no detected CLIP or KID loss at $N=500$). Adding the
+  JIT-dequantized W4 transformer as well saves another GB (\RtMlxbestfp{}\,GB) at a measurable CLIP cost (about 0.4).
+  Do not use plain W4/W8 GEMMs for speed; do not use AWQ (no gain over round-to-nearest here).
+\item PyTorch MPS: use our shim with the autocast fix (patch (d) of \code{reference/upstream_shim.py}); without it,
+  upstream fp16 on MPS is four times noisier than on CUDA. Use fp16 weights, plus FastVAR under the same caveat
+  (\RtMpsbest{}\,s, \RtMpsspeed$\times$); skip W8. Keep the diffusion-input clamp for any fp16 HART deployment,
+  including upstream on CUDA in fp16.
+\item Do not use padding trim (the padding states are conditioning information) or inference-time stage-sparse
+  attention (attention sinks in early stages). Prefer fp16 over bf16 (no faster, larger per-step deviation).
+\item Validate every new change with strict per-scale forcing against the official CUDA dumps (\code{results/dumps/cuda_*}), then paired KID/CLIP with bootstrap CIs at $N\ge500$,
+  then side-by-side image review on random prompts; never conclude ``no quality loss'' from metrics alone.
+\item Still open: the M1/M3/128\,GB machines (\code{scripts/run_team_bench.sh}); whether to switch MLX fp16 FastVAR to
+  the fp32-residual selection (closer to official fp16 at no measurable latency cost: 5.34 vs.\ 5.33\,s; it would require regenerating the FastVAR quality sets); a FastVAR variant that protects smooth
+  regions (e.g.\ refreshing the cache at 48 or lower pruning at 64), which we did not pursue.
+\end{enumerate}

@@ -1,0 +1,13 @@
+=== resume 23:21:14  -InternalBattery-0 (id=22872163)	25%; charging; 1:27 remaining present: true
+=== torch_mps_fp16_half_fastvar 23:21:14
+=== mlx_fp16 23:26:03 30%
+=== mlx_fp16_lowmem 23:33:26 37%
+=== mlx_fp16_fastvar 23:39:46 43%
+=== mlx_fast_lowmem 23:43:45 46%
+=== mlx_fast_lowmem_textw4 23:47:38 50%
+=== mlx_best_textfp16 23:51:28 53%
+=== mlx_best 23:55:25 57%
+=== bench fp32-residual diagnostic 23:59:20
+{"variant": "mlx_fp16_fastvar", "load_s": 1.25, "first_gen_s": 7.48, "text": 0.196, "ar_loop": 2.809, "final_scale": 0.88, "diffusion": 0.701, "decode": 0.738, "total": 5.331, "cached": 5.099, "untime
+{"variant": "mlx_fp16_fastvar_fp32res", "load_s": 3.03, "first_gen_s": 7.38, "text": 0.196, "ar_loop": 2.795, "final_scale": 0.911, "diffusion": 0.702, "decode": 0.735, "total": 5.339, "cached": 5.143
+done 00:02:07

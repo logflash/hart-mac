@@ -1,0 +1,49 @@
+% CUDA reference track -- latency and memory of official HART and FastVAR. Needs cuda/generated/*.
+\input{cuda/generated/cuda_macros}
+\subsection{CUDA latency and memory: HART and FastVAR}
+\label{sec:cuda-perf}
+The protocol is the Mac benchmark's:
+\begin{itemize}
+\item the 10 validation prompts, batch 1, $1024^2$;
+\item cold load and first generation reported separately, then 2 warm-up and \CudaRuns{} measured generations
+  with a device synchronization at every stage boundary;
+\item a cached-prompt pass (text encoder skipped) and an untimed pass without intermediate syncs.
+\end{itemize}
+The configuration is fp16 weights with fp16 autocast, with the text encoder offloaded as described in
+Section~\ref{sec:cuda-platform}.
+\input{cuda/generated/tab_cuda_latency}
+\input{cuda/generated/tab_cuda_memory}
+
+\paragraph{Latency.}
+\begin{itemize}
+\item Official HART takes \CudaHARTTotal\,s per image, \CudaHARTNoLoad\,s without the text-weight copy
+  (Table~\ref{tab:cuda-latency}). The untimed totals match the timed ones, so the stage synchronizations cost
+  nothing measurable.
+\item The official FastVAR fork brings this to \CudaFVTotal\,s, a \CudaFVSpeedup$\times$ speed-up, almost
+  entirely from the final scale (\CudaHARTFinal\,s$\to$\CudaFVFinal\,s, \CudaFVFinalSpeedup$\times$).
+\item Running standard HART on flash-attn instead of SDPA changes nothing (\CudaFlashTotal\,s), so the speed-up
+  belongs to FastVAR and not to its attention backend.
+\item The Mac's FastVAR re-implementation, run on the same GPU, is as fast as the official fork
+  (\CudaMacFVTotal\,s).
+\end{itemize}
+
+\paragraph{Comparison with the Mac.}
+On the \CudaMacChip, with the text encoder resident:
+\begin{itemize}
+\item The fp16 MLX port takes \CudaMacMLXTotal\,s and upstream PyTorch on MPS \CudaMacMPSTotal\,s, so the laptop
+  GPU is \CudaVsMLX$\times$ and \CudaVsMPS$\times$ faster without its text-weight copy.
+\item FastVAR helps more on the Mac (\CudaMacFVSpeedup$\times$) because the final scale is a larger share of the
+  Mac's time: \CudaMacFinalShare\% versus \CudaHARTFinalShare\% on CUDA.
+\end{itemize}
+
+\paragraph{Memory.}
+\begin{itemize}
+\item FastVAR's pruned KV cache lowers the final-scale peak from \CudaHARTFinalPeak\,GB to \CudaFVFinalPeak\,GB
+  (Table~\ref{tab:cuda-memory}).
+\item Its whole-run peak is nevertheless higher (\CudaFVPeak{} versus \CudaHARTPeak\,GB allocated;
+  \CudaFVNVML{} versus \CudaHARTNVML\,GB on the device). Both FastVAR implementations, the official fork and
+  \code{reference/mps_opts.py}, keep their per-block $36\times36$ attention and FFN caches (about 0.38\,GB) alive
+  after the final scale, through decoding and into the next prompt's text phase.
+\item Releasing those caches once the 64$\times$64 scale is done is a free memory saving for the PyTorch FastVAR
+  path.
+\end{itemize}

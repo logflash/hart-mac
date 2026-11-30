@@ -1,0 +1,27 @@
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Strict teacher-forced validation of the Apple-GPU implementations against the official CUDA reference
+tensors (\code{results/dumps/cuda_*}; FV = FastVAR; 4 prompts, worst case over prompts; logit error is relative $L_2$, split into sampling calls before
+FastVAR's pruned scales (0--11) and the two pruned scales (12--13)). Grey rows: the NVIDIA-side budget, i.e.\ the
+same metric between two correct runs of the official code. $^*$Diagnostic option, off by default
+(Section~\ref{sec:xplat-validation}).}\label{tab:xplat-validation}
+\begin{tabular}{@{}llcccccc@{}}\toprule
+Implementation & Ref. & Logit err.\ 0--11 & 12--13 & KL max & Top-1 min & PSNR min/med.\ (dB)\\\midrule
+MLX fp32 & fp32 & 5.1e-5 & 7.2e-5 & 1.9e-8 & 0.999 & 81.2 / 89.5 \\
+MPS fp32 & fp32 & 5.2e-5 & 7.2e-5 & 1.9e-8 & 0.999 & 80.6 / 89.4 \\
+\rowcolor{black!6}\quad\textit{budget: official CUDA vs.\ Mac CPU} & & 5.1e-5 & 7.0e-5 & 2.3e-8 & 0.998 & 82.1 / 87.7 \\
+MLX fp16 & fp16 & 0.033 & 0.039 & 4.7e-3 & 0.875 & 37.5 / 42.1 \\
+MPS fp16 autocast & fp16 & 0.031 & 0.036 & 3.9e-3 & 0.875 & 38.5 / 42.4 \\
+\quad before the fix & fp16 & 0.152 & 0.181 & 0.124 & 0.614 & 33.7 / 35.1 \\
+\rowcolor{black!6}\quad\textit{budget: official fp16 autocast vs.\ fp32} & & 0.033 & 0.039 & 4.9e-3 & 0.875 & 36.9 / 40.1 \\
+MPS fp16 weights & fp16 & 0.034 & 0.041 & 5.6e-3 & 0.896 & 37.5 / 41.7 \\
+\quad before the fix & fp16 & 0.151 & 0.181 & 0.124 & 0.615 & 33.5 / 35.2 \\
+\rowcolor{black!6}\quad\textit{budget: official fp16 weights vs.\ fp32} & & 0.032 & 0.040 & 4.8e-3 & 0.875 & 37.0 / 41.0 \\
+MLX fp32 + FastVAR & fp32 FV & 5.1e-5 & 5.0e-5 & 8.6e-9 & 1.000 & 87.8 / 89.1 \\
+MPS fp32 + FastVAR & fp32 FV & 5.2e-5 & 5.0e-5 & 9.0e-9 & 0.996 & 86.7 / 88.4 \\
+\rowcolor{black!6}\quad\textit{budget: ours vs.\ official, same GPU} & & 3.5e-5 & 7.8e-3 & 1.8e-4 & 0.996 & 52.7 / 90.0 \\
+MLX fp16 + FastVAR & fp16 FV & 0.033 & 0.928 & 2.608 & 0.253 & 23.8 / 24.5 \\
+\quad fp32 residual, pruned scales$^*$ & fp16 FV & 0.033 & 0.326 & 0.213 & 0.761 & 32.1 / 32.6 \\
+MPS fp16 + FastVAR & fp16 FV & 0.031 & 0.247 & 0.089 & 0.808 & 32.6 / 33.6 \\
+\quad before the fix & fp16 FV & 0.152 & 0.394 & 0.408 & 0.499 & 29.4 / 30.2 \\
+\rowcolor{black!6}\quad\textit{budget: official FastVAR fp16 vs.\ fp32} & & 0.033 & 0.332 & 0.302 & 0.707 & 29.8 / 33.1 \\
+\bottomrule\end{tabular}\end{table}

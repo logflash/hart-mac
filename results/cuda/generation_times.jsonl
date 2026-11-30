@@ -1,0 +1,3 @@
+{"variant": "cuda_fp16_half", "n": 150, "mean_s": 2.8293241572867314, "median_s": 2.8059312120003597}
+{"variant": "cuda_fp16_half_fastvar", "n": 150, "mean_s": 2.0548323154266592, "median_s": 2.0538166080004885}
+{"variant": "cuda_fp16_half_flash", "n": 150, "mean_s": 2.7900242158533364, "median_s": 2.7894827210002404}

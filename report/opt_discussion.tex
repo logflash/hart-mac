@@ -1,0 +1,38 @@
+\paragraph{What did not pay off, and why.} The output-preserving engineering items from the proposal
+(removing per-scale synchronization, a preallocated KV cache, per-scale \code{mx.compile}) change latency by
+at most 2\%; we verified that they, and the low-memory configuration, produce bit-identical images. The GPU is already saturated by large matrix multiplies, and MLX's lazy graph keeps the command
+queue full even with an \code{mx.eval} per scale. Launch overhead only matters in the small early scales, which
+take \SmallScalesMs{}\,ms in total. Weight-only quantization makes generation \emph{slower} (W8 and W4, about
++3.5\%): the final-scale GEMMs have 8,192 rows and are compute-bound, so dequantizing weights adds work
+without relieving any bottleneck. It also saves little memory (0.6--1.0\,GB), because the fp16 transformer is
+only 1.5\,GB. The natural target is the text encoder (3.1\,GB, run once per prompt): W4 saves 2.2\,GB at no
+latency cost.
+
+\paragraph{Stage-sparse attention: faster, but it costs quality.} We added this beyond the proposal, following the
+HART paper's own analysis: attention concentrates on the first three stages and the two most recent ones, and
+restricting attention to them \emph{during training} did not hurt. Applied at inference from the 27-scale on, it
+drops about 31\% of the final scale's keys and makes generation 8\% faster (\SparseSpeedup$\times$). But the model was
+trained with full attention, and the discarded keys matter: quality drops measurably ($\Delta$KID$\times10^3$
+\SparseDKID, $\Delta$CLIP \SparseDCLIP, both CIs excluding zero), and faces, logos and textures visibly smear
+(Figure~\ref{fig:sparse}). It would need fine-tuning with the restricted pattern, and then a block-sparse kernel.
+
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/sparse.pdf}
+\caption{Same prompts and seeds. Top: fp16. Bottom: fp16 with stage-sparse attention from the 27-scale on.
+Detail is lost, which the paired KID/CLIP CIs confirm.}\label{fig:sparse}\end{figure}
+
+\paragraph{Padding trim is wrong, not just risky.} Trimming the 250 padding tokens saves 0.3\,s but destroys the
+image (Figure~\ref{fig:trim}). Scale~0 samples its single token from the hidden state of the \emph{last} context
+position, which upstream always fills with a padding state, and HART was only ever trained on 300-token
+contexts. A safe variant would have to keep at least the final padding position. Since the context is only 3\%
+of the final KV length, the possible saving is negligible anyway; we recommend dropping this item.
+
+\begin{figure}[h]\centering\includegraphics[width=0.75\linewidth]{figures/trim.pdf}
+\caption{Same prompt and seed. Trimming the prompt padding breaks generation outright.}\label{fig:trim}\end{figure}
+
+\paragraph{What paid off.} \emph{FastVAR} removes work exactly where the compute is. The final scale becomes
+\FastVARFinalSpeedup$\times$ faster and the whole generation \FastVARSpeedup$\times$ faster, close to the 1.5$\times$
+FastVAR reports for HART on NVIDIA hardware. \emph{Memory}: a zero MLX cache limit, a preallocated KV cache and releasing it before diffusion cut the
+footprint from \FootprintDefault{}\,GB to about 10.6\,GB for +1.4\% latency; adding the W4 text encoder brings it
+to 8.4\,GB, comfortably inside the 16\,GB M1 of the proposal.
+
+\input{generated/opt_quality}

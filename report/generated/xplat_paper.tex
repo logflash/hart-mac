@@ -1,0 +1,19 @@
+\begin{table}[h]\centering\footnotesize
+\caption{The ten HART Figure 11--12 prompts: median end-to-end latency over the ten prompts (s; per prompt the median
+of 3 timed runs; CUDA without its per-prompt text-encoder weight copy), and whether all runs of every prompt were
+bit-identical. Footprint: peak process footprint on the Mac (not comparable with CUDA's allocator peaks, see
+Table~\ref{tab:xplat-latency}).}\label{tab:xplat-paper}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Configuration & Latency (s) & Speed-up & Deterministic & Footprint (GB)\\\midrule
+CUDA fp16 & 2.85 & 1.00$\times$ & yes & -- \\
+CUDA FastVAR & 2.11 & 1.35$\times$ & yes & -- \\
+MPS fp16 & 9.82 & 1.00$\times$ & yes & 23.2 \\
+MPS FastVAR & 6.62 & 1.48$\times$ & yes & 22.3 \\
+MLX fp16 low-mem. & 8.93 & 0.98$\times$ & yes & 10.4 \\
+MLX FastVAR +W4 text & 5.42 & 1.62$\times$ & yes & 9.9 \\
+MLX FastVAR +W4 transf. & 5.60 & 1.57$\times$ & yes & 10.9 \\
+MLX FastVAR +both W4 & 5.57 & 1.58$\times$ & yes & 8.7 \\
+MLX fp16 & 8.78 & 1.00$\times$ & yes & 38.6 \\
+MLX FastVAR & 5.33 & 1.65$\times$ & yes & 38.6 \\
+MLX FastVAR low-mem. & 5.44 & 1.61$\times$ & yes & 12.2 \\
+\bottomrule\end{tabular}\end{table}

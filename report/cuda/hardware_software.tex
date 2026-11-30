@@ -1,0 +1,47 @@
+% CUDA reference track -- hardware, software and text-encoder offloading. Insert anywhere; needs cuda/generated/*.
+\input{cuda/generated/cuda_macros}
+\subsection{NVIDIA reference platform, software and text-encoder offloading}
+\label{sec:cuda-platform}
+Every CUDA result comes from the official implementations, run unmodified: upstream HART
+(\code{mit-han-lab/hart} @ \code{\CudaUpstreamCommit}) with its compiled CUDA kernels, and the official FastVAR
+fork~\cite{fastvar} (@ \code{\CudaFastVARCommit}). They load the same pinned checkpoint and EMA weights as the Mac
+tracks, and use the same prompts, seeds, resolution, CFG, sampling settings and 8 diffusion steps.
+
+The machine is a laptop \CudaGPU{} (\CudaVRAM{}, compute capability \CudaComputeCap) with an \CudaCPU{}
+(Table~\ref{tab:cuda-env}). The runtime follows upstream's pins (PyTorch \CudaTorch{} with CUDA \CudaRuntime,
+transformers \CudaTransformers). Upstream's fused RMSNorm kernel was built from its unmodified \code{hart/kernels}
+sources with nvcc \CudaNvcc{}, matching PyTorch's CUDA version. Metrics use the Mac's metric stack
+(\code{.venv-ref} versions).
+\input{cuda/generated/tab_cuda_env}
+
+\paragraph{What the 8\,GB GPU forces.}
+\begin{itemize}
+\item \textbf{No configuration fits with the text encoder resident next to HART.} With fp16 weights, Qwen2 and HART
+  alone take 5.7\,GB, and the final-scale KV cache ($2\times9{,}750$ tokens $\times$ 1536 $\times$ 24 blocks
+  $\times$ K and V) adds 2.9\,GB. All \CudaOOMCount{} such attempts ran out of memory, including upstream
+  \code{sample.py}'s own precision (fp32 weights with fp16 autocast); each is recorded in
+  \code{results/cuda/bench.jsonl}.
+\item \textbf{Text-encoder offloading.} The benchmarks therefore keep the text encoder's weights in pinned host
+  memory and copy them to the GPU for each prompt. The copy takes \CudaTextLoad\,s; it is reported as its own stage
+  (\emph{text-weight copy}) and included in every total. Numerics are unchanged, and so are HART's stages. We also
+  report totals without the copy and cached-prompt times, which are the numbers to compare with the Mac, where the
+  text encoder stays resident.
+\item \textbf{Reference dumps on managed memory.} An fp32 reference needs about 9.5\,GB (5.75\,GB of it the fp32
+  KV cache). Dumps and cross-checks therefore allocate through CUDA managed memory (\code{cudaMallocManaged} behind
+  PyTorch's pluggable allocator). This changes where pages live, not which kernels run: a dump with the plain
+  allocator is bit-identical in all 114 arrays.
+\end{itemize}
+
+\paragraph{Other choices.}
+\begin{itemize}
+\item \textbf{Strict fp32.} The fp32 references run in strict IEEE fp32, with TF32 disabled. PyTorch's default
+  would run the VAE's cuDNN convolutions in TF32.
+\item \textbf{FastVAR needs flash-attn.} The official FastVAR fork only runs with flash-attn installed
+  (\CudaFlashAttn). Its fallback branch reshapes the attention output with the head count instead of the token
+  count, which crashes every fp32 call and every call without flash-attn. FastVAR runs therefore use flash-attn,
+  the authors' setup, while official HART keeps PyTorch SDPA (its install has no flash-attn).
+\item \textbf{One-token fix for the fp32 FastVAR reference.} That reference applies a one-token fix in memory
+  (\code{q.shape[1]}$\to$\code{q.shape[2]}); no file is edited, and the fix is recorded in the dump's manifest.
+\item \textbf{xformers.} Upstream pins xformers 0.0.26, but it is never called at inference
+  (\code{using_xform = False}) and has no Python 3.12 wheel, so it is absent.
+\end{itemize}

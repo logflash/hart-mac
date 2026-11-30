@@ -1,0 +1,27 @@
+{
+ "checkpoints/hart-0.7b-1024px/llm/ema_model.bin": {
+  "key": "3310193530:1795945382",
+  "sha256": "83ee6130434089cd570929eeadae7a24708cf99f29b08ddb67e4175126cbacb1",
+  "bytes": 3310193530
+ },
+ "checkpoints/hart-0.7b-1024px/llm/config.json": {
+  "key": "1007:1795945292",
+  "sha256": "742589f9d0ce6fcad8a481b82cf393700060ab7f2263a4f5740c994d16ef78dc",
+  "bytes": 1007
+ },
+ "checkpoints/hart-0.7b-1024px/tokenizer/pytorch_model.bin": {
+  "key": "447207858:1795945322",
+  "sha256": "550cbc8abf5a9a6ce21404a5432ffb9ef7cdbde3b43468b081e361ff7d5206ef",
+  "bytes": 447207858
+ },
+ "checkpoints/Qwen2-VL-1.5B-Instruct/model-00001-of-00002.safetensors": {
+  "key": "3988609112:1795945474",
+  "sha256": "68035e2ea441220e74bf1c90f5290307a8a008ae4f2a3cc1d6976a10c937e76b",
+  "bytes": 3988609112
+ },
+ "checkpoints/Qwen2-VL-1.5B-Instruct/model-00002-of-00002.safetensors": {
+  "key": "429441656:1795945458",
+  "sha256": "6ff0d5e8cdbd94a0411fbe5b4aded8774485cae77563102550b9f233307bf531",
+  "bytes": 429441656
+ }
+}

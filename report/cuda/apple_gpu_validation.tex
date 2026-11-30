@@ -1,0 +1,51 @@
+% CUDA reference track -- what remains to be validated directly on the Apple GPU. Needs cuda/generated/*.
+% The results table appears automatically once cuda/summarize_mac.py has written
+% cuda/generated/apple_validation_table.tex (after cuda/mac_validation.sh on the Mac).
+\input{cuda/generated/cuda_macros}
+\subsection{Remaining direct Apple-GPU validation}
+\label{sec:cuda-apple}
+\paragraph{What is established and what remains.}
+Every comparison against the official CUDA code so far has run the Mac implementations' logic, never Apple's GPU
+kernels:
+\begin{itemize}
+\item the Mac CPU reference, compared directly against official CUDA (Section~\ref{sec:cuda-validation});
+\item upstream with the runtime shim, run on CPU;
+\item the MLX port, compared with that CPU reference on the Mac.
+\end{itemize}
+What remains is to run the same strict checks on the Apple GPU directly against the CUDA references:
+\begin{enumerate}
+\item \textbf{MLX on Metal.} The MLX port against \code{cuda_fp32}, \code{cuda_fp16}, \code{cuda_fp32_fastvar} and
+  \code{cuda_fp16_fastvar}, with the unmodified \code{mlx_hart/validate.py}.
+\item \textbf{PyTorch on MPS.} Upstream through the runtime shim against the same four references with
+  \code{cuda/crosscheck.py --device mps}, using the Mac FastVAR re-implementation for the FastVAR pair.
+\item \textbf{Paper prompts.} The Figure 11--12 prompts with the MPS and MLX configurations, for the side-by-side
+  figures and latencies.
+\end{enumerate}
+From the Mac project root, after installing the transfer package:
+\begin{lstlisting}
+cuda/mac_validation.sh                     # the 8 strict checks + cuda/summarize_mac.py
+.venv-ref/bin/python -m paper_figs.generate_mac --variant torch_mps_fp16
+.venv-ref/bin/python -m paper_figs.generate_mac --variant torch_mps_fp16_fastvar
+.venv/bin/python     -m paper_figs.generate_mac --variant mlx_fp16
+.venv/bin/python     -m paper_figs.generate_mac --variant mlx_fp16_fastvar
+.venv-ref/bin/python -m paper_figs.make_figure && .venv-ref/bin/python -m cuda.make_latex
+\end{lstlisting}
+
+\paragraph{Acceptance criteria.}
+The criteria follow from the NVIDIA-side budgets, the strict difference between two correct runs:
+\begin{itemize}
+\item \textbf{fp32.} Logit relative error on the order of \CudaCPURel{} (the official code's CPU--CUDA spread), KL
+  $\ll10^{-6}$, image PSNR $\gtrsim$80\,dB.
+\item \textbf{fp16.} Within the official fp16 budget: logit error about \CudaFPSixteenRel, KL about
+  \CudaFPSixteenKL, image \CudaFPSixteenPSNR\,dB.
+\item \textbf{FastVAR.} Judge sampling calls 0--11 by the same criteria. The two pruned scales can show isolated
+  selection flips at rounding-level score ties, as in Section~\ref{sec:cuda-validation}, and many in fp16; these
+  can be confirmed with \code{cuda/fastvar_selection_diag.py --device mps}.
+\end{itemize}
+
+\IfFileExists{cuda/generated/apple_validation_table.tex}{%
+Table~\ref{tab:cuda-apple-validation} lists the Apple-GPU results next to these budgets.
+\input{cuda/generated/apple_validation_table}}{%
+\emph{Status: pending.} The Apple-GPU runs have not been made yet. When \code{cuda/summarize_mac.py} has written
+\code{cuda/generated/apple_validation_table.tex}, this paragraph is replaced by the results table on the next
+build.}

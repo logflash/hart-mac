@@ -1,0 +1,20 @@
+=== generate --impl upstream --precision fp16_half 02:20:59
+nothing to do cuda_fp16_half
+=== generate --impl fastvar --precision fp16_half 02:21:00
+cuda_fp16_half_fastvar: 101/150  2.05s/img  elapsed 242s
+cuda_fp16_half_fastvar: 126/150  2.05s/img  elapsed 302s
+=== generate --impl upstream --precision fp16_half --attn flash 02:27:20
+cuda_fp16_half_flash: 101/150  2.78s/img  elapsed 315s
+cuda_fp16_half_flash: 126/150  2.79s/img  elapsed 393s
+=== scoring 02:35:25
+mlx_fp16 {"n": 150, "feat_max_abs": 0.006651, "feat_rel": 0.001343, "fid_cuda": 150.678839, "fid_mac_features": 150.667176, "fid_mac_reported": 150.667185, "kid_cuda": 0.003673, "kid_mac_features": 0.003731, "clip_cuda": 26.00626, "clip_mac": 26.006253, "clip_abs_diff_max": 0.00013, "clip_abs_diff_mean": 2.1e-05}
+torch_mps_fp16 {"n": 150, "feat_max_abs": 0.00617, "feat_rel": 0.001291, "fid_cuda": 153.58927, "fid_mac_features": 153.5778, "fid_mac_reported": 153.57781, "kid_cuda": 0.003614, "kid_mac_features": 0.003836, "clip_cuda": 26.154207, "clip_mac": 26.1542, "clip_abs_diff_max": 0.000727, "clip_abs_diff_mean": 2.8e-05}
+mlx_fp16_fastvar {"n": 150, "feat_max_abs": 0.006425, "feat_rel": 0.001448, "fid_cuda": 151.319593, "fid_mac_features": 151.309459, "fid_mac_reported": 151.309468, "kid_cuda": 0.002743, "kid_mac_features": 0.002857, "clip_cuda": 25.961064, "clip_mac": 25.961068, "clip_abs_diff_max": 0.000412, "clip_abs_diff_mean": 2.7e-05}
+mlx_fp32 {"n": 150, "feat_max_abs": 0.006652, "feat_rel": 0.001369, "fid_cuda": 150.922553, "fid_mac_features": 150.908438, "fid_mac_reported": 150.908447, "kid_cuda": 0.00359, "kid_mac_features": 0.003509, "clip_cuda": 26.027594, "clip_mac": 26.027595, "clip_abs_diff_max": 0.000148, "clip_abs_diff_mean": 2.1e-05}
+{"dir": "results/cuda/images/cuda_fp16_half", "n": 150, "fid": 151.6175, "kid": 0.0039, "clip": 26.2139, "clip_std": 4.32}
+{"dir": "results/cuda/images/cuda_fp16_half_fastvar", "n": 150, "fid": 152.3148, "kid": 0.0027, "clip": 25.9345, "clip_std": 4.2277}
+{"dir": "results/cuda/images/cuda_fp16_half_flash", "n": 150, "fid": 152.567, "kid": 0.0038, "clip": 26.2019, "clip_std": 4.3664}
+cuda_fp16_half {"n": 150, "kid": 0.003677811577782908, "kid_ci": [0.002411407058206849, 0.005116268632328957], "clip": 26.213910897572834, "vs_mlx_fp16": {"dkid": 0.0001289565420088401, "dkid_ci": [-0.0011532543936257356, 0.0014392803347792692], "dclip": 0.20765076955159506, "dclip_ci": [-0.2405942327181498, 0.6580726900100708]}, "vs_torch_mps_fp16": {"dkid": 0.0001375563355563436, "dkid_ci": [-0.0010495008826198581, 0.0014048157317680609], "dclip": 0.05970351537068685, "dclip_ci": [-0.4212101758321126, 0.5318815258344015]}, "vs_mlx_fp16_fastvar": {"dkid": 0.0010786328315988136, "dkid_ci": [-0.00046698691560
+cuda_fp16_half_fastvar {"n": 150, "kid": 0.002509980234422393, "kid_ci": [0.001301264941741076, 0.004040067124806946], "clip": 25.93454226811727, "vs_mlx_fp16": {"dkid": -0.0010388748013516746, "dkid_ci": [-0.002373999409514449, 0.000375988012826433], "dclip": -0.07171785990397135, "dclip_ci": [-0.5006011997858683, 0.3625171464284259]}, "vs_torch_mps_fp16": {"dkid": -0.0010302750078041711, "dkid_ci": [-0.002405225867485561, 0.0003768655064906858], "dclip": -0.21966511408487957, "dclip_ci": [-0.6787532912890116, 0.24903713480631498]}, "vs_mlx_fp16_fastvar": {"dkid": -8.919851176170113e-05, "dkid_ci": [-0.001436479701
+cuda_fp16_half_flash {"n": 150, "kid": 0.003598039827455768, "kid_ci": [0.0023439700165843514, 0.005025562106312387], "clip": 26.201855087280272, "vs_mlx_fp16": {"dkid": 4.918479168170009e-05, "dkid_ci": [-0.0012885160980267373, 0.0013610852736866347], "dclip": 0.1955949592590332, "dclip_ci": [-0.2520518980026245, 0.6230932302474976]}, "vs_torch_mps_fp16": {"dkid": 5.77845852292036e-05, "dkid_ci": [-0.0011447924186873016, 0.0012013950727729039], "dclip": 0.047647705078125, "dclip_ci": [-0.41722965176900223, 0.5423906850814819]}, "vs_mlx_fp16_fastvar": {"dkid": 0.0009988610812716736, "dkid_ci": [-0.0004180856780054
+quality done 02:37:57

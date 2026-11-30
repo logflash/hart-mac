@@ -1,0 +1,3 @@
+{"seed": 0, "tokens_equal": true, "text_real_cos_min": 1.0, "logit_kl_max": 6.099218129184992e-09, "worst_call": 12, "logit_rel_max": 3.9772475932715647e-05, "top1_min": 1.0, "fhat_rel_max": 0.00021148310018661011, "diff_out_rel": 0.00011715472620128132, "decoder_psnr": 127.05, "image_psnr": 93.35, "bit_identical": false}
+wrote /home/user/Desktop/tinyhart_nvidia./tinyhart/results/cuda/crosscheck/cuda_fp32__cpu_fp32_strict.json
+wrote /home/user/Desktop/tinyhart_nvidia./tinyhart/results/cuda/fastvar_diag/cpu_fp32_fastvar_s2_macfastvar_cpu.npz selections: 96

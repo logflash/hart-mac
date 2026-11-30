@@ -1,0 +1,15 @@
+queue finished Sun Nov 29 08:51:59 EST 2026
+removed placeholder mlx_fp16_w8
+removed placeholder mlx_fp32
+{"variant": "mlx_fp16_fastvar_sparse", "load_s": 5.62, "first_gen_s": 7.73, "text": 0.194, "ar_loop": 2.798, "final_scale": 0.891, "diffusion": 0.706, "decode": 0.763, "total": 5.352, "cached": 5.167, "untimed": 5.321, "mlx_peak_gb": 13.17, "footprint_gb": 38.57}
+nothing to do mlx_fp16_fastvar_sparse
+images__mlx_bf16 {"n": 150, "kid": 0.00285, "kid_ci": [0.00181, 0.00425], "dkid": -0.0007, "dkid_ci": [-0.00191, 0.00032], "clip": 26.07235, "dclip": 0.0661, "dclip_ci": [-0.24409, 0.36905]}
+images__mlx_fp16 {"n": 150, "kid": 0.00355, "kid_ci": [0.00221, 0.00503], "dkid": 0.0, "dkid_ci": [0.0, 0.0], "clip": 26.00625, "dclip": 0.0, "dclip_ci": [0.0, 0.0]}
+images__mlx_fp16_fastvar {"n": 150, "kid": 0.0026, "kid_ci": [0.0013, 0.00436], "dkid": -0.00095, "dkid_ci": [-0.00216, 0.00025], "clip": 25.96107, "dclip": -0.04519, "dclip_ci": [-0.34525, 0.27045]}
+images__mlx_fp16_seedoff1000 {"n": 150, "kid": 0.0034, "kid_ci": [0.0022, 0.00484], "dkid": -0.00015, "dkid_ci": [-0.00144, 0.00104], "clip": 26.28255, "dclip": 0.27629, "dclip_ci": [-0.11847, 0.67718]}
+images__mlx_fp16_sparse {"n": 150, "kid": 0.01066, "kid_ci": [0.00786, 0.01411], "dkid": 0.00711, "dkid_ci": [0.00462, 0.00986], "clip": 24.72605, "dclip": -1.28021, "dclip_ci": [-1.73441, -0.85338]}
+images__mlx_fp16_textw4 {"n": 150, "kid": 0.00334, "kid_ci": [0.0021, 0.00503], "dkid": -0.00021, "dkid_ci": [-0.00147, 0.00121], "clip": 25.81312, "dclip": -0.19314, "dclip_ci": [-0.66122, 0.23]}
+images__mlx_fp16_trim {"n": 50, "kid": 0.06808, "kid_ci": [0.04568, 0.09182], "dkid": 0.0639, "dkid_ci": [0.04112, 0.08859], "clip": 17.15875, "dclip": -8.94982, "dclip_ci": [-10.43985, -7.42491]}
+images__mlx_fp16_w4 {"n": 150, "kid": 0.00406, "kid_ci": [0.00281, 0.0056], "dkid": 0.00051, "dkid_ci": [-0.00073, 0.00166], "clip": 25.90082, "dclip": -0.10543, "dclip_ci": [-0.49624, 0.29964]}
+assets ok
+phase4 done Sun Nov 29 08:54:38 EST 2026

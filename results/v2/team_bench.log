@@ -1,0 +1,10 @@
+machine: Apple_M4_Pro, 48 GB -> results/machines/Mac-127_Apple_M4_Pro.jsonl
+{"variant": "mlx_fp16", "load_s": 1.25, "first_gen_s": 8.76, "text": 0.197, "ar_loop": 3.608, "final_scale": 3.662, "diffusion": 0.71, "decode": 0.805, "total": 8.967, "cached": 8.757, "untimed": 8.884, "mlx_peak_gb": 12.83, "footprint_gb": 14.91}
+{"variant": "mlx_fp16_fastvar", "load_s": 1.29, "first_gen_s": 5.45, "text": 0.199, "ar_loop": 2.843, "final_scale": 0.907, "diffusion": 0.712, "decode": 0.81, "total": 5.467, "cached": 5.256, "untimed": 5.381, "mlx_peak_gb": 13.17, "footprint_gb": 15.03}
+{"variant": "mlx_fast_lowmem", "load_s": 1.3, "first_gen_s": 5.51, "text": 0.201, "ar_loop": 2.816, "final_scale": 0.918, "diffusion": 0.717, "decode": 0.863, "total": 5.512, "cached": 5.241, "untimed": 5.324, "mlx_peak_gb": 11.43, "footprint_gb": 11.48}
+{"variant": "mlx_fast_lowmem_textw4", "load_s": 1.29, "first_gen_s": 5.4, "text": 0.199, "ar_loop": 2.766, "final_scale": 0.902, "diffusion": 0.705, "decode": 0.827, "total": 5.396, "cached": 5.195, "untimed": 5.317, "mlx_peak_gb": 9.21, "footprint_gb": 9.3}
+{"variant": "mlx_best", "load_s": 1.32, "first_gen_s": 5.44, "text": 0.196, "ar_loop": 2.803, "final_scale": 0.91, "diffusion": 0.704, "decode": 0.824, "total": 5.431, "cached": 5.234, "untimed": 5.369, "mlx_peak_gb": 8.23, "footprint_gb": 8.32}
+{"variant": "torch_mps_fp16", "load_s": 3.2, "first_gen_s": 10.56, "text": 0.254, "ar_total": 7.798, "diffusion": 0.89, "decode": 0.925, "total": 9.872, "footprint_gb": 21.14}
+{"variant": "torch_mps_fp16_half_fastvar", "load_s": 3.5, "first_gen_s": 7.19, "text": 0.224, "ar_total": 4.582, "diffusion": 0.871, "decode": 0.924, "total": 6.601, "footprint_gb": 20.89}
+done: results/machines/Mac-127_Apple_M4_Pro.jsonl
+team bench exit 0 Sun Nov 29 19:53:49 EST 2026

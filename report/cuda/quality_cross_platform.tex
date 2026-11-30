@@ -1,0 +1,33 @@
+% CUDA reference track -- image quality across CUDA, MPS and MLX. Needs cuda/generated/*.
+\input{cuda/generated/cuda_macros}
+\subsection{Image quality across CUDA, MPS and MLX}
+\label{sec:cuda-quality}
+\paragraph{Setup.}
+\begin{itemize}
+\item On CUDA we generated the same 150 MJHQ-30K~\cite{mjhq} prompts as the Mac evaluation (15 per category), with
+  the same seeds and in the benchmark configuration: official HART on SDPA, official HART on flash-attn, and
+  official FastVAR.
+\item We scored them with the Mac's metric code and the same package versions: clean-fid~\cite{cleanfid} FID and
+  KID, CLIP score~\cite{clip}, and \code{eval/stats.py} bootstrap intervals.
+\item The scores are taken against the same MJHQ-30K reference features (all 30{,}000 images).
+\item Before comparing across devices we checked the metric itself. Re-scoring the Mac's image sets on CUDA moves
+  FID by at most \CudaDriftFID{}, CLIP by at most \CudaDriftCLIP{} per image, and Inception features by
+  \CudaDriftFeat{} relative, so scores from the two machines are comparable.
+\end{itemize}
+\input{cuda/generated/tab_cuda_quality}
+\input{cuda/generated/tab_cuda_paired}
+
+\paragraph{Results.}
+\begin{itemize}
+\item \textbf{CUDA and Mac are indistinguishable.} No paired interval excludes zero (Table~\ref{tab:cuda-paired}).
+  The official CUDA implementation's images match those of upstream PyTorch on MPS and of the MLX port in fp16 and
+  fp32, in KID and in CLIP.
+\item \textbf{FastVAR costs no measurable quality.} Official FastVAR is indistinguishable from standard HART on
+  CUDA and from the MLX FastVAR port.
+\item \textbf{FID differences are noise.} FID values differ by up to \CudaFIDSpread{} across all seven sets
+  (Table~\ref{tab:cuda-quality}). Re-drawing the Mac's own fp16 set with different seeds moves FID by
+  \CudaFIDSeedNoise, so at $n=150$ these differences are seed noise, which is why the comparison rests on paired
+  KID and CLIP intervals.
+\item \textbf{The comparison is distributional by design.} A given seed produces a different image on each
+  device, because the random-number streams differ.
+\end{itemize}

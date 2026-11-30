@@ -1,0 +1,22 @@
+{"variant": "mlx_fp16_fastvar", "load_s": 3.16, "first_gen_s": 7.55, "text": 0.193, "ar_loop": 2.797, "final_scale": 0.886, "diffusion": 0.704, "decode": 0.754, "total": 5.341, "cached": 5.119, "untimed": 5.3, "mlx_peak_gb": 13.17, "footprint_gb": 38.59}
+{"variant": "mlx_fp16_fastvar_lowmem", "load_s": 3.14, "first_gen_s": 5.44, "text": 0.198, "ar_loop": 2.811, "final_scale": 0.923, "diffusion": 0.72, "decode": 0.848, "total": 5.5, "cached": 5.281, "untimed": 5.366, "mlx_peak_gb": 11.43, "footprint_gb": 11.51}
+Sun Nov 29 06:18:47 EST 2026
+mlx_fp16: 81/109  8.82s/img  elapsed 783s
+mlx_fp16: 101/109  8.82s/img  elapsed 960s
+mlx_fp16_fastvar: 121/150  5.50s/img  elapsed 722s
+mlx_fp16_fastvar: 141/150  5.42s/img  elapsed 833s
+mlx_fp16_seedoff1000: 121/150  9.31s/img  elapsed 1120s
+mlx_fp16_seedoff1000: 141/150  9.13s/img  elapsed 1304s
+mlx_fp16_w4: 121/150  9.48s/img  elapsed 1159s
+mlx_fp16_w4: 141/150  9.42s/img  elapsed 1350s
+mlx_fp16_textw4: 121/150  9.05s/img  elapsed 1103s
+mlx_fp16_textw4: 141/150  9.04s/img  elapsed 1285s
+mlx_fp16_sparse: 121/150  8.26s/img  elapsed 1014s
+mlx_fp16_sparse: 141/150  8.37s/img  elapsed 1180s
+mlx_fp16_trim: 21/50  8.52s/img  elapsed 194s
+mlx_fp16_trim: 41/50  8.69s/img  elapsed 369s
+nothing to do mlx_fp16_w8
+mlx_bf16: 121/150  8.91s/img  elapsed 1089s
+mlx_bf16: 141/150  8.91s/img  elapsed 1268s
+nothing to do mlx_fp32
+generation done Sun Nov 29 08:51:44 EST 2026

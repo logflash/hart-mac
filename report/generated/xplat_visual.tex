@@ -1,0 +1,12 @@
+\begin{table}[h]\centering\footnotesize
+\caption{Visible FastVAR artifacts on the same 40 random prompts (of the 150) on each platform, each against its own
+baseline at the same seed; one unblinded rater, one session, one criterion (\emph{clear}: blocky or streaky texture or
+smeared features visible at 360\,px; \emph{mild}: only on close inspection). Wilson 95\% intervals. The MPS images
+were regenerated after the autocast fix and rated in a second pass; the same rater gave the pre-fix MPS images 22
+clear, a measure of the rating's own variability.}\label{tab:xplat-visual}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Platform & Clear & Mild & None & Clear, 95\% CI\\\midrule
+CUDA, official FastVAR fork & 25/40 & 12/40 & 3/40 & 47--76\% \\
+MPS, fp16 weights + FastVAR & 26/40 & 14/40 & 0/40 & 50--78\% \\
+MLX FastVAR & 18/40 & 16/40 & 6/40 & 31--60\% \\
+\bottomrule\end{tabular}\end{table}

@@ -1,0 +1,29 @@
+{
+ "picks": [
+  "animals/16186fd8602a71d8bcb4f1b30ebf01a86a631e9b.png",
+  "art/19bbad6a6c507fbd47fc60a9ee0832cfe26c7b4f.png",
+  "logo/0d0341121b12137801db07e9e72bf6ca54ee1f62.png",
+  "people/21961b1123837bc53be1693156e09f5e4a43cdd3.png",
+  "landscape/0298111f7cdab794458fc3ba827f5cabd66e5360.png"
+ ],
+ "columns_recommended": [
+  "cuda/images/cuda_fp16_half",
+  "cuda/images/cuda_fp16_half_fastvar",
+  "images/torch_mps_fp16",
+  "images/torch_mps_fp16_half_fastvar",
+  "images/mlx_fp16",
+  "images/mlx_fast_lowmem_textw4",
+  "images/mlx_best_textfp16",
+  "images/mlx_best"
+ ],
+ "columns_ablation": [
+  "images/mlx_fp16",
+  "images/mlx_fp16_fastvar",
+  "images/mlx_fp16_w8",
+  "images/mlx_fp16_w4",
+  "images/mlx_fp16_textw4",
+  "images/mlx_bf16",
+  "images/mlx_fp16_sparse",
+  "images/sdxl_turbo_512_1step"
+ ]
+}

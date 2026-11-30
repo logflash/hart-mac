@@ -1,0 +1,168 @@
+% Cross-platform section: NVIDIA CUDA (official code), PyTorch MPS and MLX. Numbers: generated/xplat_*.tex and
+% generated/xplat_macros.tex (scripts/report_crossplatform.py); validation JSONs listed in results/v3/EXPERIMENTS.md.
+\input{generated/xplat_macros}
+The CUDA track ran the official implementations, unmodified, on an NVIDIA GPU: upstream HART with its compiled
+kernels and the official FastVAR fork. It used the same checkpoint, prompts, seeds and sampling settings as the Mac.
+This section puts the three platforms side by side. All CUDA numbers come from the NVIDIA transfer package
+(\code{results/cuda/}, \code{results/dumps/cuda_*}, \code{results/paper_figs/cuda_*}). All Apple numbers come from
+the M4 Pro.
+
+\subsection{Platforms, and what is not comparable}
+\label{sec:xplat-platforms}
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{The three platforms. Appendix~\ref{app:cuda} has the NVIDIA machine, software and raw tables.}\label{tab:xplat-platforms}
+\begin{tabular}{@{}lp{0.29\linewidth}p{0.25\linewidth}p{0.25\linewidth}@{}}\toprule
+& NVIDIA CUDA & PyTorch MPS & MLX\\\midrule
+Hardware & RTX 4070 Laptop GPU, 8\,GB GDDR6; i9-14900HX & \multicolumn{2}{l}{Apple M4 Pro (14-core CPU, 20-core GPU), 48\,GB unified memory}\\
+Code & official HART / FastVAR, CUDA kernels & upstream HART via runtime shim & our MLX port\\
+Software & PyTorch 2.3.0, CUDA 12.1 & PyTorch 2.15.0 & MLX 0.32.5\\
+Precision (baseline) & fp16 weights + fp16 autocast & fp32 weights + fp16 autocast (upstream recipe) & fp16\\
+Attention & SDPA (HART); flash-attn (official FastVAR requires it) & SDPA & \code{mx.fast} SDPA\\
+Text encoder & weights \emph{copied to the GPU per prompt} (8\,GB cannot hold it next to HART); copy excluded from our totals & resident & resident (fp16 or W4)\\
+Memory metric & PyTorch peak allocated; NVML device total & process physical footprint; MPS driver allocation & process physical footprint; MLX peak of live arrays\\
+\bottomrule\end{tabular}\end{table}
+
+Three differences limit cross-platform comparisons (Table~\ref{tab:xplat-platforms}):
+\begin{itemize}
+\item \textbf{Text-encoder offloading.} No CUDA configuration fits on the 8\,GB laptop GPU with the text encoder resident
+  next to HART; all 7 such attempts ran out of memory. The CUDA benchmarks therefore copy Qwen2's weights to the GPU
+  for every prompt (0.29\,s). We subtract this copy from every CUDA total below. The CUDA numbers are therefore offloaded runs with the transfer
+  time removed, not measurements with the text encoder resident; the Macs keep it resident. The raw totals with the copy are \XpCudaBaseRaw\,s for HART and \XpCudaFVRaw\,s with
+  FastVAR.
+\item \textbf{Memory.} Discrete-GPU allocator peaks and unified-memory process footprints measure different things.
+  The Mac footprint includes the resident text encoder, CPU-side buffers and framework caches. We report memory per
+  platform and compare it only within a platform.
+\item \textbf{Precision recipes.} The CUDA quality and benchmark runs use fp16 weights. The MPS baseline is upstream's
+  fp32-weights-plus-autocast recipe, and the MPS FastVAR configuration uses fp16 weights. Table~\ref{tab:xplat-validation}
+  shows that both recipes are within the official fp16 error budget, so this does not change the conclusions.
+\end{itemize}
+
+\subsection{Numerical agreement with the official CUDA code}
+\label{sec:xplat-validation}
+The NVIDIA side recorded four reference dumps with the official code: fp32 and fp16, each with and without FastVAR,
+on validation prompts 0--3. We ran the Mac implementations against them on the Apple GPU under strict teacher forcing
+(every random draw injected, every scale restarted from the reference $\hat f$). For each check,
+Table~\ref{tab:xplat-validation} also gives the NVIDIA-side budget, i.e.\ the same metric between two correct runs of
+the official code.
+\input{generated/xplat_validation}
+
+\paragraph{fp32: both Mac implementations reproduce official CUDA to rounding.}
+MLX and upstream-on-MPS match the official fp32 reference with logit KL $\le2\times10^{-8}$ and image PSNR $\ge$80\,dB,
+the same spread as official CUDA against the official code on the Mac's CPU. With FastVAR the agreement holds through
+the pruned scales: our FastVAR re-implementations select the same pivotal tokens as the official fork, up to rare
+rounding-level ties, and reach at least 86\,dB. This settles the earlier open question of FastVAR fidelity.
+
+\paragraph{fp16: MLX within budget; MPS had a real bug, now fixed.}
+MLX fp16 tracks the official fp16 error call by call (relative logit error 0.031 versus 0.031 at the $48\times48$ scale).
+Upstream on MPS in fp16 did not. Its error matched the budget for the first scales and then grew about four times
+faster, reaching KL 0.12 against a 0.005 budget.
+
+Measured on real activations, MPS's fp16 attention and matrix multiplications are as accurate as CPU fp16
+(\code{experiments/mps_fp16_attn_real.py}), and MPS autocast's op policy matches CUDA's
+(\code{experiments/mps_autocast_policy.py}). The cause is upstream's fp32 guards, which do not apply on MPS:
+\begin{itemize}
+\item \textbf{RoPE.} The rotary embeddings disable autocast for device type \code{"cpu"} whenever the tensor is on
+  MPS (an idiom from before MPS had autocast). The frequency matrix product $\theta\cdot p$ therefore runs in fp16.
+  Angles reach several hundred radians, which fp16 resolves only to 0.25\,rad, and the error grows with the token position, so
+  with the scale.
+\item \textbf{Quantizer and context embedding.} These regions are guarded with \code{torch.cuda.amp.autocast(enabled=False)},
+  which only turns off CUDA autocast.
+\end{itemize}
+Our runtime shim now runs these regions in fp32 on MPS too (\code{reference/upstream_shim.py}, patch (d)). After the fix,
+MPS is within the official fp16 budget in both precision recipes and also with FastVAR (Table~\ref{tab:xplat-validation}).
+Latency is unchanged: \XpMpsBase\,s, against 9.93\,s before the fix. We regenerated and rescored every MPS image set
+after the fix. The pre-fix images are kept in \code{results/v3/mps_prefix_images/}.
+
+\paragraph{fp16 FastVAR in MLX: a selection-precision effect, not a bug.}
+Before FastVAR's pruned scales, MLX fp16 FastVAR is within budget. At the two pruned scales it is far outside
+(KL 2.6 against 0.30). It is equally far from the official \emph{fp32} FastVAR, so this is MLX's own fp16 behaviour,
+not a disagreement with the fp16 reference.
+
+FastVAR keeps the top-$K$ of 4{,}096 tokens by their deviation from the scale mean, a hard choice that rounding can
+flip. MLX keeps HART's residual stream in fp16, whereas upstream fp16 autocast keeps it in fp32, because its weights
+are fp32 and its residual additions are promoted. A diagnostic option that keeps the residual stream in fp32 at the
+two pruned scales only (\code{fastvar_fp32_residual}) brings MLX within the official budget (KL $\le$0.21; marked
+row). We left it off by default, for three reasons:
+\begin{itemize}
+\item every MLX FastVAR quality set was produced without it;
+\item no statistically significant difference from the official FastVAR's sets was detected (Table~\ref{tab:xplat-pairs});
+\item their visible-artifact rate is not higher (Table~\ref{tab:xplat-visual}).
+\end{itemize}
+It costs no measurable time (5.34 vs.\ 5.33\,s, same session, \code{results/v3/bench_fp32res.jsonl}), so it is the better default for future work once the FastVAR quality sets are regenerated with it.
+
+\subsection{Latency, per-stage time and memory}
+\label{sec:xplat-perf}
+\input{generated/xplat_latency}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/xplat_stages.pdf}
+\caption{Where the time goes on each platform (Table~\ref{tab:xplat-latency}). FastVAR only shortens the two largest
+scales, which is why its speed-up depends on how much of the total they take.}\label{fig:xplat-stages}\end{figure}
+\begin{itemize}
+\item \textbf{The laptop RTX 4070 is \XpCudaVsMlx$\times$ faster than MLX on the M4 Pro, and \XpCudaVsMps$\times$ faster than MPS}
+  (\XpCudaBase\,s against \XpMlxBase\,s and \XpMpsBase\,s; CUDA measured with offloading, transfer time subtracted). Every stage is faster on CUDA, but by very
+  different factors: about 4$\times$ for the token-generating scales and 5$\times$ for the text encoder, 2.4$\times$ for
+  the residual diffusion, and only 1.1$\times$ for the VAE decoder.
+\item \textbf{FastVAR helps most where the final scale dominates.} On CUDA the $64^2$ scale is \XpCudaFinalShare\% of
+  the time and FastVAR gives \XpCudaFVSpeed$\times$. On MLX it is \XpMlxFinalShare\% and FastVAR gives
+  \XpMlxFVSpeed$\times$; on MPS, \XpMpsFVSpeed$\times$ with fp16 weights. Our FastVAR re-implementation, run on the
+  NVIDIA GPU, is exactly as fast as the official fork (Appendix~\ref{app:cuda}).
+\item \textbf{Memory decides deployability, not speed.} On the 8\,GB GPU nothing fits without offloading the text
+  encoder. On a Mac, MLX's low-memory configurations bring the whole process to \XpMlxTextWFourMem\,GB (W4 text
+  encoder) or \XpMlxBothMem\,GB (both 4-bit), at the same speed as FastVAR alone. Weight-only 4-bit saves memory and
+  never time on any platform we measured.
+\end{itemize}
+
+\subsection{Image quality across platforms}
+\label{sec:xplat-quality}
+\input{generated/xplat_quality}
+\input{generated/xplat_pairs}
+We rescored every image set on one footing: the official CUDA sets, the post-fix MPS sets and all MLX sets, with the
+same code, packages and KID reference subsample (Table~\ref{tab:xplat-quality}). The NVIDIA side had already shown
+that the metric itself does not drift between machines (FID moves by $\le$0.015 when the same images are featurized on
+CUDA instead of MPS).
+\begin{itemize}
+\item \textbf{No statistically significant difference detected between platforms.} No platform-versus-platform
+  interval excludes zero, for the fp16 baselines or for FastVAR (Table~\ref{tab:xplat-pairs}).
+\item \textbf{No statistically significant metric change from FastVAR on any platform.} Against each platform's own baseline, FastVAR's KID point
+  estimate is lower by about $1\times10^{-3}$ on all three platforms, but every interval includes zero, as do the CLIP
+  intervals. This holds for the official fork as for our ports.
+\item \textbf{One favourable excursion.} W8 shows $\Delta$CLIP $+0.30$, with an interval just above zero. Among the 20
+  paired intervals of Tables~\ref{tab:xplat-quality} and~\ref{tab:xplat-pairs}, about one is expected to exclude zero
+  by chance. The first-round analysis shows the same interval (Table~\ref{tab:quality}); we do not read it as a quality
+  gain.
+\item \textbf{Quantization.} On these 150 prompts every 4-bit configuration is within its intervals. Only the
+  500-prompt test resolves the 0.4-point CLIP cost of combining both 4-bit components (Table~\ref{tab:quality500}),
+  which is why the recommendation for 16\,GB Macs is the W4 text encoder alone.
+\end{itemize}
+
+\subsection{FastVAR on all three platforms: faster, no significant metric change, visibly blocky}
+\label{sec:xplat-fastvar}
+\input{generated/xplat_visual}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{figures/xplat_fastvar.pdf}
+\caption{The same prompt and seed with and without FastVAR on each platform. The left pair of each block is the
+official CUDA code. The white and flat backgrounds turn blocky and streaky with FastVAR on all three platforms; the
+textured foreground survives.}\label{fig:xplat-fastvar}\end{figure}
+The artifacts of Section~\ref{sec:round2} are a property of FastVAR, not of our ports. The official FastVAR fork on
+CUDA shows them on \XpVisCuda{} of the same 40 random prompts, against \XpVisMps{} for MPS (post-fix images) and \XpVisMlx{} for MLX
+(Table~\ref{tab:xplat-visual}, Figure~\ref{fig:xplat-fastvar}). The intervals overlap. The failures also fall on the
+same prompts: \XpVisOverlap{} of the \XpVisMlx{} MLX failures also fail with the official code. They are smooth and
+flat regions (white or black backgrounds, skies, skin), where FastVAR restores most tokens from the upsampled
+$36\times36$ cache.
+
+This review used a looser threshold than the first count of Section~\ref{sec:round2}. That count was 10 of 40 on
+different prompts, with ``clear'' meaning obvious at a glance. The rate of visible damage is therefore between a
+quarter and two thirds of prompts, depending on how closely one looks; it is never rare. On CUDA, as on the Macs, the paired KID of the
+same images is lower with FastVAR (interval including zero) and CLIP is unchanged.
+
+\subsection{The HART paper's Figure 11--12 prompts on every platform}
+\label{sec:xplat-paper}
+\input{paper_prompts_text}
+
+\subsection{Against competing diffusion models}
+We timed the diffusion baselines on the Mac only (Table~\ref{tab:baselines}): Core ML SDXL and FLUX.1-schnell
+through DiffusionKit. On the M4 Pro, HART with FastVAR is \RtVscoreml$\times$ faster than 20-step SDXL and
+\RtVsflux$\times$ faster than 4-step FLUX.1-schnell at $1024^2$.
+
+The paper's claim was 3.1$\times$ lower latency than SDXL on an A100. It survives the move to a laptop GPU of either
+vendor. Against step-distilled models it does not: SDXL-Turbo at its native $512^2$ in one step is in HART's latency
+class (Section~\ref{sec:discussion}). The NVIDIA laptop was not used for diffusion baselines, so we make no CUDA-side
+claim against them.

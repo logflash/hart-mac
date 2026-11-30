@@ -1,0 +1,8 @@
+{"dir": "results/images/mlx_fp16_fastvar", "n": 150, "fid": 151.3095, "kid": 0.0029, "clip": 25.9611, "clip_std": 3.8902, "ref_n": 30000}
+{"dir": "results/images/mlx_fp16_seedoff1000", "n": 150, "fid": 154.601, "kid": 0.0034, "clip": 26.2825, "clip_std": 4.1908, "ref_n": 30000}
+{"dir": "results/images/mlx_fp16_w4", "n": 150, "fid": 155.7251, "kid": 0.0041, "clip": 25.9008, "clip_std": 3.9393, "ref_n": 30000}
+{"dir": "results/images/mlx_fp16_textw4", "n": 150, "fid": 149.6982, "kid": 0.0036, "clip": 25.8131, "clip_std": 3.959, "ref_n": 30000}
+{"dir": "results/images/mlx_fp16_sparse", "n": 150, "fid": 165.18, "kid": 0.0116, "clip": 24.726, "clip_std": 3.6579, "ref_n": 30000}
+{"dir": "results/images/mlx_fp16_trim", "n": 50, "fid": 290.2837, "kid": 0.0683, "clip": 17.1588, "clip_std": 4.6978, "ref_n": 30000}
+{"dir": "results/images/mlx_bf16", "n": 150, "fid": 150.2728, "kid": 0.0031, "clip": 26.0724, "clip_std": 4.0377, "ref_n": 30000}
+all scored Sun Nov 29 08:53:34 EST 2026

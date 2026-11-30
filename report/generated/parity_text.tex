@@ -1,0 +1,36 @@
+
+\paragraph{Protocol.} The reference here is upstream HART run in fp32 on the Mac's CPU, which official CUDA HART
+reproduces to fp32 rounding; Section~\ref{sec:xplat-validation} repeats this validation directly against official CUDA
+reference tensors, on the Apple GPU, for MLX and MPS, fp32 and fp16, with and without FastVAR. For each of 4 validation
+prompts we run the MLX pipeline with every random draw injected from the dump. \emph{Free-running}
+continues from MLX's own latents; \emph{strict} continues each scale from the reference's
+previous-scale latent, isolating the error of a single scale (Section~\ref{sec:lessons}, item~1).
+
+\paragraph{Results.} The tokenizer reproduces the reference token ids exactly (all
+prompts), and the fp32 text encoder matches all 300 positions with cosine $\ge 0.99994$.
+The VAE decoder alone, fed the reference latent, reproduces the image at $\ge 117$\,dB.
+Table~\ref{tab:parity} and Figure~\ref{fig:parity} summarize the generator.
+
+\begin{table}[h]\centering\small
+\caption{Parity against the upstream reference (4 prompts, all 14 sampling calls; teacher forced). Worst case
+over prompts and calls, except PSNR (range over prompts).}\label{tab:parity}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Variant & max rel.\ logit err. & max KL & min top-1 (\%) & diffusion rel.\ err. & image PSNR (dB) \\ \midrule
+fp32, strict & $4.2\times10^{-5}$ & $7.3\times10^{-9}$ & 99.8 & $2.3\times10^{-4}$ & 84.3--99.2 \\
+fp32, free-running & $6.0\times10^{-1}$ & $1.9\times10^{0}$ & 29.4 & $2.5\times10^{-1}$ & 26.2--32.9 \\
+fp16, strict & $3.9\times10^{-2}$ & $5.7\times10^{-3}$ & 88.9 & $3.8\times10^{-2}$ & 36.7--44.4 \\
+fp16, free-running & $1.3\times10^{0}$ & $1.0\times10^{1}$ & 0.1 & $5.4\times10^{-1}$ & 12.9--19.9 \\
+bf16, strict (1 prompt) & $2.3\times10^{-1}$ & $1.9\times10^{-1}$ & 51.1 & $1.3\times10^{-1}$ & 30.5--30.5 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/parity.pdf}
+\caption{Per-scale logit error (left) and top-1 agreement (right), mean over 4 prompts. Strict forcing keeps the
+fp32 error at $10^{-6}$--$10^{-5}$ at every scale; free-running, the same tiny error compounds through the
+low-temperature Gumbel-softmax.}\label{fig:parity}\end{figure}
+
+
+\paragraph{Distribution-level parity.} Pixel parity cannot extend past a few scales in free-running mode
+(the RNG streams of PyTorch and MLX necessarily differ), so we also generated the 150-prompt quality set with
+\emph{upstream PyTorch on MPS} (fp16 autocast, our shims) and compared it with the MLX fp16 port on identical
+prompts and seed numbers: $\Delta$KID$\times10^3$ +0.01 [-1.15, +1.12],
+$\Delta$CLIP +0.25 [-0.16, +0.67] (95\% CIs). Both intervals contain zero: at this sample size no statistically significant difference between the MLX port and upstream HART was detected.

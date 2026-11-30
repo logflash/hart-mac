@@ -1,0 +1,13 @@
+\begin{table}[t]\centering\footnotesize
+\caption{HART-0.7B-1024px as released (pinned configs). MACs are our analytic count for one image,
+batch 1, with CFG (two sequences); they include attention, the 4096-way head, the VAE decoder and the text encoder.}
+\label{tab:model}
+\begin{tabular}{@{}lp{0.62\linewidth}l@{}}\toprule
+Component & Configuration & Size \\ \midrule
+Text encoder & Qwen2-1.5B, 28 layers, d=1536; system prompt (139 tok) + prompt padded to 300 & 1,544M params \\
+AR transformer & 24 blocks, d=1536, 24 heads $\times$ 64, SwiGLU 4096, RMSNorm, no AdaLN in blocks & 732M (incl.\ diffusion) \\
+Scales & 1,2,3,4,5,7,9,12,16,21,27,36,48,64 (9,450 image tokens + 300 text = 9,750 positions) & \\
+Residual diffusion & MLP, 6 res.\ blocks, width 1024; IDDPM cosine, 8 steps & 37M \\
+VAE decoder & conv, ch 160, mult (1,1,2,2,4), self-attn at $64^2$; 32-ch latent, 4,096 codebook & 65M (decoder side) \\ \midrule
+\multicolumn{3}{@{}l}{Analytic MACs per image: text 0.58T, scale loop 10.75T, final scale 11.55T, diffusion 2.30T, VAE 3.23T; total 28.4T} \\
+\bottomrule\end{tabular}\end{table}

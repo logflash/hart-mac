@@ -1,0 +1,38 @@
+\begin{itemize}[leftmargin=*]
+\item \textbf{One Mac.} All Apple numbers are from a single \MachineChip{} MacBook Pro (first round on AC power, second
+  round on battery; ratios reproduce within 0.5 percentage points, Table~\ref{tab:repro}). The M1 16\,GB, M3 Air 24\,GB and
+  128\,GB machines were not accessible. \code{scripts/run_team_bench.sh} runs the core set (5 MLX, 2 MPS configurations) on any
+  of them in one command; run end to end on the M4 Pro it reproduced every latency within $-1.2\%$ to $+4.6\%$ and the
+  low-memory footprints exactly (two script bugs it exposed, a dropped MPS baseline and a cache cap that overrode the
+  low-memory variants, were fixed). It is
+  memory-aware for 16/24\,GB, and every record carries machine, power and thermal metadata. The fanless M3 Air will need
+  the thermal gate.
+\item \textbf{One NVIDIA GPU, a laptop part.} The CUDA reference ran on an 8\,GB RTX 4070 Laptop GPU, not on the
+  paper's A100. Numerical validation does not depend on the GPU, because official CPU and CUDA runs agree to fp32
+  rounding. CUDA latencies, however, are those of this laptop, with the text encoder offloaded (we subtract the copy
+  when comparing). We did not run the diffusion baselines on the NVIDIA GPU. The CUDA quality sets use 150 prompts.
+\item \textbf{Quality sample size and visual review.} The key MLX configurations (fp16, FastVAR, the three 4-bit
+  combinations) use 500 MJHQ prompts; the cross-platform comparison, the MPS sets and the first-round variants use
+  150. Paired KID and CLIP intervals bound effects but cannot exclude ones smaller than their widths. FID is
+  bias-dominated at these sizes, and paper-comparable FID needs the 30K-prompt run.
+
+  The FastVAR artifact rates come from one unblinded rater. Two reviews with different thresholds and prompts gave
+  10 of 40 and 18 of 40 for MLX (Sections~\ref{sec:round2} and~\ref{sec:xplat-fastvar}). The rate is threshold-dependent;
+  that the artifacts are common and occur in the official code is not. A blinded multi-rater study would fix the number.
+\item \textbf{fp16 FastVAR in MLX.} MLX's FastVAR matches the official fork to fp32 rounding. In fp16, its
+  pivotal-token selection is computed on an fp16 residual stream and differs from the official fp16 run beyond the
+  official budget at the two pruned scales. An fp32-residual option closes the gap
+  (Section~\ref{sec:xplat-validation}); it is off by default, although it costs no measurable time (5.34 vs.\ 5.33\,s), because adopting it would invalidate every MLX FastVAR quality set. The image
+  No statistically significant difference from the official code's images was detected, in the metrics or in the
+  artifact rate.
+\item \textbf{Measurements taken before the MPS fix.} The MPS rows of the first-round latency table
+  (Section~\ref{sec:bench}) and of the team-script reproduction predate the MPS autocast fix of
+  Section~\ref{sec:xplat-validation}. Every other MPS number was redone after the fix: the round-2 framework table, the
+  cross-platform tables, the MPS image sets and the MPS quality statistics. Latency did not change (9.84 vs.\ 9.93\,s for
+  the baseline, 6.58 vs.\ 6.63\,s for fp16 weights + FastVAR).
+\item \textbf{Baselines.} FLUX.1-schnell runs through Argmax DiffusionKit (MLX 0.17.3, bf16), not mlx-examples (whose
+  official weights are gated); a newer MLX might be faster. Core ML's footprint is under-counted (file-mapped weights).
+  SDXL-Turbo latencies are first-round (AC) numbers. Quality was compared only for SDXL-Turbo.
+\item \textbf{Not pursued} (stretch goals per the proposal): SVDQuant-style low-rank correction and custom Metal kernels.
+  AWQ was tried for the text encoder (no gain) but not for the transformer (Section~\ref{sec:round2}).
+\end{itemize}

@@ -1,0 +1,64 @@
+{
+ "scored_with": {
+  "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "torch": "2.15.0+cu132",
+  "clean_fid": "0.1.35",
+  "open_clip": "4.2.2"
+ },
+ "mlx_fp16": {
+  "n": 150,
+  "feat_max_abs": 0.006650686264038086,
+  "feat_rel": 0.0013434684369713068,
+  "fid_cuda": 150.67883888568002,
+  "fid_mac_features": 150.66717604190785,
+  "fid_mac_reported": 150.66718536740825,
+  "kid_cuda": 0.003673461964353919,
+  "kid_mac_features": 0.0037308246828615665,
+  "clip_cuda": 26.00626012802124,
+  "clip_mac": 26.00625332514445,
+  "clip_abs_diff_max": 0.00012969970703125,
+  "clip_abs_diff_mean": 2.0751953125e-05
+ },
+ "torch_mps_fp16": {
+  "n": 150,
+  "feat_max_abs": 0.006169557571411133,
+  "feat_rel": 0.0012912758393213153,
+  "fid_cuda": 153.58926976339075,
+  "fid_mac_features": 153.57780013282138,
+  "fid_mac_reported": 153.577809585787,
+  "kid_cuda": 0.0036144712939858437,
+  "kid_mac_features": 0.0038359109312295914,
+  "clip_cuda": 26.15420738220215,
+  "clip_mac": 26.15419984181722,
+  "clip_abs_diff_max": 0.0007266998291015625,
+  "clip_abs_diff_mean": 2.826690673828125e-05
+ },
+ "mlx_fp16_fastvar": {
+  "n": 150,
+  "feat_max_abs": 0.006424903869628906,
+  "feat_rel": 0.001448125927709043,
+  "fid_cuda": 151.31959256946166,
+  "fid_mac_features": 151.30945903314475,
+  "fid_mac_reported": 151.309467714046,
+  "kid_cuda": 0.0027425922453403473,
+  "kid_mac_features": 0.00285702315159142,
+  "clip_cuda": 25.96106429417928,
+  "clip_mac": 25.961068000793457,
+  "clip_abs_diff_max": 0.0004119873046875,
+  "clip_abs_diff_mean": 2.724329630533854e-05
+ },
+ "mlx_fp32": {
+  "n": 150,
+  "feat_max_abs": 0.0066519975662231445,
+  "feat_rel": 0.001368970493786037,
+  "fid_cuda": 150.92255301977383,
+  "fid_mac_features": 150.9084383523142,
+  "fid_mac_reported": 150.90844697674902,
+  "kid_cuda": 0.0035903891548514366,
+  "kid_mac_features": 0.0035092977341264486,
+  "clip_cuda": 26.02759405771891,
+  "clip_mac": 26.027594623565673,
+  "clip_abs_diff_max": 0.00014781951904296875,
+  "clip_abs_diff_mean": 2.0834604899088543e-05
+ }
+}

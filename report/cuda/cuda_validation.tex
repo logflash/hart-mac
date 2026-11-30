@@ -1,0 +1,72 @@
+% CUDA reference track -- reference dumps and numerical agreement. Needs cuda/generated/*.
+\input{cuda/generated/cuda_macros}
+\subsection{CUDA reference and numerical agreement}
+\label{sec:cuda-validation}
+\paragraph{Reference dumps.}
+On the NVIDIA GPU we recorded four reference sets with the official code, on the first 4 validation prompts (seeds
+0--3):
+\begin{itemize}
+\item \code{cuda_fp32}: strict fp32.
+\item \code{cuda_fp16}: upstream \code{sample.py}'s precision, fp32 weights with fp16 autocast.
+\item \code{cuda_fp32_fastvar} and \code{cuda_fp16_fastvar}: the same two precisions for the official FastVAR fork.
+\end{itemize}
+They are recorded with the Mac's own recorder (\code{reference/dump_reference.py}), so they have exactly the
+format of the Mac's CPU reference: 114 arrays per prompt, holding the text states, every sampling call's logits,
+token ids and Gumbel noise, $\hat f$ after each scale, the diffusion inputs, noises and output, the final latent
+and the image. \code{mlx_hart/validate.py} reads them unchanged.
+
+\paragraph{The comparison tool.}
+\code{cuda/crosscheck.py} is the PyTorch counterpart of \code{mlx_hart/validate.py}, with the same teacher
+forcing, metrics and strict mode. It runs the official code, or upstream through the Mac's runtime shim on
+CPU or MPS. Forced with its own dump's draws, the official CUDA run reproduces that dump bit for bit, which
+confirms that the forcing reproduces upstream's sampling path exactly.
+
+\input{cuda/generated/tab_cuda_parity}
+
+\paragraph{fp32.}
+In strict mode the official CUDA implementation agrees with the Mac's CPU reference to fp32 rounding:
+\begin{itemize}
+\item Logit relative error $\le$\CudaCPURel, KL $\le$\CudaCPUKL, image PSNR $\ge$\CudaCPUPSNR\,dB
+  (Table~\ref{tab:cuda-parity}). This is the reference the MLX port was validated against in
+  Section~\ref{sec:validation}.
+\item The MLX port's distance from that reference ($\le$\CudaMLXRel, $\ge$\CudaMLXPSNR\,dB) is within this
+  cross-platform spread of the official code.
+\item The Mac's PyTorch path (upstream plus the runtime shim, run on CPU) agrees with the CUDA reference to
+  \CudaShimRel.
+\end{itemize}
+
+\paragraph{fp16.}
+Under identical random draws, the official fp16 autocast run differs from official fp32 by \CudaFPSixteenRel{}
+(KL \CudaFPSixteenKL, image \CudaFPSixteenPSNR\,dB). The MLX fp16 port differs from fp32 by the same amount
+(\CudaMLXFPSixteenRel, KL \CudaMLXFPSixteenKL, \CudaMLXFPSixteenPSNR\,dB). Its fp16 error is the precision's,
+not the port's.
+
+\paragraph{FastVAR.}
+\begin{itemize}
+\item \textbf{The Mac re-implementation matches the official algorithm.} \code{reference/mps_opts.py} is the
+  algorithm behind the Mac's FastVAR reference and is mirrored by the MLX port. On every scale before FastVAR's
+  pruning (sampling calls 0--11) it agrees with the official fork to fp32 rounding: $\le$\CudaFVCpuUnprunedRel{}
+  against the Mac CPU reference, and $\le$\CudaFVUnprunedRel{} on the same GPU.
+\item \textbf{The outliers at the pruned scales are selection flips.} FastVAR keeps the top-$K$ tokens by
+  deviation score, a discontinuous choice. Recording every selection of the outlier prompt in both implementations
+  shows identical selections up to scale \CudaFVFlipScale, block \CudaFVFlipBlock. There a single token swaps at a
+  keep boundary whose two scores differ by \CudaFVFlipGap{} relative, a rounding-level tie; afterwards
+  \CudaFVSwapCalls{} of the \CudaFVCalls{} selection calls differ. The same Mac code run on two different CPUs flips
+  the same way.
+\item \textbf{MLX resolves the same tie like official CUDA.} The MLX FastVAR port and the official CUDA fork
+  resolve this tie identically: both differ from the Mac CPU reference on that prompt by \CudaMLXFVPrunedRel{} at
+  the pruned scales.
+\item \textbf{In fp16, rounding flips many selections.} Official FastVAR fp16 stays at the standard fp16 budget
+  before pruning (\CudaFVSixteenUnprunedRel) but reaches \CudaFVSixteenPrunedRel{} at the pruned scales.
+\end{itemize}
+
+\paragraph{Why strict mode.}
+Free-running teacher forcing, where draws are injected but no scale is reset, is ill-conditioned for HART. At the
+two largest scales the \code{more_smooth} Gumbel-softmax uses $\tau=0.033$ on logits scaled by 1.92. That amplifies
+rounding-level differences by about \CudaFreeGrowth$\times$ per scale, so even the official code on CPU versus
+CUDA ends at a final-scale logit error of \CudaFreeFinalRel. This confirms that parity must be measured per scale
+(strict), as in Section~\ref{sec:validation}.
+
+\paragraph{Outcome.}
+Validation against the official CUDA code found no correctness issue in the Mac implementations, and none of them
+was changed.

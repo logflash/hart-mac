@@ -1,0 +1,54 @@
+Every number in this report is produced by a script in the repository from pinned inputs. Every benchmark record
+stores the machine, power and thermal state and the package versions. The repository has no commits yet, so the
+records' git field holds no hash; the code is identified by the submitted archive.
+
+\paragraph{Pinned inputs.}
+\begin{tabular}{@{}ll@{}}
+HART 0.7B 1024px & \code{mit-han-lab/hart-0.7b-1024px} @ \code{b1521ff} (EMA weights)\\
+Text encoder & \code{mit-han-lab/Qwen2-VL-1.5B-Instruct} @ \code{6e5b539}\\
+MJHQ-30K & \code{playgroundai/MJHQ-30K} @ \code{15b0a65}\\
+Upstream code & \code{mit-han-lab/hart} @ \code{e28a41f} (unmodified)\\
+FastVAR (CUDA only) & \code{csguoh/FastVAR} @ \code{de2b489} (unmodified)\\
+\end{tabular}
+
+\paragraph{Environments.} Python 3.12 via \code{uv}. \code{.venv}: mlx 0.32.5, mlx-lm 0.32.2,
+transformers 5.24.1, torch 2.15.0 (conversion only). \code{.venv-ref}: torch 2.15.0, transformers 4.42.2
+(upstream pin), clean-fid 0.1.35, open-clip-torch 4.2.2.
+
+\paragraph{Commands.}
+\begin{lstlisting}
+.venv/bin/python scripts/download.py                        # pinned checkpoints
+.venv/bin/python -m mlx_hart.convert                        # MLX weights + interpolation matrices
+.venv-ref/bin/python tests/test_schedule_and_interp.py      # exactness vs. upstream tables
+.venv-ref/bin/python reference/dump_reference.py --device cpu --n 4   # upstream reference dumps
+.venv/bin/python -m mlx_hart.validate --dtype float32 --strict        # (also: float16, bfloat16, free-running)
+scripts/run_bench_all.sh 6 1                                # latency / memory matrix (as reported)
+.venv/bin/python -m bench.bench_sdxl --runs 6 --quality 15  # SDXL-Turbo baseline
+scripts/run_quality.sh 15                                   # MJHQ subset per variant
+.venv-ref/bin/python -m eval.metrics ref                    # MJHQ-30K reference features (once)
+.venv-ref/bin/python -m eval.metrics score results/images/<variant>
+.venv-ref/bin/python -m eval.stats                          # paired bootstrap CIs
+.venv/bin/python scripts/make_report_assets.py && (cd report && tectonic main.tex)
+\end{lstlisting}
+
+\paragraph{NVIDIA reference and cross-platform runs.} The NVIDIA side's package (\code{cuda_transfer/}: reference
+dumps, CUDA results and images, scripts, lock files, \code{MANIFEST.json} with SHA-256 of every file) installs without
+overwriting anything (\code{install.sh}, then \code{verify_package.py --project}: 27 checks passed). The NVIDIA-side
+scripts (\code{cuda/dump_cuda.py}, \code{bench_cuda.py}, \code{generate_cuda.py}, \code{score_cuda.py}) need an
+NVIDIA GPU and the lock files in \code{cuda_transfer/env/}. On the Mac:
+\begin{lstlisting}
+cuda/mac_validation.sh                                     # 8 strict checks vs. official CUDA (MLX, MPS)
+.venv-ref/bin/python -m cuda.crosscheck --device mps --ref results/dumps/cuda_fp16 --impl upstream --precision fp16_half --strict
+.venv/bin/python -m mlx_hart.validate --ref results/dumps/cuda_fp16_fastvar --dtype float16 --fastvar --fastvar_fp32_residual --strict
+.venv-ref/bin/python experiments/mps_fp16_attn_real.py capture   # MPS fp16 attention on real activations
+scripts/run_mps_after_fix.sh                               # MPS re-benchmark + regenerated MPS quality sets
+scripts/run_paper_figs_mac.sh                              # HART Fig. 11-12 prompts, 9 Mac configurations
+.venv-ref/bin/python -m eval.metrics score results/cuda/images/cuda_fp16_half ...   # then move cuda__* features
+.venv-ref/bin/python scripts/crossplatform_quality.py      # unified quality table
+.venv/bin/python scripts/report_crossplatform.py           # cross-platform tables and figures
+\end{lstlisting}
+Every step, with its outputs, is logged in \code{results/v3/EXPERIMENTS.md}.
+
+\paragraph{Prompt sets and seeds.} Prompts are drawn deterministically from MJHQ-30K (stratified by
+its 10 categories, fixed shuffle seed): a 10-prompt validation/latency set (one per category) and a
+disjoint quality set. The per-prompt seed is the prompt's index, identical for every variant.

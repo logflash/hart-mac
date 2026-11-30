@@ -1,0 +1,2 @@
+BLAS: /home/user/anaconda3/lib/libmkl_rt.so.2 (16 threads)
+=== mlx validate --ref results/dumps/cuda_fp32 --dtype float32 --strict 23:37:10

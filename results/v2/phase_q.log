@@ -1,0 +1,7 @@
+Torch version 2.15.0 has not been tested with coremltools. You may run into unexpected errors. Torch 2.7.0 is the most recent version that has been tested.
+showcase done Sun Nov 29 14:52:38 EST 2026
+141/150 elapsed 943s
+mlx_best: 241/250  5.48s/img  elapsed 1327s
+mlx_fp16: 341/350  8.87s/img  elapsed 3032s
+mlx_fp16_fastvar: 341/350  5.34s/img  elapsed 1865s
+quality resume done Sun Nov 29 16:56:17 EST 2026

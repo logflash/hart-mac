@@ -1,0 +1,6 @@
+torch.Size([1, 1, 9750, 9750])
+wrote /home/user/Desktop/tinyhart_nvidia./tinyhart/results/cuda/fastvar_diag/cpu_fp32_fastvar_s2_macfastvar_cpu.npz selections: 96
+
+real	1m21.403s
+user	25m42.183s
+sys	1m23.931s

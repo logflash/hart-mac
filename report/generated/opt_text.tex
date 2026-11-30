@@ -1,0 +1,28 @@
+
+Table~\ref{tab:opt} lists each optimization relative to the fp16 MLX baseline
+(8.81\,s, 38.4\,GB footprint). Quality deltas are
+$\Delta$KID$\times10^3$ / $\Delta$CLIP on the subset of Section~\ref{sec:quality} (noise floor: $\pm$1.01
+KID$\times10^3$, $\pm$0.31 CLIP).
+
+\begin{table}[h]\centering\small
+\footnotesize\caption{Optimizations vs.\ the MLX fp16 baseline (median total latency, speedup; peak footprint, change;
+paired quality deltas, * = 95\% CI excludes 0).}\label{tab:opt}
+\begin{tabular}{@{}llccc@{}}\toprule
+Optimization & changes images & latency (s) & footprint (GB) & $\Delta$KID$\times10^3$ / $\Delta$CLIP \\\midrule
+Remove per-scale syncs & no & 8.80 (1.00$\times$) & 38.6 (+0.1) & -- \\
+Preallocated KV cache & no & 8.78 (1.00$\times$) & 32.1 (-6.4) & -- \\
+\texttt{mx.compile} per scale & no & 8.65 (1.02$\times$) & 38.3 (-0.2) & -- \\
+Trim prompt padding & yes & 8.47 (1.04$\times$) & 38.6 (+0.2) & +63.90* / -8.95* \\
+W8 transformer linears & yes & 9.14 (0.96$\times$) & 38.5 (+0.0) & -0.27 / +0.30* \\
+W4 transformer linears & yes & 9.12 (0.97$\times$) & 38.2 (-0.2) & +0.51 / -0.11 \\
+W4 text encoder & yes & 8.79 (1.00$\times$) & 37.7 (-0.8) & -0.21 / -0.19 \\
+FastVAR pruning (48: 50\%, 64: 75\%) & yes & 5.34 (1.65$\times$) & 38.6 (+0.1) & -1.29* / -0.04 \\
+Stage-sparse attention ($\ge$27-scale) & yes & 8.12 (1.08$\times$) & 38.5 (+0.1) & +7.11* / -1.28* \\
+FastVAR + stage-sparse attention & yes & 5.35 (1.65$\times$) & 38.6 (+0.1) & -- \\
+Low-memory (cache 0, prealloc, KV free) & no & 8.93 (0.99$\times$) & 10.6 (-27.9) & -- \\
+Low-memory + W4 text encoder & yes & 8.92 (0.99$\times$) & 8.4 (-30.1) & -- \\
+bf16 instead of fp16 & yes & 8.82 (1.00$\times$) & 35.5 (-2.9) & -0.70 / +0.07 \\
+Text encoder in fp32 & yes & 8.84 (1.00$\times$) & 38.6 (+0.2) & -- \\
+\bottomrule\end{tabular}\end{table}
+
+\input{opt_discussion}

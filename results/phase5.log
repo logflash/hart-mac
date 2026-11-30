@@ -1,0 +1,11 @@
+121/150 elapsed 1294s
+141/150 elapsed 1504s
+mlx_fp16_w8: 141/150  9.82s/img  elapsed 1393s
+mlx_fp32: 141/150  11.87s/img  elapsed 1727s
+{"dir": "results/images/torch_mps_fp16", "n": 150, "fid": 153.5778, "kid": 0.0036, "clip": 26.1542, "clip_std": 3.9875, "ref_n": 30000}
+{"dir": "results/images/mlx_fp16_w8", "n": 150, "fid": 150.8638, "kid": 0.0034, "clip": 26.3082, "clip_std": 4.1984, "ref_n": 30000}
+{"dir": "results/images/mlx_fp32", "n": 150, "fid": 150.9084, "kid": 0.0036, "clip": 26.0276, "clip_std": 4.2525, "ref_n": 30000}
+images__mlx_fp16_w8 {"n": 150, "kid": 0.00328, "kid_ci": [0.00202, 0.00481], "dkid": -0.00027, "dkid_ci": [-0.0013, 0.00084], "clip": 26.3082, "dclip": 0.30195, "dclip_ci": [0.03933, 0.56751]}
+images__mlx_fp32 {"n": 150, "kid": 0.00332, "kid_ci": [0.00202, 0.00479], "dkid": -0.00023, "dkid_ci": [-0.00125, 0.00077], "clip": 26.02759, "dclip": 0.02134, "dclip_ci": [-0.18905, 0.20982]}
+images__torch_mps_fp16 {"n": 150, "kid": 0.00354, "kid_ci": [0.00225, 0.00518], "dkid": -1e-05, "dkid_ci": [-0.00111, 0.00124], "clip": 26.1542, "dclip": 0.14795, "dclip_ci": [-0.27376, 0.56242]}
+phase5 done Sun Nov 29 10:33:22 EST 2026

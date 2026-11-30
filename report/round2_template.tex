@@ -1,0 +1,207 @@
+\section{Round 2: targeted investigations, framework parity and diffusion baselines}
+\label{sec:round2}
+This section reports a second, same-day round of experiments on the same machine (on battery, Low Power Mode
+off; every record stores power and thermal state). Code changes are opt-in and off by default; the default fp16 and
+FastVAR paths were re-checked to produce bit-identical images to the first round. The experiment log with commands,
+prompt/seed sets and raw files is \code{results/v2/EXPERIMENTS.md}.
+
+\paragraph{Reproduction first.} Before changing anything we re-ran the reported configurations
+(Table~\ref{tab:repro}). Absolute latencies are about 1.3\% lower than in the first round; every ratio to fp16 is
+within 0.5 percentage points, so all relative conclusions reproduce.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Reproduction of first-round latencies (median s per $1024^2$ image) and ratios to fp16.}\label{tab:repro}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Configuration & round 1 & round 2 & ratio r.1 & ratio r.2\\\midrule
+<<REPRO_ROWS>>
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Why padding trim fails, and why it cannot be made both correct and faster}
+We added generation-time options that keep the real tokens plus $K$ evenly spaced padding tokens (always including
+the last, which scale~0 samples from), optionally add a log-multiplicity attention bias so that the kept pads stand for
+all of them (this collapse is \emph{exact} for the 300 identical unconditional tokens), and optionally compute the
+head's condition over all 300 states as upstream does. Table~\ref{tab:trim} measures each variant under strict
+teacher forcing in fp32, so the numbers isolate the approximation (fp16 precision alone gives KL $\approx 6\times10^{-3}$).
+Keeping everything through the new code path is bit-identical to the baseline, which validates the machinery.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Padding variants, strict teacher forcing vs.\ upstream (4 prompts, all 14 sampling calls, fp32).}\label{tab:trim}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Variant & max KL & final-scale KL & min top-1 (\%) & image PSNR (dB)\\\midrule
+<<TRIM_ROWS>>
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Root cause.} Restoring the head's full maximum changes nothing, and keeping the last pad (the scale-0 sampling
+position) changes nothing: the failure is not a bookkeeping error. The error falls only as more distinct padding
+states are kept. The padding states are \emph{not} filler: each pad position attends to the prompt inside Qwen2 and
+carries a different, prompt-dependent state (cosine to their mean 0.71--0.78 on average, down to 0.17), and HART,
+trained with all 300, uses them as additional conditioning tokens. A correct trim would have to preserve their
+information. The best approximation we found (64 kept pads with bias) is still about ten times the fp16 noise at the
+first scales, and it is \emph{slower} (<<T64>>\,s vs.\ <<F16NEW>>\,s; 128 pads: <<T128>>\,s) because the additive
+mask takes attention off the fastest unmasked SDPA path. Padding trim therefore stays disabled.
+
+\subsection{Why stage-sparse attention loses quality: attention sinks}
+We generalized the sparse pattern (keep the first $F$ stages, the last $L$ stages, from a threshold scale on) and swept
+it under strict teacher forcing. Every pattern changes the final-scale distribution by KL $\ge 0.7$, two to three orders
+of magnitude above fp16 noise, even when only the final scale is sparsified; and the error is \emph{not} monotone in the
+number of kept keys. Measuring where the attention mass goes (Figure~\ref{fig:attnmass}) explains why: at the final scale
+the text holds <<AM_TXT>>\%, the current scale <<AM_CUR>>\%, the previous scale <<AM_PREV>>\% and the middle stages
+<<AM_MID>>\% in total, but the early image stages carry the highest mass \emph{per token} and individual layers put
+several percent on single small stages. Dropping exactly one stage at the final scale (Table~\ref{tab:drop1}) shows that the
+16 tokens of the $4\times4$ stage act as an attention sink: removing them alone is catastrophic, while removing
+441 tokens of the $21\times21$ stage costs the least. Even that cheapest drop (4.5\% of keys, under 1\% of runtime) is
+15$\times$ the fp16 noise. The HART appendix's ``first three + two local stages'' observation, made for class-conditional
+VAR, does not transfer to HART's text-conditioned model at inference without fine-tuning. Stage-sparse attention stays
+disabled; we did not run a new paired-quality test because no pattern was promising (the reported pattern's measured
+loss stands).
+
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{figures/attn_mass.pdf}
+\caption{Final-scale attention mass per key stage (left; mean over 24 layers and 4 prompts, bars = min--max over layers)
+and per key token (right). Early image stages are attention sinks.}\label{fig:attnmass}\end{figure}
+
+\begin{table}[h]\centering\footnotesize
+\begin{minipage}{0.45\linewidth}\centering
+\caption{Drop one key stage at the final scale.}\label{tab:drop1}
+\begin{tabular}{@{}lccc@{}}\toprule
+stage & keys & final KL & top-1 (\%)\\\midrule
+<<DROP_ROWS>>
+\bottomrule\end{tabular}\end{minipage}\hfill
+\begin{minipage}{0.52\linewidth}\centering
+\caption{Sparse patterns ($F$ first, $L$ local stages, from scale).}\label{tab:patterns}
+\begin{tabular}{@{}lcc@{}}\toprule
+pattern & final KL & top-1 (\%)\\\midrule
+<<PAT_ROWS>>
+\bottomrule\end{tabular}\end{minipage}\end{table}
+
+\subsection{Weight-only quantization: the bottleneck, and a W4 that keeps fp16 speed}
+A microbenchmark at HART's exact shapes (Figure~\ref{fig:quantmicro}) shows the quantized GEMM is 0--30\% faster than
+fp16 for $\le 288$ rows (the bandwidth-bound early scales) and 6--10\% slower from 512 rows on (the compute-bound scales
+that dominate runtime), identically for W8 and W4: the cost is in-kernel dequantization, not bit width. Because
+dequantizing a whole layer once costs about 1\,ms while the quantized GEMM loses about 5.7\,ms per layer at the final
+scale, we added \code{quant_jit_rows}: int4 weights stay resident, small matmuls use the quantized kernel, and large
+ones dequantize the layer's weight just in time and use the fp16 GEMM. Images are bit-identical to W4; latency is
+<<W4JIT>>\,s (W4: <<W4>>\,s, fp16: <<F16NEW>>\,s) at W4's memory (MLX peak <<W4JITPEAK>>\,GB vs.\ <<F16PEAK>>\,GB).
+Quantization cannot beat fp16 here: the large scales are already compute-bound in fp16.
+
+\begin{figure}[h]\centering\includegraphics[width=0.62\linewidth]{figures/quant_micro.pdf}
+\caption{Quantized (solid W4, dashed W8) vs.\ fp16 matmul time at HART's linear shapes; dotted line: 512 rows.}
+\label{fig:quantmicro}\end{figure}
+
+\paragraph{AWQ.} We applied mlx-lm's AWQ to the Qwen2 text encoder (W4, group 64, calibrated on 80 HART-shaped
+prompts disjoint from all evaluation sets) and compared it with round-to-nearest W4 (Table~\ref{tab:awq}). AWQ gives no
+fidelity gain: both 4-bit encoders shift HART's first-scale distribution similarly, while fp16 is essentially exact. We
+did not apply AWQ to the HART transformer: one RMSNorm weight feeds both the attention and the MLP (AWQ cannot fold
+separate per-branch scales into it), RTN-W4 shows no detectable quality change on its own (though it compounds with W4 text, below), and W4 brings no speed.
+
+\begin{table}[h]\centering\footnotesize
+\caption{Text-encoder quantization: state cosine vs.\ fp32 and strict-forcing KL of HART conditioned on it (4 prompts).}
+\label{tab:awq}\begin{tabular}{@{}lcccc@{}}\toprule
+encoder & min real-token cos & mean pad cos & scale-1 KL & max KL\\\midrule
+<<AWQ_ROWS>>
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Best configuration of each framework vs.\ its own fp16 baseline}
+We brought FastVAR, fp16 weights and W8 to the upstream PyTorch MPS path (\code{reference/mps_opts.py}, runtime
+patches, same FastVAR algorithm as the MLX path). Cross-checked under strict forcing against the MLX FastVAR, the two
+implementations agree to fp32 precision on two of four prompts and differ only at the pruned scales on the other two
+(a few near-tied tokens at the pruning boundary; KL $\le 7\times10^{-3}$, top-1 $\ge 99.4\%$). Table~\ref{tab:frameworks}
+compares each framework's best configuration with its own baseline in the same session.
+
+\begin{table}[h]\centering\scriptsize
+\caption{Per-framework best configuration vs.\ fp16 baseline (same session). Quality: paired difference vs.\ the same
+framework's fp16 baseline over identical prompts and seeds, KID$\times10^3$ and CLIP, 95\% bootstrap CI ($^*$: excludes 0).
+FastVAR + low-memory produces the same images as FastVAR, so it shares its quality row. $^\ddagger$Timed in a later
+session the same day (\code{bench_ablation.jsonl}); there, ``+ both'' measured <<MLXBEST2>>\,s.}
+\label{tab:frameworks}\begin{tabular}{@{}lcccc@{}}\toprule
+Configuration & latency (s) & footprint (GB) & $\Delta$KID [CI] & $\Delta$CLIP [CI]\\\midrule
+<<FW_MLX>>
+\midrule
+<<FW_MPS>>
+\bottomrule\end{tabular}\end{table}
+
+The same optimizations help both frameworks in the same way: FastVAR is the only large speed lever (MLX
+<<MLXSPEED>>$\times$ with FastVAR + both W4, MPS <<MPSSPEED>>$\times$), and weight-only quantization slows both down
+(on MPS, W8 via \code{_weight_int8pack_mm} does not even reduce the footprint). Comparing the fastest configuration of each, MLX
+(FastVAR + low-memory, <<MLXFASTLOW>>\,s) is <<BESTVSBEST>>$\times$ faster than MPS (<<MPSBEST>>\,s); MLX's smallest
+configuration fits in <<MLXBESTFP>>\,GB, which MPS does not approach.
+
+\paragraph{The 4-bit components compound.} At $N=$<<N_BEST>> the configuration with both 4-bit components (transformer
+and text encoder) shows a measurable CLIP drop, which the first-round $N=150$ tests of each component alone could not have
+revealed. Ablating it (Table~\ref{tab:quality500}) shows that neither component alone has a detectable effect
+(each interval includes zero), while together they do; the point estimates are roughly additive. The W4 text encoder
+alone already brings the footprint to <<ABL_TXT_FP>>\,GB (vs.\ <<MLXBESTFP>>\,GB with both) at unchanged latency, so it is
+the configuration we recommend for 16\,GB machines; the smallest configuration is for when memory matters more than a
+$\sim$0.4-point CLIP loss.
+
+\subsection{A rare fp16 overflow in the residual diffusion (fixed)}
+The larger quality runs exposed an all-black image in both the MLX FastVAR set (1 of 500) and the MPS FastVAR set (1 of
+150, a different prompt). Tracing the MLX case: all 14 scales and the diffusion conditioning are finite, but at the
+second-to-last IDDPM step the network's variance-interpolation output for a few tokens lies outside $[-1,1]$ (up to
+10.9), so the interpolated $\log\sigma^2$ extrapolates to about $+32$ and the sampled noise reaches $\sim\!10^7$. In fp32
+this is harmless: the last step adds no noise and clips $\hat{x}_0$ to $[-1,1]$. With fp16 weights, however, the next
+MLP input overflows (65,504 limit) to inf, giving NaN tokens that the VAE's convolutions spread over the whole image.
+FastVAR only changes which prompts trigger it. The fix clamps the MLP's \emph{input} to $\pm10^3$ (typical
+$|x|<10$) while the sampler keeps its fp32 state, as upstream does; it is bit-identical on every image that did not
+overflow (verified), and applied to both the MLX port and the PyTorch MPS path (\code{reference/mps_opts.py}). The two
+affected images were regenerated and the sets re-scored; the black images are kept in \code{results/v2/nan_quarantine/}.
+The same check also found that our feature cache did not invalidate a regenerated image of the same name; it now
+checks modification times.
+
+\subsection{Diffusion baselines on the same machine}
+Table~\ref{tab:baselines} completes the proposal's comparison: Apple's precompiled Core ML SDXL base (run with Apple's
+Swift CLI) and FLUX.1-schnell in MLX (Argmax DiffusionKit, ungated Apache-2.0 weights, bf16), next to HART and SDXL-Turbo.
+
+\begin{table}[h]\centering\footnotesize
+\caption{End-to-end latency (median, s) and peak footprint (GB). $^\dagger$first-round measurement (AC power).
+Core ML maps its weights from files, which the physical-footprint counter under-counts.}\label{tab:baselines}
+\begin{tabular}{@{}llcc@{}}\toprule
+Model & setting & latency & footprint\\\midrule
+<<BASE_ROWS>>
+\bottomrule\end{tabular}\end{table}
+
+Against the multi-step diffusion models the HART paper compares with, HART's efficiency carries over to the Mac and
+grows: HART with FastVAR (+ both W4, <<MLXBEST>>\,s) is <<VS_COREML>>$\times$ faster than Core ML SDXL (20 steps) and <<VS_FLUX>>$\times$ faster than
+FLUX.1-schnell at $1024^2$. Only the distilled SDXL-Turbo is in the same latency class (Section~\ref{sec:discussion}).
+
+<<SHOWCASE>>
+
+\subsection{Image quality at larger $N$, and visual review}
+We extended the paired quality set to <<N_BEST>> prompts (50 per category) for the configurations the recommendations
+rest on (Table~\ref{tab:quality500}).
+
+\begin{table}[h]\centering\footnotesize
+\caption{Paired quality vs.\ fp16 baseline at larger $N$ (KID$\times10^3$, CLIP; 95\% bootstrap CI; $^*$: excludes 0).}
+\label{tab:quality500}\begin{tabular}{@{}lccc@{}}\toprule
+Configuration & $N$ & $\Delta$KID [CI] & $\Delta$CLIP [CI]\\\midrule
+<<Q_ROWS>>
+\bottomrule\end{tabular}\end{table}
+
+<<QUALITY_VERDICT>>
+
+\paragraph{Visual review: FastVAR artifacts the metrics do not see.} We inspected same-prompt images of every
+configuration (Figures~\ref{fig:samples}, \ref{fig:showcase}, \ref{fig:fvart}, \ref{fig:failures}). FastVAR keeps the
+fp16 composition (it changes only the last two scales) but introduces blocky, streaky texture in smooth regions: white or
+flat backgrounds, skin, and large uniform areas (Figure~\ref{fig:fvart}). This follows from the method: the tokens it
+prunes are exactly those closest to the scale mean, i.e.\ smooth regions, and their outputs are restored from the
+area-upsampled scale-36 cache. We checked that our implementation matches the published HART FastVAR code line by line
+(pivotal-token score, per-branch re-selection, scale-36 cache, 50\%/75\% ratios), and the independent PyTorch version
+shows the same artifacts. The official FastVAR fork, run on CUDA, matches our implementations to fp32 rounding and shows
+the same artifacts on the same prompts (Section~\ref{sec:xplat-fastvar}). In a count over <<VC_N>> random prompts (one unblinded rater, side by side at reduced size with
+full-resolution spot checks; \code{results/v2/fastvar_visual_count.json}), <<VC_CLEAR>> showed clearly visible artifacts
+(<<VC_PCT>>\%, Wilson 95\% CI <<VC_LO>>--<<VC_HI>>\%) and <<VC_MILD>> more showed mild ones; photographic, textured scenes were
+unaffected. Neither KID nor CLIP detects this: FastVAR's $\Delta$CLIP interval is centred on zero, and its KID is
+consistently \emph{lower} than fp16's in both frameworks. A lower KID here is therefore not evidence of better images;
+it is a reproducible shift in Inception-feature statistics that coincides with a visible degradation, and it illustrates
+why the proposal's metrics must be paired with image review.
+
+\paragraph{Per-prompt failures of the smallest configuration.} The prompts with the largest paired CLIP drop for FastVAR +
+both W4 components are <<FAIL_LIST>> (Figure~\ref{fig:failures}). Per-prompt CLIP differences are noisy: a pure seed change
+of the fp16 model gives a per-prompt $\Delta$CLIP standard deviation of <<CAL_SEED_SD>> (worst <<CAL_SEED_MIN>> of
+<<CAL_SEED_N>>; <<CAL_SEED_FRAC>>\% of prompts below $-5$), against <<CAL_BEST_SD>> and <<CAL_BEST_FRAC>>\% for this
+configuration. The images confirm a real failure mode beyond noise: the quantized text encoding changes the early scales
+and drops prompt elements (the maple leaf and golfer in one, the lemon's leaf in another), and the FastVAR texture
+artifacts are also present. Padding trim and stage-sparse attention produce visible failures as well
+(Figures~\ref{fig:trim}, \ref{fig:sparse}).
+
+<<FVFIG>>
+<<FAILFIG>>

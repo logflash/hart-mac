@@ -1,0 +1,29 @@
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\caption{One table for all three platforms: median latency per stage (s, batch 1, $1024^2$, 10 validation prompts)
+and peak memory (GB). \emph{Totals exclude the CUDA laptop's per-prompt text-encoder weight copy} (0.29\,s, see
+Section~\ref{sec:xplat-platforms}): CUDA was measured with the text encoder offloaded and the transfer time
+subtracted; the Macs keep it resident. MPS times scales 1--64 as one
+stage. Memory is \emph{not} comparable across platforms: CUDA reports PyTorch's peak allocated tensor memory and the
+device total (NVML) of a discrete 8\,GB GPU; on the Macs' unified memory we report the process's peak physical
+footprint (everything: text encoder, HART, CPU-side buffers) and, second, the MPS driver allocation or MLX's peak of
+live arrays. Speed-ups are against each platform's own baseline.}\label{tab:xplat-latency}
+\begin{tabular}{@{}llccccccccc@{}}\toprule
+& Configuration & Text & Scales 1--48 & Scale 64 & Diffusion & Decode & \textbf{Total} & Speed-up & \multicolumn{2}{c}{Memory (GB)}\\\midrule
+\multicolumn{11}{@{}l}{\textit{RTX 4070 Laptop (CUDA)} \quad memory: allocated / NVML}\\
+ & HART fp16 (baseline) & 0.04 & 0.98 & 0.90 & 0.30 & 0.65 & \textbf{2.86} & 1.00$\times$ & 5.8 & 7.1 \\
+ & + FastVAR (official fork) & 0.04 & 0.82 & 0.32 & 0.29 & 0.65 & \textbf{2.12} & 1.35$\times$ & 6.2 & 7.9 \\
+ & + FastVAR (our \code{mps_opts}) & 0.04 & 0.81 & 0.31 & 0.29 & 0.65 & \textbf{2.11} & 1.35$\times$ & 6.2 & 8.1 \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{M4 Pro, PyTorch MPS} \quad memory: footprint / driver}\\
+ & fp16 autocast (baseline) & 0.25 & \multicolumn{2}{c}{7.76} & 0.89 & 0.93 & \textbf{9.84} & 1.00$\times$ & 22.1 & 19.4 \\
+ & fp16 weights & 0.21 & \multicolumn{2}{c}{7.49} & 0.88 & 0.92 & \textbf{9.51} & 1.03$\times$ & 18.7 & 16.0 \\
+ & fp16 weights + FastVAR & 0.21 & \multicolumn{2}{c}{4.56} & 0.87 & 0.92 & \textbf{6.58} & 1.50$\times$ & 18.2 & 15.4 \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{M4 Pro, MLX} \quad memory: footprint / MLX peak}\\
+ & fp16 (baseline) & 0.20 & 3.51 & 3.57 & 0.69 & 0.72 & \textbf{8.70} & 1.00$\times$ & 38.5 & 12.8 \\
+ & + FastVAR & 0.19 & 2.74 & 0.87 & 0.69 & 0.72 & \textbf{5.23} & 1.66$\times$ & 38.6 & 13.2 \\
+ & + FastVAR + low-memory & 0.20 & 2.76 & 0.90 & 0.70 & 0.82 & \textbf{5.38} & 1.62$\times$ & 11.5 & 11.4 \\
+ & \quad + W4 text encoder & 0.20 & 2.80 & 0.91 & 0.71 & 0.83 & \textbf{5.46} & 1.59$\times$ & 9.3 & 9.2 \\
+ & \quad + W4 transformer & 0.20 & 2.84 & 0.92 & 0.71 & 0.83 & \textbf{5.50} & 1.58$\times$ & 10.5 & 10.5 \\
+ & \quad + both W4 & 0.20 & 2.81 & 0.91 & 0.71 & 0.83 & \textbf{5.45} & 1.60$\times$ & 8.3 & 8.2 \\
+\bottomrule\end{tabular}\end{table}

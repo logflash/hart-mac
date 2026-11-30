@@ -1,0 +1,7 @@
+{"variant": "mlx_fp16", "load_s": 2.54, "first_gen_s": 10.26, "text": 0.197, "ar_loop": 3.511, "final_scale": 3.565, "diffusion": 0.692, "decode": 0.725, "total": 8.699, "cached": 8.492, "untimed": 8.654, "mlx_peak_gb": 12.83, "footprint_gb": 38.51}
+{"variant": "mlx_fp16_fastvar", "load_s": 3.04, "first_gen_s": 7.14, "text": 0.19, "ar_loop": 2.744, "final_scale": 0.87, "diffusion": 0.693, "decode": 0.724, "total": 5.226, "cached": 5.027, "untimed": 5.185, "mlx_peak_gb": 13.17, "footprint_gb": 38.61}
+{"variant": "mlx_fp16_trim", "load_s": 2.44, "first_gen_s": 9.18, "text": 0.094, "ar_loop": 3.314, "final_scale": 3.514, "diffusion": 0.691, "decode": 0.72, "total": 8.328, "cached": 8.231, "untimed": 8.292, "mlx_peak_gb": 12.83, "footprint_gb": 38.62}
+{"variant": "mlx_fp16_sparse", "load_s": 2.43, "first_gen_s": 9.73, "text": 0.189, "ar_loop": 3.309, "final_scale": 3.056, "diffusion": 0.691, "decode": 0.721, "total": 7.966, "cached": 7.742, "untimed": 7.919, "mlx_peak_gb": 12.83, "footprint_gb": 38.46}
+{"variant": "mlx_fp16_w8", "load_s": 2.2, "first_gen_s": 10.01, "text": 0.189, "ar_loop": 3.676, "final_scale": 3.72, "diffusion": 0.692, "decode": 0.719, "total": 9.007, "cached": 8.77, "untimed": 8.942, "mlx_peak_gb": 12.19, "footprint_gb": 38.59}
+{"variant": "mlx_fp16_w4", "load_s": 2.2, "first_gen_s": 9.92, "text": 0.189, "ar_loop": 3.66, "final_scale": 3.717, "diffusion": 0.691, "decode": 0.719, "total": 8.975, "cached": 8.761, "untimed": 8.938, "mlx_peak_gb": 11.85, "footprint_gb": 38.29}
+repro done Sun Nov 29 13:02:10 EST 2026

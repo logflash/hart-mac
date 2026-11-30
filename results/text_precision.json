@@ -1,0 +1,1 @@
+{"prompt_seed": 0, "n_real": 50, "fp32": {"real_min": 1.0, "pad_min": 0.99998}, "fp16": {"real_min": 1.0, "pad_min": 0.70247, "pad_mean": 0.98752}, "bf16": {"real_min": 0.99921, "pad_min": 0.11377, "pad_mean": 0.80786}}

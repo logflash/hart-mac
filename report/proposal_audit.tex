@@ -1,0 +1,42 @@
+% Appendix: audit of the final project against the proposal (tinyml_final_project_proposal_2.pdf).
+\clearpage
+\section{Audit against the proposal}
+\label{app:audit}
+Each commitment of the proposal, with its status and where the evidence is. \emph{Done} means implemented,
+measured and reported. \emph{Partly} means done with a stated deviation. \emph{Open} means not done.
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{0.34\linewidth}p{0.08\linewidth}p{0.54\linewidth}@{}}\toprule
+Proposal commitment & Status & Evidence / deviation\\\midrule\endhead
+\multicolumn{3}{@{}l}{\textit{2.1 Reference implementation}}\\
+Run official HART on an NVIDIA GPU; save text states, per-scale tokens and logits, diffusion noise, residual tokens, final latent & Done & Four official CUDA dumps (fp32/fp16, with and without FastVAR), 114 arrays per prompt (Section~\ref{sec:xplat-validation}, Appendix~\ref{app:cuda})\\
+Compare each component within fixed tolerances, teacher-forced & Done & Strict forcing against the official budgets (Table~\ref{tab:xplat-validation}); against the Mac CPU reference too (Section~\ref{sec:validation})\\
+\multicolumn{3}{@{}l}{\textit{2.2 Ports}}\\
+MPS: replace RMSNorm/RoPE kernels, xformers/FlashAttention, device placement and CUDA mixed-precision settings & Done & Runtime shim, upstream unmodified. The mixed-precision item turned out to matter: upstream's fp32 guards are no-ops on MPS, which we found and fixed (patch (d))\\
+MLX: convert weights, RMSNorm, RoPE, attention; evaluate \code{mx.compile} & Done & Section~\ref{sec:opt} (compile: 1.02$\times$, a small gain; not adopted)\\
+Qwen2 through mlx-lm with HART's tokenization, mask and positions; compare hidden states with the NVIDIA reference & Done & Own forward with HF's mask; text states vs.\ official CUDA: cosine $\ge0.99999$ in fp32\\
+\multicolumn{3}{@{}l}{\textit{2.3 Optimization}}\\
+Reduce CPU--GPU synchronization; reuse buffers & Done & No latency change; buffer reuse and cache limits cut memory (Section~\ref{sec:opt})\\
+Trim prompt padding & Done (negative) & Breaks conditioning; the best approximation is slower (Section~\ref{sec:round2})\\
+4/8-bit weight quantization; effect on latency & Done & Saves memory, never time (compute-bound); W4 + W4 text costs 0.4 CLIP at $N=500$\\
+AWQ for the text encoder & Done (negative) & No gain over round-to-nearest\\
+AWQ for the transformer & Open & Not run. RTN W4 alone shows no detectable change at $N=500$, which leaves little room to measure an AWQ gain\\
+Diffusion head and decoder kept 16-bit & Done & fp16 throughout; fp16 overflow guard added\\
+FastVAR; does its 1.5$\times$ transfer to Apple GPUs? & Done & 1.66$\times$ MLX, 1.50$\times$ MPS (1.35$\times$ on the RTX 4070 Laptop); visible artifacts on every platform (Section~\ref{sec:xplat-fastvar})\\
+Custom Metal kernels; SVDQuant-style correction (stretch) & Not pursued & Stretch goals, out of scope by decision\\
+\multicolumn{3}{@{}l}{\textit{2.4 Evaluation}}\\
+Three MacBooks (M3 Air 24\,GB, M1 16\,GB, 128\,GB) & Open & Only the M4 Pro 48\,GB was accessible. \code{scripts/run_team_bench.sh} runs the core set in one command and was verified end to end on the M4 Pro\\
+Per-stage latency, peak unified memory, batch 1 after warm-up with syncs; loading and cached-prompt timings separately & Done & Sections~\ref{sec:bench} and~\ref{sec:xplat-perf}\\
+FID and CLIP on a fixed MJHQ-30K subset, identical samples across variants & Done & 150 prompts (500 for key MLX configurations); FID is bias-dominated at this size, so decisions use paired KID/CLIP intervals; 30K-prompt FID not run\\
+Latency and memory against Core ML SD and the MLX ports of SD and FLUX, matched prompts, resolution, batch & Partly & Core ML SDXL, SDXL-Turbo (mlx-examples), FLUX.1-schnell via DiffusionKit (the mlx-examples FLUX weights are gated)\\
+\multicolumn{3}{@{}l}{\textit{3 Project plan}}\\
+Validate both ports against the CUDA reference & Done & Section~\ref{sec:xplat-validation}\\
+Poster & Open & Not part of this report\\
+\bottomrule\end{longtable}}
+Genuinely outstanding:
+\begin{itemize}
+\item the benchmarks on the three team MacBooks (one command per machine);
+\item AWQ for the transformer;
+\item the poster.
+\end{itemize}
+A 30K-prompt FID and a blinded multi-rater artifact study would strengthen the quality claims, but the proposal did
+not require them.

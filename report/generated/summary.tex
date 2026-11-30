@@ -1,0 +1,22 @@
+\begin{table}[h]\centering\small
+\caption{Key results (Mac: \MachineChip, \MachineMem; NVIDIA: RTX 4070 Laptop GPU, 8\,GB; batch 1, $1024\times1024$,
+median of timed runs). $^\dagger$MPS after the autocast fix of Section~\ref{sec:xplat-validation}; MLX fp16 FastVAR
+is outside it at the two pruned scales (a selection-precision effect, same section). $^\ddagger$CUDA measured with the text encoder offloaded, its
+per-prompt weight-transfer time subtracted.}\label{tab:summary}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.6\linewidth}@{}}\toprule
+Validation vs.\ official CUDA (strict, 4 prompts) & fp32: MLX and MPS KL $\le2\times10^{-8}$, image $\ge$80\,dB (also with FastVAR); fp16 within the official budget$^\dagger$ \\
+Image distribution, 150 shared prompts & no statistically significant difference detected between CUDA, MPS and MLX (all paired CIs include 0) \\
+Latency fp16: RTX 4070 Laptop$^\ddagger$ / MPS / MLX & \XpCudaBase\,s / \XpMpsBase\,s / \textbf{\XpMlxBase}\,s \\
+\quad with FastVAR (speed-up) & \XpCudaFV\,s (\XpCudaFVSpeed$\times$) / \XpMpsFV\,s (\XpMpsFVSpeed$\times$) / \textbf{\XpMlxFV}\,s (\XpMlxFVSpeed$\times$) \\
+MLX FastVAR + W4 text, low-mem.\ (16\,GB) & \textbf{5.46}\,s, 9.3\,GB, no loss detected ($N$=500) \\
+\quad + W4 transformer (smallest) & 5.45\,s, 8.3\,GB, $\Delta$CLIP $-0.4$ (CI excludes 0) \\
+FastVAR visible artifacts, same 40 prompts & official CUDA \XpVisCuda, MPS \XpVisMps, MLX \XpVisMlx{} of 40 (KID lower, CLIP unchanged) \\
+Core ML SDXL 20 st.\ / FLUX-schnell 4 st., $1024^2$ & 49.5\,s / 68.4\,s (HART 9.1$\times$ / 12.6$\times$ faster) \\
+MLX footprint, default / smallest & 38.4\,GB / \textbf{8.3}\,GB \\
+Quality, MLX fp16 (500 MJHQ prompts) & KID 4.24$\times10^{-3}$, CLIP 25.97 \\
+Quality, + FastVAR & KID 2.94$\times10^{-3}$, CLIP 25.94 \\
+Quality, real MJHQ images (first 150 prompts) & KID -0.52$\times10^{-3}$, CLIP 27.30 \\
+Rejected (measurable quality loss) & padding trim ($\Delta$CLIP -8.9), stage-sparse attention ($\Delta$CLIP -1.3) \\
+No KID/CLIP change detected & W4 transformer, W4 text encoder, bf16, fp32 \\
+Throughput vs.\ practical matmul peak (final scale) & 6.4 / 7.5 TFLOPS \\
+\bottomrule\end{tabular}\end{table}

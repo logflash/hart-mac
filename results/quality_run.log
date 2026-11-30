@@ -1,0 +1,3 @@
+{'fp16_tflops': 7.468962142568546, 'fp32_tflops': 6.5459381399043, 'bf16_tflops': 7.490522959779253, 'bandwidth_gbs': 207.12879247073826}
+mlx_fp16: 21/150  8.80s/img  elapsed 531s
+mlx_fp16: 41/150  44.95s/img  elapsed 752s

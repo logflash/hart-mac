@@ -1,0 +1,13 @@
+=== bench --impl upstream --precision fp16_half 22:54:53 45, 210 MHz
+{"variant": "cuda_fp16_half", "error": "CUDA out of memory", "phase": "first_generation", "allocated": 7.4, "reserved": 7.97, "peak_allocated": 7.48}
+=== bench --impl fastvar --precision fp16_half 22:55:33 45, 210 MHz
+{"variant": "cuda_fp16_half_fastvar", "error": "CUDA out of memory", "phase": "first_generation", "allocated": 7.24, "reserved": 7.96, "peak_allocated": 7.29}
+=== bench --impl upstream --precision fp16_half --attn flash 22:56:13 44, 210 MHz
+{"variant": "cuda_fp16_half_flash", "error": "CUDA out of memory", "phase": "first_generation", "allocated": 7.4, "reserved": 7.97, "peak_allocated": 7.48}
+=== bench --impl macfastvar --precision fp16_half 22:56:53 44, 210 MHz
+{"variant": "cuda_fp16_half_macfastvar", "error": "CUDA out of memory", "phase": "first_generation", "allocated": 7.24, "reserved": 7.97, "peak_allocated": 7.31}
+=== bench --impl upstream --precision fp16 22:57:33 43, 210 MHz
+{"variant": "cuda_fp16", "error": "CUDA out of memory", "phase": "load", "allocated": 7.87, "reserved": 8.01, "peak_allocated": 7.87}
+=== bench --impl upstream --precision fp32 22:58:12 44, 210 MHz
+{"variant": "cuda_fp32", "error": "CUDA out of memory", "phase": "load", "allocated": 7.87, "reserved": 8.01, "peak_allocated": 7.87}
+bench done 22:58:21
