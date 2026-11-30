@@ -136,6 +136,8 @@ def main():
     p.add_argument("--ref", default="hart_cuda_reference.pt")
     p.add_argument("--cfg", type=float, default=4.5)
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--own_context", action="store_true",
+                   help="replay: use this run's own text-encoder output instead of the recorded one")
     args = p.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "mps")
@@ -172,7 +174,7 @@ def main():
                 [prompt], text_model, tok, 300, llm_system_prompt, True
             )
             rec.data["context"] = ctx.detach().to("cpu", torch.float32)
-            if args.mode == "replay":  # feed the CUDA run's text embedding forward
+            if args.mode == "replay" and not args.own_context:  # feed the CUDA run's text embedding forward
                 ctx = ref["context"].to(device, ctx.dtype)
                 mask, pos = ref["context_mask"].to(device), ref["context_pos"].to(device)
             rec.data["context_mask"], rec.data["context_pos"] = mask.cpu(), pos.cpu()
