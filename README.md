@@ -9,6 +9,7 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -e .
 ```
+### Every time you want to run the code, you need to activate the virtual environment first. 
 For downloading models
 ```bash
 hf auth login
