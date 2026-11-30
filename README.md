@@ -1,15 +1,21 @@
 # One time Setup
-1. Make sure your Hugging Face account has access to `google/shieldgemma-2b` 
-2. git clone https://github.com/logflash/hart-mac.git --> switch to mps branch 
-3. cd hart-mac
-4. python3.12 -m venv .venv
-5. source .venv/bin/activate
-6. pip install --upgrade pip
-7. pip install -e .
-8. hf auth login
-9. hf download mit-han-lab/hart-0.7b-1024px --local-dir models/hart-0.7b-1024px
-10. hf download mit-han-lab/Qwen2-VL-1.5B-Instruct --local-dir models/Qwen2-VL-1.5B-Instruct
-11. hf download google/shieldgemma-2b --local-dir models/shieldgemma-2b
+Make sure your Hugging Face account has access to `google/shieldgemma-2b` 
+For setting up the repo/venv
+```bash
+git clone https://github.com/logflash/hart-mac.git --> switch to mps branch 
+cd hart-mac
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -e .
+```
+For downloading models
+```bash
+hf auth login
+hf download mit-han-lab/hart-0.7b-1024px --local-dir models/hart-0.7b-1024px
+hf download mit-han-lab/Qwen2-VL-1.5B-Instruct --local-dir models/Qwen2-VL-1.5B-Instruct
+hf download google/shieldgemma-2b --local-dir models/shieldgemma-2b
+```
 
 # Generate sample image
 
