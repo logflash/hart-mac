@@ -5,6 +5,7 @@ import torch
 import torch.nn as nn
 from torch import distributed as tdist
 from torch.nn import functional as F
+from hart.modules.networks.utils import mps_interpolate
 
 # this file only defines the VectorQuantizer2 used in VQVAE
 __all__ = [
@@ -105,7 +106,8 @@ class VectorQuantizer2(nn.Module):
 
         idx_list = []
 
-        with torch.cuda.amp.autocast(enabled=False):
+        # with torch.cuda.amp.autocast(enabled=False):
+        with torch.autocast(device_type=f_BChw.device.type, enabled=False):
             mean_vq_loss: torch.Tensor = 0.0
             vocab_hit_V = torch.zeros(
                 self.vocab_size, dtype=torch.float, device=f_BChw.device
@@ -115,7 +117,7 @@ class VectorQuantizer2(nn.Module):
                 # find the nearest embedding
                 if self.using_znorm:
                     rest_NC = (
-                        F.interpolate(f_rest, size=(pn, pn), mode="area")
+                        mps_interpolate(f_rest, size=(pn, pn), mode="area")
                         .permute(0, 2, 3, 1)
                         .reshape(-1, C)
                         if (si != SN - 1)
@@ -128,7 +130,7 @@ class VectorQuantizer2(nn.Module):
                     )
                 else:
                     rest_NC = (
-                        F.interpolate(f_rest, size=(pn, pn), mode="area")
+                        mps_interpolate(f_rest, size=(pn, pn), mode="area")
                         .permute(0, 2, 3, 1)
                         .reshape(-1, C)
                         if (si != SN - 1)
@@ -276,7 +278,7 @@ class VectorQuantizer2(nn.Module):
             ):
                 # find the nearest embedding
                 z_NC = (
-                    F.interpolate(f_rest, size=(ph, pw), mode="area")
+                    mps_interpolate(f_rest, size=(ph, pw), mode="area")
                     .permute(0, 2, 3, 1)
                     .reshape(-1, C)
                     if (si != SN - 1)
@@ -354,7 +356,7 @@ class VectorQuantizer2(nn.Module):
             f_hat.add_(self.quant_resi[si / (SN - 1)](h_BChw))
             pn_next = patch_nums[si + 1]
             next_scales.append(
-                F.interpolate(f_hat, size=(pn_next, pn_next), mode="area")
+                mps_interpolate(f_hat, size=(pn_next, pn_next), mode="area")
                 .view(B, C, -1)
                 .transpose(1, 2)
             )
@@ -379,7 +381,7 @@ class VectorQuantizer2(nn.Module):
                 F.interpolate(h_BChw, size=(HW, HW), mode="bicubic")
             )  # conv after upsample
             f_hat.add_(h)
-            return f_hat, F.interpolate(
+            return f_hat, mps_interpolate(
                 f_hat,
                 size=(patch_nums[si + 1], patch_nums[si + 1]),
                 mode="area",

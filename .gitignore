@@ -165,5 +165,8 @@ cython_debug/
 ckpts/
 wandb/
 wandb/*
+models/
 
 __pycache__/
+.gitignore
+.gradio/certificate.pem

@@ -48,7 +48,8 @@ def save_images(sample_imgs, sample_folder_dir, store_separately, prompts):
 
 
 def main(args):
-    device = torch.device("cuda")
+    #device = torch.device("cuda")
+    device = torch.device("mps")
 
     model = AutoModel.from_pretrained(args.model_path)
     model = model.to(device)
@@ -57,7 +58,8 @@ def main(args):
     if args.use_ema:
         ema_model = copy.deepcopy(model)
         ema_model.load_state_dict(
-            torch.load(os.path.join(args.model_path, "ema_model.bin"))
+            # torch.load(os.path.join(args.model_path, "ema_model.bin"))
+            torch.load(os.path.join(args.model_path, "ema_model.bin"), map_location="cpu")
         )
 
     text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
@@ -68,7 +70,7 @@ def main(args):
     safety_checker_tokenizer = AutoTokenizer.from_pretrained(args.shield_model_path)
     safety_checker_model = AutoModelForCausalLM.from_pretrained(
         args.shield_model_path,
-        device_map="auto",
+        # device_map="auto",
         torch_dtype=torch.bfloat16,
     ).to(device)
 
@@ -95,9 +97,10 @@ def main(args):
     start_time = time.time()
     with torch.inference_mode():
         with torch.autocast(
-            "cuda", enabled=True, dtype=torch.float16, cache_enabled=True
+            # "cuda", enabled=True, dtype=torch.float16, cache_enabled=True
+            "mps", enabled=True, dtype=torch.float16, cache_enabled=True
         ):
-
+        
             (
                 context_tokens,
                 context_mask,

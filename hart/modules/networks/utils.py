@@ -95,3 +95,18 @@ class DropPath(nn.Module):  # taken from timm
 
     def extra_repr(self):
         return f"(drop_prob=...)"
+
+def mps_interpolate(x, size, mode):
+    if x.device.type != "mps" or mode != "area":
+        return F.interpolate(x, size=size, mode=mode)
+    h_in, w_in = x.shape[-2:]
+    h_out, w_out = size
+    m_h = F.interpolate(
+        torch.eye(h_in).reshape(h_in, 1, h_in, 1), size=(h_out, 1), mode=mode
+    ).reshape(h_in, h_out).t()
+    m_w = F.interpolate(
+        torch.eye(w_in).reshape(w_in, 1, w_in, 1), size=(w_out, 1), mode=mode
+    ).reshape(w_in, w_out).t()
+    with torch.autocast("mps", enabled=False):
+        out = m_h.to(x.device) @ x.float() @ m_w.to(x.device).t()
+    return out.to(x.dtype)

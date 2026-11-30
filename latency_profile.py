@@ -48,7 +48,7 @@ def save_images(sample_imgs, sample_folder_dir, store_separately, prompts):
 
 
 def main(args):
-    device = torch.device("cuda")
+    device = torch.device("mps")
 
     model = AutoModel.from_pretrained(args.model_path)
     model = model.to(device)
@@ -57,7 +57,7 @@ def main(args):
     if args.use_ema:
         ema_model = copy.deepcopy(model)
         ema_model.load_state_dict(
-            torch.load(os.path.join(args.model_path, "ema_model.bin"))
+            torch.load(os.path.join(args.model_path, "ema_model.bin"), map_location="cpu")
         )
 
     text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
@@ -69,7 +69,7 @@ def main(args):
 
     with torch.inference_mode():
         with torch.autocast(
-            "cuda", enabled=True, dtype=torch.float16, cache_enabled=True
+            "mps", enabled=True, dtype=torch.float16, cache_enabled=True
         ):
 
             (
@@ -105,6 +105,7 @@ def main(args):
                 )
 
             # latency profile
+            torch.mps.synchronize()
             start_time = time.time()
             for _ in tqdm(range(args.profile_iter)):
                 (
@@ -129,6 +130,7 @@ def main(args):
                     context_position_ids=context_position_ids,
                     context_mask=context_mask,
                 )
+            torch.mps.synchronize()
             total_time = time.time() - start_time
 
     average_time = total_time / args.profile_iter
