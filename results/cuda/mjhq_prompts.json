@@ -1,0 +1,1168 @@
+{
+ "dataset": "playgroundai/MJHQ-30K @ 15b0a65 (meta_data.json)",
+ "meta_data_sha256": "db9cc0a0c637adbb16eda4c644e46dd23b63111f70434649d66a601e0f0eef30",
+ "selection": "eval/prompts.py subset(): per category, sorted ids shuffled with random.Random(0); validation_set() = first prompt of each category (offset 0); quality_set(15) = next 15 (offset 1, disjoint); seed = index in the set (identical for every configuration)",
+ "seed_use": "torch.manual_seed(seed), np.random.seed(seed), g_seed=seed (CUDA / MPS); mx.random.key(seed) (MLX)",
+ "validation_set": {
+  "used_for": {
+   "reference dumps": "first 4 prompts (seeds 0-3)",
+   "benchmarks": "all 10, cycled (runs = 10, warm-up = 2)"
+  },
+  "prompts": [
+   {
+    "id": "e140ec73d49f38e4e248c1dfc0d0804715aeaae2",
+    "category": "animals",
+    "prompt": "photo of a 50 year old white photographer with two pet tigers, low angle, wide angle, dynamic pose, morbid, grim dark, very detailed, dense atmospheric, epic, dramatic, photorealistic, hyper ornate details,",
+    "seed": 0
+   },
+   {
+    "id": "fc3408c16cb0b5aed6e4d410c2aeb25064ed02ae",
+    "category": "art",
+    "prompt": "A basilisk, surrounded by an tentacle. Lovecraftian style. Digital art.",
+    "seed": 1
+   },
+   {
+    "id": "9abf9605f7ed2c05956f12c2f9ca55229dae7c1f",
+    "category": "fashion",
+    "prompt": "the most impossibly detailed party, gorgeous, shadow, accent light, gourmet, models, perfect faces, anatomically correct, jhene aiko, usher, jojo, tamera mowry, talking and dancing, party, pots and pans, plants, skin, rich, svg, upscaled, hyper resolution, texture, the best resolution possible, 2560 x 2020, dimension, hyper detail, crystal clear resolution, fast shutter speed",
+    "seed": 2
+   },
+   {
+    "id": "6a8fbfe86aee81dd605f1dbab2099c73bcb18ec7",
+    "category": "food",
+    "prompt": "Stock photo, Chicken Broast, Al baik Broast vibrant colors, award winning photography, realistic photography",
+    "seed": 3
+   },
+   {
+    "id": "76b9f4bcfeb0fc7537860a0302a924bdd565a974",
+    "category": "indoor",
+    "prompt": "A futuristic medical laboratory with various advanced medical devices, such as a robotic surgical arm and a diagnostic machine, powered by Rust, in the style of fantasy, ultra detailed illustration, spare and elegant brushwork, eyecatching, Red, Sky 32k",
+    "seed": 4
+   },
+   {
+    "id": "d8caf94acdb182fecbfaa044d38dc91d7c29bc16",
+    "category": "landscape",
+    "prompt": "Imagine a captivating landscape artwork painted with the vibrant and flowing medium of watercolors, designed to adorn your wallpaper. This artwork transports you to a breathtaking coastal scene, where land and sea converge in a harmonious display of natural beauty. In this picturesque setting, a golden sandy beach stretches along the shoreline, kissed by gentle waves. The watercolors blend warm earth tones, such as soft yellows and sandy browns, capturing the suns warm embrace on the sandy expanse. Each stroke of the brush mimics the texture and subtle undulations of the beach, evoking a sense of relaxation and tranquility. The azure waters of the sea extend into the distance, sparkling with hints of greens and blues. The watercolors capture the everchanging hues and movements of the ocean, creating a sense of depth and serenity. Gentle brushstrokes mimic the lapping waves and the playful interplay of light and shadow on the waters surface. On the horizon, a majestic lighthouse stands tall against the vast expanse of the sky. The watercolors blend shades of creams and whites, highlighting the lighthouses iconic structure and guiding presence. Delicate details capture the intricate architectural elements, while soft washes of color create a sense of atmospheric perspective. Above, the sky unfolds in a canvas of soft pastels and wispy clouds. The watercolors blend gentle pinks, purples, and blues, mimicking the serene and ethereal atmosphere of a tranquil day. The artists brushwork captures the ephemeral nature of clouds, with delicate strokes adding a sense of movement and tranquility. Throughout the artwork, subtle details add depth and visual interest. Seagulls soaring in the sky, a sailboat on the horizon, or a lone figure strolling along the beach can be ...",
+    "seed": 5
+   },
+   {
+    "id": "083fc9d4489d7185a03dbc1ea6aef01f1cc0172b",
+    "category": "logo",
+    "prompt": "poker game,skull,neon,fire",
+    "seed": 6
+   },
+   {
+    "id": "68d6477192b42b38f72b4f593005e43b2205f047",
+    "category": "people",
+    "prompt": "visualize God Father drinking beer",
+    "seed": 7
+   },
+   {
+    "id": "dd861f1ccb1071735924eb1c0acd5ba572ec8f3e",
+    "category": "plants",
+    "prompt": "Paper cut craft, paper illustration, herbs, leaves, fresh, bright, seller, smell, aroma, light, colorful, very detailed, 8k",
+    "seed": 8
+   },
+   {
+    "id": "7355bc93846c1390c37bf35280768a76d88ff5d1",
+    "category": "vehicles",
+    "prompt": "Purple RWB 911 Porsche rolling shot down a mountain side during fall, panning technique, motion blur on background, cherry blossoms in full bloom with falling leaves with light rays peeking through the trees, golden hour, lit with profoto strobes and softlighter, 50mm lens, f 6, photographed by Ryan Swanson using Nikon Z9",
+    "seed": 9
+   }
+  ]
+ },
+ "quality_set": {
+  "used_for": "FID / KID / CLIP image sets (150 images per configuration)",
+  "per_category": 15,
+  "prompts": [
+   {
+    "id": "16186fd8602a71d8bcb4f1b30ebf01a86a631e9b",
+    "category": "animals",
+    "prompt": "Indians praying to Wakantaka, The Great Spirit in thecenter of a Sioux tribe village with many colorful teepees in the sunrise. Dandelions and buffalos, horses around, sharp focus Native American Indians praying to Wakantanka in detail, rays of light from the clouds. Endless horizons and lakes in distance, in the style of 32k uhd, photorealistic landscapes, sunrise, light blue green yellow, editorial photo",
+    "seed": 0
+   },
+   {
+    "id": "b5e07314658353014d2947740989913c41f4b776",
+    "category": "animals",
+    "prompt": "high resolution photorealistic ultra sharp beautiful breathtaking a dark forest on fire at night with the night sky full of stars visible above",
+    "seed": 1
+   },
+   {
+    "id": "4549b08286db3cc5e008cfcd7a381b8d864c03aa",
+    "category": "animals",
+    "prompt": "portrait of an army of wild mountain hares are roaming the streets of central Stockholm, summertime, warm ans sunny, sunset life style stock image popular no text prompt trend. pinterest contest winner",
+    "seed": 2
+   },
+   {
+    "id": "ac319854ba2fd1c0d22d7e8a5d3e43126d626562",
+    "category": "animals",
+    "prompt": "Glowing fluffy fire dog",
+    "seed": 3
+   },
+   {
+    "id": "3d2bf3bcbdb65b9a201691c60757bf0bec01b167",
+    "category": "animals",
+    "prompt": "Kaleidoscopic Moebius Utopia gouache painting, portraying a cat serenely lounging in a garden oasis overflowing with radiant flowers and enchanting butterflies",
+    "seed": 4
+   },
+   {
+    "id": "a0c2d6e4c4b29c8caa22541141e51afbaa5cf50f",
+    "category": "animals",
+    "prompt": "children walk through slums with pigs in the background, in the style of nikon d850, photorealistic portraits, postapocalyptic",
+    "seed": 5
+   },
+   {
+    "id": "2f761d3f3e75f1e312df89610b49e94de9845057",
+    "category": "animals",
+    "prompt": "the last supper painting but with cats instead of people",
+    "seed": 6
+   },
+   {
+    "id": "3267dfa6030631f3e631871417d1d1bd66ffe99a",
+    "category": "animals",
+    "prompt": "animal in a rain forest nature photography, atmospheric lighting, hyperrealistic marine life",
+    "seed": 7
+   },
+   {
+    "id": "84cce990353a15026f1fddebe9a91eecaba7e52c",
+    "category": "animals",
+    "prompt": "photo of a warthog as a 1920s gangster",
+    "seed": 8
+   },
+   {
+    "id": "6f4cb22123c8f685118dc512ca5e09a67727a2a3",
+    "category": "animals",
+    "prompt": "create a realistic photo of two jumping common dolphins, one mother, one calf, in early morning light in the ocean. Nikon D850, wide angle, shallow depth of field, cinematic",
+    "seed": 9
+   },
+   {
+    "id": "8ea624d1474db7e3d73c15bc3e5e62a6f76722f8",
+    "category": "animals",
+    "prompt": "newborn sea horses with long spiraling tails, full body, underwater  wide  extreme long shot",
+    "seed": 10
+   },
+   {
+    "id": "3a41cc1d6990f718082f069bf8753218a872d308",
+    "category": "animals",
+    "prompt": "A flirting gorgeous female snail with a rose shell and a puddle of drool under it",
+    "seed": 11
+   },
+   {
+    "id": "6354280ee2ee368cd9926896af16ff810942b72d",
+    "category": "animals",
+    "prompt": "hippie rabbit in interesting hippie scene",
+    "seed": 12
+   },
+   {
+    "id": "aacf0255dd23fab7bf275367906aa2384128b45d",
+    "category": "animals",
+    "prompt": "Bumble bee on western tiger lily, drops of water, bee pollen, vivid, saturated, professional photography, extreme digital resolution, ultra closeup, tight crop, extreme macro, extreme close up of the face, uhd, 8k, large format photo",
+    "seed": 13
+   },
+   {
+    "id": "d769f2a3566cc46b02d9d3b238bffe876744ca8b",
+    "category": "animals",
+    "prompt": "a very cute tiny dinosaur that looks like a bug, huge teeth, sharp fangs, bug eyes, standing on the tip of a bright orange flower, highly detailed macro photography, water droplets and dew on the petals, in the style of pixar, beautiful scene, surreal photo, dramatic lighting, dynamic composition, ultrahigh definition, 8K, blue, orange",
+    "seed": 14
+   },
+   {
+    "id": "fbf2d7188d881b231d952c9ddafe9fc722e087f4",
+    "category": "art",
+    "prompt": "Magmaclaw Fire  Earth A hulking, molten rock bear with searinghot magma flowing through the cracks in its stonelike body. Its eyes burn like embers, and it can manipulate molten rock with ease.",
+    "seed": 15
+   },
+   {
+    "id": "e8aee7d456a90031ae31e9e97052ba5591edfbc9",
+    "category": "art",
+    "prompt": "an image of a robot sitting in blue, in the style of artgerm, pensive poses, 8k resolution, womancore, infrared, baroque scifi, gridbased",
+    "seed": 16
+   },
+   {
+    "id": "78451e46dfcaaae018ff7a2c36dee4557c980872",
+    "category": "art",
+    "prompt": "Make a photo realistic wide view image of, cinematography, color grading, 85mm, film grain, movie still, 4k, extreme detail, soft lighting, no vignette Prompt 6 Elandir Worthington, a male elf of average height, stands in a dimly lit, cluttered study filled with towering bookshelves and stacks of parchment. His mediumlength, unkempt brown hair looks as though its in need of a haircut, and his studious green eyes gaze thoughtfully into the distance. Elandirs lean, svelte frame is dressed in a threadbare, dark green jacket with elbow patches, worn over a well made white button down shirt. He wears black trousers, slightly too short, revealing his dark brown ankle boots. A rapier with a modest hilt hangs from his belt, and a leather satchel carrying books, scrolls, and alchemical tools rests on a nearby wooden table. In one hand, he holds a wellworn, leatherbound journal, while the other hand absentmindedly taps a quill pen on his chin as he contemplates his next move. The room exudes an air of middleclass academia, and Elandirs confident stance reflects his intelligence and determination.",
+    "seed": 17
+   },
+   {
+    "id": "5eac654936484372b0f7e1502b20b2de6101e96e",
+    "category": "art",
+    "prompt": "nujabes in the ny streets rapping with headphones on and sunglasses",
+    "seed": 18
+   },
+   {
+    "id": "baf17049b1c6e4ed0f769ab35531ee778777ed43",
+    "category": "art",
+    "prompt": "Gran Vía in Madrid at night, painted by Antonio Lopez, hiperrealistic, oil paint",
+    "seed": 19
+   },
+   {
+    "id": "58c4eeb7fef0dfb020fd7e45791e5e7699378dbc",
+    "category": "art",
+    "prompt": "27 year old man, with necklength blond hair, in medieval shirt and trousers, standing in front of the entrance to the arena, fantasy, dramatic lighting, 169",
+    "seed": 20
+   },
+   {
+    "id": "4f3aa84a2cc7c3015315201f1cd6680aa4dc0dbd",
+    "category": "art",
+    "prompt": "España, Madrid city, cold colors,water color art, white background",
+    "seed": 21
+   },
+   {
+    "id": "4c4c676c6e3952485bafb35f760d3e5906ae77d2",
+    "category": "art",
+    "prompt": "Old Bearded Fantasy Wizard pointing a double barrel shotgun, a wide brimmed pointy hat, cinematic poster, action pose, dynamic lighting, epic composition, fantasy digital painting, hd",
+    "seed": 22
+   },
+   {
+    "id": "e42a9a027e02f5e9deff082acda524d932594ac8",
+    "category": "art",
+    "prompt": "Conceptual illustration of half of the Earth illuminated by the Sun and the other half immersed in darkness in space, high detailed, vivid colours",
+    "seed": 23
+   },
+   {
+    "id": "c2598a0a48da32fc3a79d34d126e370d5693a2dc",
+    "category": "art",
+    "prompt": "a woman who has a strength to overcome, very realistic image, very bright image, very professional image, very beautiful image",
+    "seed": 24
+   },
+   {
+    "id": "9c41e5ee6757350ebb8851f62b11f3781a9c8d83",
+    "category": "art",
+    "prompt": "gorgone médusa portrait hd avec serpent réaliste dans les cheveux",
+    "seed": 25
+   },
+   {
+    "id": "f4321112352967893d436cdafc459226c9a10a33",
+    "category": "art",
+    "prompt": "photo of a 1980s scifi movie poster of a robot carying a beautiful woman, cinematic",
+    "seed": 26
+   },
+   {
+    "id": "19bbad6a6c507fbd47fc60a9ee0832cfe26c7b4f",
+    "category": "art",
+    "prompt": "a cz shadow 2 pistol with many empty 9mm casings at the background. ultra realistic, real photo.",
+    "seed": 27
+   },
+   {
+    "id": "5047ad738a483670acfea8a9aec79d07d4f5d71c",
+    "category": "art",
+    "prompt": "young nerdy boy with glasses, Holding books in library, worn clothes, fantasy realism, environment concept art, grant view, game environment, tarot art, masterpiece, dramatic lighting, natural lighting, 8k",
+    "seed": 28
+   },
+   {
+    "id": "7d6162fde38613165ba20ef39005b7e4e7d51dbd",
+    "category": "art",
+    "prompt": "Flowing River and Yellowing Trees, Impressionist watercolor drawing of a serene landscape, cool and warm tones, blues and greens for water, yellows, oranges, and browns for leaves, Monet, Renoir, Degas, tranquility and passage of time, loose brushstrokes, river as central element, interplay of light and shadow, watercolor reflections and dappled sunlight, unique combination of style and medium, ripples and branching patterns, atmospheric and emotional portrayal of the landscape",
+    "seed": 29
+   },
+   {
+    "id": "d183acdce3c11049155178660d013068eb74333c",
+    "category": "fashion",
+    "prompt": "whispering spring blossom, sparkling sunlight, charming model, couture intricate velvet lace gown, glittery diamond necklace, chains earrings, fluffy long ending, bright vibrant pastel coloured, Paris, fashion magazine style, in the style of Chloe, super detailed,8k,",
+    "seed": 30
+   },
+   {
+    "id": "fb7ff2b6f9c89ef39b8c52826a8201fe38eb2d55",
+    "category": "fashion",
+    "prompt": "Full body portrait of a beautiful light skin black and confident woman wearing beautiful womens sunglasses with light see  through lenses, intricate details and decorated with diamonds, body asymmetrical, Versace, stylish hair, jewelry, long earing, bold and rich colours, blue and magenta background lighting, Kim Kardashian style, 8k, uhd, photorealistic, ultra  realistic, hyper realistic, cinematic, hyperdetailed, 4K",
+    "seed": 31
+   },
+   {
+    "id": "6e3be4bfac81d30032735b82576c059f12205e9b",
+    "category": "fashion",
+    "prompt": "a dark hot summer night of 2023 a 30 years old woman in white Tshirt, 34 body5 with her hair and very loose dress blowing in the wind on a top floor luxury high rise penthouse balcony5 is facing and looking into the camera with behind her the Budapest city skyline perspective in the dark with lit up office buildings5 all in beautiful colors, photorealistic",
+    "seed": 32
+   },
+   {
+    "id": "46fd5ad0322443624ecb43eca12261d0c1632489",
+    "category": "fashion",
+    "prompt": "cute girl sitting on a big stone next to a shallow clear mountain river, hyperrealism, photorealism, editorial photo",
+    "seed": 33
+   },
+   {
+    "id": "4c2378ff761f95d22200dd9182dc6e06f6bb69af",
+    "category": "fashion",
+    "prompt": "handsome god with tan skin, high cheekbones, long hair pulled back, and dark eyes. Lightning striking down all around him in the middle of a dark city with futuristic elements. Hyperrealistic image with fantasy elements and lots of magic.",
+    "seed": 34
+   },
+   {
+    "id": "f6e86aed09ea31f758510edad4f33f63d1cbbb18",
+    "category": "fashion",
+    "prompt": "Vibrantly surreal fashion photography,",
+    "seed": 35
+   },
+   {
+    "id": "b35ad106aad2f3b87e031e1ba323929105b8795c",
+    "category": "fashion",
+    "prompt": "Closeup view of an ancient British princess Brown hair in a puffy, gold evening grown.sitting tn the midst of a red rose hand holding one red rose",
+    "seed": 36
+   },
+   {
+    "id": "5ed07c5b7a6150e2bc45a92377e50dc7113f8b69",
+    "category": "fashion",
+    "prompt": "a hyperrealistic cinematic image of SpiderWoman from Marvel Comics in the style of the Marvel Cinematic Universe.",
+    "seed": 37
+   },
+   {
+    "id": "32e5a1cf9114b67619c7cc7e6b12148230b85fca",
+    "category": "fashion",
+    "prompt": "pole dancer in style of degas",
+    "seed": 38
+   },
+   {
+    "id": "5691b7d360d2847be40cdcd6dd06bf7d93a23303",
+    "category": "fashion",
+    "prompt": "Melancholic male belly dancer queer sitting on the armchair and holding peacock themed venetian masquarade mask in his one hand there is also black cat on his lap and , russian woody allen, 1960 midnight in Topkapi Palace, liminal, orientalism, vintage white roses everywhere, golden furniture aesthetic, pink, gold, green, red, yellow, floral wallpapers, pearl details",
+    "seed": 39
+   },
+   {
+    "id": "89cb4e35c5dc5c32930c81d408d8acf36cc3a569",
+    "category": "fashion",
+    "prompt": "beautiful female rogue in detailed intricate elegant leather armor, holdin fancy detailed daggers in both hands, walking the streets of an old village, night time, starry night, full moon, GroundShot Angle, Cinematic, Beautiful Lighting",
+    "seed": 40
+   },
+   {
+    "id": "bf3b0883d0b7dcf857576e2c0d442c55386fc4dd",
+    "category": "fashion",
+    "prompt": "18K resolution, young adult classy woman dancing in harmony at huge party, covered in large moths, great vibe, iphone 14 camera, magic,",
+    "seed": 41
+   },
+   {
+    "id": "d481415bd6e450be962065f88cd06181a8a9294b",
+    "category": "fashion",
+    "prompt": "an ultra attractive 21 year old blonde Scandinavian woman, sat on top of an Inuit igloo. She is wearing a red puffer jacket and black tights. Her hair is in a single ponytail. Vogue photoshoot.",
+    "seed": 42
+   },
+   {
+    "id": "c11b4f2fadc31ad40b193c8195ae52726a081d78",
+    "category": "fashion",
+    "prompt": "pathfinder character,female fetchling character, blonde woman ganslinger character, wearing medieval long coat and hat, wearing an elegant weapon in one hand, loner character, art station",
+    "seed": 43
+   },
+   {
+    "id": "997d2bf709a3c212b4c8456cf9698b58ecbddb9c",
+    "category": "fashion",
+    "prompt": "a female CEO in business attire holding a small chess piece in her hands watching, serious, empowered with purple and blue lights photorealistic mistic",
+    "seed": 44
+   },
+   {
+    "id": "d88961dac4eac4c58633dc2e2b7d4402b3a071cf",
+    "category": "food",
+    "prompt": "style closeup shot  genre gourmet  emotion tempting  scene Ice Cold Raspberry Gin Smash , 5 mint leaves bruised 5 raspberries 1Tb simple syrup 12 oz chambord black raspberry liqueur 2 oz good gin Tonic Optional 1 small frozen raspberry sherbet scoop How to build Toss mint leaves in glass and bruise them, add Raspberries and syrup. Add ice, gin and tonic. Stir well Garnish with scoop of raspberry sherbet.  tags highend food photography, pure white background, luxurious, elegant, mouthwatering, indulgent, gourmet  camera nikon z7  focal length 105mm  shot type closeup  composition centered  production food stylist  time midday  location type beach",
+    "seed": 45
+   },
+   {
+    "id": "ef70912552ac0bb6bc58bdd701e98e64d50c6b87",
+    "category": "food",
+    "prompt": "extreme closeup of a strawberry with dew on it",
+    "seed": 46
+   },
+   {
+    "id": "d6253912e3c45a474b1d9eec873bd4c7b66eea75",
+    "category": "food",
+    "prompt": "a young italian man in his early 30s sitting at a table with an empty plate in front of him, the backdrop should be a homey, warm italian kitchen, wearing a white short sleeved button up shirt with a red bowtie and a paper name tag that says Hi, my name is Peter, there should be a spaghetti stain on his shirt, and he should look very cheesy and stereotypical italian, photo real, hyperrealism, leica m10, leica summicron 35mm f2",
+    "seed": 47
+   },
+   {
+    "id": "2825e5bd51364645deeffe4dabdbea5d2c8ebaf4",
+    "category": "food",
+    "prompt": "style closeup shot  genre gourmet  emotion tempting  scene Mediterranean Tuna Salad served on a bed of mixed greens  tags highend food photography, pure white background, luxurious, elegant, mouthwatering, indulgent, gourmet  camera nikon z7  focal length 105mm  shot type closeup  composition centered  production food stylist  time evening  location type interior",
+    "seed": 48
+   },
+   {
+    "id": "b6fbda08c617b4e2aa063ee691ea117165409446",
+    "category": "food",
+    "prompt": "Bright photo with a bowl of fresh berries, a handful of nuts and a cup of green tea on a table with flowers and herbs in the background.",
+    "seed": 49
+   },
+   {
+    "id": "10d344456ffa4a39006255891689e17590b61133",
+    "category": "food",
+    "prompt": "Fillet of Seabass with Quinoa, Fennel, and Cherry Tomatoes",
+    "seed": 50
+   },
+   {
+    "id": "472f6b4f90e84a51e429c52cf24d95bdd7f8f460",
+    "category": "food",
+    "prompt": "a robot with a compartment in its belly giving fresh food with a screen as its face, ultra realistic, unreal engine, sharpened",
+    "seed": 51
+   },
+   {
+    "id": "7eea618adc303d12f697b565d949bdab11dc14e7",
+    "category": "food",
+    "prompt": "mediumcooked Kobe beef placed on a chopping board surrounded by grilled vegetables and spiced potatoes",
+    "seed": 52
+   },
+   {
+    "id": "a1a2193fdf147e50832211d431e4966edb2e8ae3",
+    "category": "food",
+    "prompt": "vegetables piled ontop of each other, balanced unnaturally, 4k, semi realistic",
+    "seed": 53
+   },
+   {
+    "id": "1c8819932d969ccaad9d874edd757b1878c6f919",
+    "category": "food",
+    "prompt": "extreme closeup, 32k uhd, female extreme eating slice of bread, eats bread, style of Estée Lauder, photo of julia hetta, side Lighting, minimalistic, vibrant colors, pink background, backlight, shot with Hasselblad X2D 100C, objective 30 mm lens, aperture f 5.6, shutter speed 11000",
+    "seed": 54
+   },
+   {
+    "id": "3346549c2836120d089392a7fe0f0c1bb8d3b23d",
+    "category": "food",
+    "prompt": ", 32k uhd, shot with a Canon EOS 5D Mark IV and an EF 100mm f2.8L Macro IS USM lens at f4 and 1160s",
+    "seed": 55
+   },
+   {
+    "id": "bee768cc9830f89452266b2cbe309f34974ef2a0",
+    "category": "food",
+    "prompt": "film photography, depth of field, photorealistic, very grainy film, cinematic shot of ramen kithcen in evening in 2023, with neon lights, shot on Agfa Vista Plus 200",
+    "seed": 56
+   },
+   {
+    "id": "c835bea58a2f1b62d01f2deb59af29fca541c67a",
+    "category": "food",
+    "prompt": "recipe book, professional stock images",
+    "seed": 57
+   },
+   {
+    "id": "395a160315584bf8371201573f9203a314d0ae1b",
+    "category": "food",
+    "prompt": "loaded with ingredients HALOHALO dessert with GOLD DUST PRESENTATION, realistic, 8k",
+    "seed": 58
+   },
+   {
+    "id": "aafa5c666b345588e136b72992f54b1d104364d8",
+    "category": "food",
+    "prompt": "glass hot saucce bottle in a black studio",
+    "seed": 59
+   },
+   {
+    "id": "c96ad7eb69994386b6a2aa53ec295e2fcdd71b16",
+    "category": "indoor",
+    "prompt": "a greek middle aged woman cook, smiling friendly, holding a large fish by its tail, at a kitchen of a restaurant with hanging pots and pans, cinematic, ar 916",
+    "seed": 60
+   },
+   {
+    "id": "61a71d952a3b1bb3f9082dee46afd0914d20ff64",
+    "category": "indoor",
+    "prompt": "Interior design, a perspective of of a living room and a kitchen with an island, large windows with natural light, light colors, vegetation, modern furniture, skylight, modern minimalistic design, wide_angle, photoreali Sharp focus Hd cinematic lighting, realistic, photorealistic, Real hyper realistic, Ultra  hd 8k Lifelike Ultra  Realistic , Shot on a Canon EOS 5D Mark IV with a 200mm f 1. 4L IS USM lens 64 megapixels octane render shading",
+    "seed": 61
+   },
+   {
+    "id": "6987e366260abc142d4cc8ccd9fbb21b417e1cea",
+    "category": "indoor",
+    "prompt": "Art Nouveau building photographed by Stéphane Couturier. Phase One XF IQ4 150MP, f5.6, 1125s, ISO 100, 50mm lens. Studio light setup with a blend of soft and dramatic lighting, highresolution, detailed, commanding, cinematic, bold",
+    "seed": 62
+   },
+   {
+    "id": "a385c1123034bf3a38f04103d8de73cc72dd4247",
+    "category": "indoor",
+    "prompt": "a high end mallorcan villa, modern",
+    "seed": 63
+   },
+   {
+    "id": "ccd58487a8cddcbc5253770aead600742a4cf328",
+    "category": "indoor",
+    "prompt": "luxury golden thai temple interior with Natural light and hyperrealistic 8k section view",
+    "seed": 64
+   },
+   {
+    "id": "174f0d7c2b03e4752ceb25027d25e0d7de77e7bc",
+    "category": "indoor",
+    "prompt": "Abandoned and rusting futuristic bullet train, overtaken by vegetation in a grey, eerie environment, by Jane Smith, digital art contest winner, advanced technology, video game environment design, immersive gameplay, postapocalyptic aesthetics, technological decay, exploration and discovery, valuable resources",
+    "seed": 65
+   },
+   {
+    "id": "8f15029f86d3b0a165a492d292f1160bf287095b",
+    "category": "indoor",
+    "prompt": "Lost city, mystical, unrealistic landscpe, waterfalls, ancient, ultra widelenses, neuro cognitive art, majestic, no blurs, aesthetics, cinematic lighting, deep focus, super adobe, detailed texture, high resolution, color grading, high art, photo realism",
+    "seed": 66
+   },
+   {
+    "id": "a2e981611ede834d8be68f738573b84660b6f471",
+    "category": "indoor",
+    "prompt": "the University of the Arts in Philadelphia, octane render, volumetric lighting, moody, raining",
+    "seed": 67
+   },
+   {
+    "id": "14ab57096227d34b00aee91e127b65cc11fb8c16",
+    "category": "indoor",
+    "prompt": "photography deaaron fox of the Sacramento kings, lighting the beam at the golden state arena",
+    "seed": 68
+   },
+   {
+    "id": "005e2e0522a085be0cb5859fe95f4b235cb4cfc3",
+    "category": "indoor",
+    "prompt": "a Portrait of a Bodybuilder With Huge biceps curling a Vintage Dumbbell in a Vintage Gym Shot on a fuji x100v",
+    "seed": 69
+   },
+   {
+    "id": "72b36dea52b5fb074422b60b20b53351963e7d3a",
+    "category": "indoor",
+    "prompt": "Hyper  accelerated perspective architectural illustration of facade and approach to ergonomically designed sparkling glass gothic retro  futurist fusion cathedral in the mountains at sunset 1 Pen and ink with saturated vivid loose dreamy watercolors black blues turquois pinks purples oranges and gold and silver gilt in the style of Carlo Stanga, Sheppard Fairey and Norman Rockwell 1 Reflections of the nearby trees and nature, glints of light, brilliant light refracted and reflected through the grid of glass panes that make up the walls, the brilliant setting sun through glass, rim lighting, crepuscular rays, inner glow, stunningly beautiful sophistication, dramatic, uplifting 1 Desk, frame, matting, pencils, pens, brushes, hands",
+    "seed": 70
+   },
+   {
+    "id": "6fa70c9603e3f731bec3a6d16ee95e98daba4ff3",
+    "category": "indoor",
+    "prompt": "he read poetry to her1 glimmer antithesis twinkle contrariety neon dissimilarity luminescence distinction sparkle radaint1 glowing, passageway stairs bridge tunnel container1 meaningful insight weather occurrence1 split screen0.5",
+    "seed": 71
+   },
+   {
+    "id": "7a3f0b9f31c35310a9b57828a2c3516286ed6bf3",
+    "category": "indoor",
+    "prompt": "a page from architectural digest magazine, modern style decor, 1980s",
+    "seed": 72
+   },
+   {
+    "id": "bf7aa4c399b560f3a43daac573779b02ff6f55f6",
+    "category": "indoor",
+    "prompt": "video game concept art, catacombs, highly detailed, hyper realistic, rich colors, cinematic, photo realistic, dark, gloomy, hdr, 8k,",
+    "seed": 73
+   },
+   {
+    "id": "f23612b1203bcc44165679bd1de9903fa9f59d94",
+    "category": "indoor",
+    "prompt": "Outdoor Patio A captivating outdoor patio featuring a reclaimed wood pergola adorned with cascading greenery and an ethereal crystalencrusted chandelier. Organic curved seating arrangements invite relaxation, while hovering glassblown terrariums and solarized ambient lighting create a magical ambiance.",
+    "seed": 74
+   },
+   {
+    "id": "b1cd8499e845a00d8d06c792257034626341b1a5",
+    "category": "landscape",
+    "prompt": "An island similar to the Maldives, large sandy beaches, soft sunlight from sunset, photo style",
+    "seed": 75
+   },
+   {
+    "id": "e7ed489a75fbd409b0dab3d5e5b0e02164928e48",
+    "category": "landscape",
+    "prompt": "large 8k high resolution scene of the beach. Vintage. Pantone colors. Retro 70s theme. Fine lines. Sun, palm trees, water, sand. Pastel",
+    "seed": 76
+   },
+   {
+    "id": "e823648054ac76b3ea821c41a136bc9348ba1035",
+    "category": "landscape",
+    "prompt": "A screenshot from The Legend of Zelda Breath of the Wild, epic, immersive, vast, atmospheric, cinematic, captured with a gaming consoles screenshot function, using ingame camera mode, shot during the golden hour of dawn, in a cinematic photography style, with no specific film type, using highresolution settings and vibrant color profile, edited with a subtle vignette and grading to bring out the cinematic feel and mood of the scene",
+    "seed": 77
+   },
+   {
+    "id": "9d7c4db44a506fc5811221c2232b4d46a9791051",
+    "category": "landscape",
+    "prompt": "ethereal landscape on an alien world, cascading waterfalls flowing into iridescent pools, bioluminescent flora and crystal formations, majestic sky filled with unfamiliar constellations and celestial bodies, shot on Cinestill 50D",
+    "seed": 78
+   },
+   {
+    "id": "99fa486e8d7feccf84c5cc41da74674946961374",
+    "category": "landscape",
+    "prompt": "A sturdy oak tree stands tall, its roots delving deep into the earth, mirroring the unshakable groundedness and guidance found within. Embracing uncertainty with grace, the tree accepts the nourishment of the rain, even when unsure of when it will come, embodying humility and emotional intelligence.",
+    "seed": 79
+   },
+   {
+    "id": "7579eb5041b5865a99d1df2ad26967316982ca92",
+    "category": "landscape",
+    "prompt": "Lonely mountain of infinite height, hyperrealistic, photorealistic, high details, high quality, shot on Nikon D6, Galen Rowell, Peter Lik, Marc Adamus, David Muench,",
+    "seed": 80
+   },
+   {
+    "id": "4ac6c0fea4f153cfe7de243e888b293301e39216",
+    "category": "landscape",
+    "prompt": "sunset, Toscani, Italy, ocean, amazing light, colorful, photo realistic, real, photo, detailed, volumetric lighting, ray tracing, cinematic, insert here the best prompts for an amazing image",
+    "seed": 81
+   },
+   {
+    "id": "eb3f7c2dfe66b302db8c9143ed79136008cf2511",
+    "category": "landscape",
+    "prompt": "Crater Lake National Park at sunrise, hyperrealistic, photorealistic, high details, high quality, shot on Nikon D6,",
+    "seed": 82
+   },
+   {
+    "id": "250e6c3208c7533b607b60437d406f43f957f362",
+    "category": "landscape",
+    "prompt": "fiery hellscape",
+    "seed": 83
+   },
+   {
+    "id": "9d881579e43e5ab2181a92b49179e09ee6d7b498",
+    "category": "landscape",
+    "prompt": "waves on the beach at sunset, light pink and turquoise, serene maritime themes, afrocaribbean influence, light amber and azure, documentary travel photography",
+    "seed": 84
+   },
+   {
+    "id": "d05e8a32ad426fe34981133a3ebb9869e577433c",
+    "category": "landscape",
+    "prompt": "romantic realistism oil painting of a wild river flowing through forest and hills in the springtime with a rapids in the style of abraham hunter, pleinair realism, dima dmitriev, concise brushwork techniques",
+    "seed": 85
+   },
+   {
+    "id": "2df627ee4b3d756439a51f4067305324aaeb5c42",
+    "category": "landscape",
+    "prompt": "a hyperrealistic photo of the grand canyon",
+    "seed": 86
+   },
+   {
+    "id": "0298111f7cdab794458fc3ba827f5cabd66e5360",
+    "category": "landscape",
+    "prompt": "A city that consist of a megastructure suspended above agricultural land for crops, metabolist style architecture, blueprint format",
+    "seed": 87
+   },
+   {
+    "id": "826ee98ae453db17c98eef88d1c05b1a1bfcf25f",
+    "category": "landscape",
+    "prompt": "view from a bridge over a water canal, bordered by flowering trees, in the foreground the bridge railing, golden hour, sunset, 8k, 3d, hd, ultra realistic, photo realistic",
+    "seed": 88
+   },
+   {
+    "id": "b095accaecf46a8eb39c93f30e53a01c7b1283db",
+    "category": "landscape",
+    "prompt": "a man standing in front of grand teton mountain, national geographic photo, warm sunshine sky",
+    "seed": 89
+   },
+   {
+    "id": "4dfd97820fe4df1c1f755aecab21f8810d8b11a2",
+    "category": "logo",
+    "prompt": "bulk hair conditioner, swatch, focus on bulk product, creative, explotion of formula, texture, luxury, realistic, expensive, photoshoot product, label free, vogue, fashion, 4k, UHD",
+    "seed": 90
+   },
+   {
+    "id": "b6c76795e0da506087dbee47fcb6e7a61d4eef28",
+    "category": "logo",
+    "prompt": "motorcycle label in earth tones",
+    "seed": 91
+   },
+   {
+    "id": "8b9ff45bbb7a288ef92591502c0badf1f0335f22",
+    "category": "logo",
+    "prompt": "Trophy, large gold star, DJ headphones, shiny metallic, zbrush, cinematic lighting, isometric",
+    "seed": 92
+   },
+   {
+    "id": "f889d0367c98da191240471fd7037dedd08915bf",
+    "category": "logo",
+    "prompt": "microchip with Intel logo on top  flat 2d paper cut out minimalist illustration style, ultra bright neon colors on black background",
+    "seed": 93
+   },
+   {
+    "id": "9f1a37ea4519e789ec78e446a913b32c7f5623b0",
+    "category": "logo",
+    "prompt": "coat of arms, signature lapland, boiler houses, heat, quality or death, angle grinder, argonarc burner, pipes",
+    "seed": 94
+   },
+   {
+    "id": "0d0341121b12137801db07e9e72bf6ca54ee1f62",
+    "category": "logo",
+    "prompt": "design something with the a golfer, a maple leaf and an american flag",
+    "seed": 95
+   },
+   {
+    "id": "b7465a119b79b0be003c4bdfbe65bf17b7511c59",
+    "category": "logo",
+    "prompt": "twin flame symbol with number 1212 around in chaos art and magic background",
+    "seed": 96
+   },
+   {
+    "id": "1b780d16456ca5206984fd70993d7539e439447c",
+    "category": "logo",
+    "prompt": "professional design vector, Happy cute colorful flower in a teacup, joy, vibrant colors, kawaii, contour, white background, smiling, happy, smile, joyful",
+    "seed": 97
+   },
+   {
+    "id": "d9ef6475799cca57a4d34ef6b9ff89d952c81330",
+    "category": "logo",
+    "prompt": "tshirt design logo, a phoenix bird flying above fire and flames in the color purple, modern, asian style",
+    "seed": 98
+   },
+   {
+    "id": "e124933293f2d98d5d97f99cfe6d35edf91a0f82",
+    "category": "logo",
+    "prompt": "The word SOLE on an intricately detailed dark logo with text in a cyberpunk style. high quality.",
+    "seed": 99
+   },
+   {
+    "id": "19acadbb45fd092b18a10c975a37dac1a683258c",
+    "category": "logo",
+    "prompt": "logo for name 3by3",
+    "seed": 100
+   },
+   {
+    "id": "ad4832d797d6622d81de797659f43e96fac0e10b",
+    "category": "logo",
+    "prompt": "simple photography logo, sony camera, the letters GP, reflection on the lens of the camera, 85mm lens, futuristic, artistic, camera equipment in the background, zoomed outscene from a modern documentryAdvertisemant for a Sony Cameraphoto of blinking neon lightsDashboard instrument cluster in modern sports car, leather, chrome",
+    "seed": 101
+   },
+   {
+    "id": "ca835b59c17bce2bf64e278c9525470137bd9eb1",
+    "category": "logo",
+    "prompt": "eagle design rockstar vibes, illustration, fire and dark background",
+    "seed": 102
+   },
+   {
+    "id": "58d68ba8aeb090c0e5457db12ae4f0b4a9901184",
+    "category": "logo",
+    "prompt": "jedi credit card with lightsabers in mint color around in the style of a star wars movie",
+    "seed": 103
+   },
+   {
+    "id": "73966102fcd688bbdc8956a41eb0be5233b38dfd",
+    "category": "logo",
+    "prompt": "3D Monogram logo. Romance. Combining Letter CK, love. White background. Modern. Wedding. Neon glow",
+    "seed": 104
+   },
+   {
+    "id": "408f5917ff5760976d7aa6ecf522ca0113500d9e",
+    "category": "people",
+    "prompt": "A very attractive woman standing in front of an active screen array with Bloomberg trading software showing she is wearing a formal office suit but looks very smart and beautiful 30  megapixel, 4k, 85  mm  lens, sharp  focus, intricately  detailed, long exposure time, f 8, ISO 100, shutter  speed 1 125, diffuse  back  lighting, volumetric lighting, award  winning photograph, monovisions, elle, small  catchlight, low  contrast, High  sharpness, depth  of  field, ultra  detailed photography, HDR",
+    "seed": 105
+   },
+   {
+    "id": "eeb5f3f9527a05d5e673b66fbe8fe5caa9591113",
+    "category": "people",
+    "prompt": "person bungee jumping",
+    "seed": 106
+   },
+   {
+    "id": "7cffeb4f7b2edc1c837bb31650b7551e4e3398a1",
+    "category": "people",
+    "prompt": "Joe Biden offers you in the palm of his hand, a sinister and evil looking Blunt",
+    "seed": 107
+   },
+   {
+    "id": "de6f1a5a3ee4a8226f2509ae60ff9c9e58e4960c",
+    "category": "people",
+    "prompt": "A bartender with mutton chops beard, smiling, in medieval spanish clothing, in a medieval tavern, realistic",
+    "seed": 108
+   },
+   {
+    "id": "e46bf8730ce41d639ffe881855e2703411e10c70",
+    "category": "people",
+    "prompt": "photo of an ice creamery top of a lifeguard tower in san diego, packed with people around the tower, directly after sunset at the beach, he sky turns pink, shot on a mirrorless sony camera, hyperrealistic, seed 568143173",
+    "seed": 109
+   },
+   {
+    "id": "7fc736064371c4c985c57df198276c536c25f3e2",
+    "category": "people",
+    "prompt": "saruman wizard chibi plastic toy on white background",
+    "seed": 110
+   },
+   {
+    "id": "e43062273febed32504bb4f9caeb7caa85012df0",
+    "category": "people",
+    "prompt": "Sauron as the dark mobster demon from Martin Scorsese mob version of Lord of the Rings",
+    "seed": 111
+   },
+   {
+    "id": "52f26ae468f38d021453c2a086b964bd9e517c99",
+    "category": "people",
+    "prompt": "Kim jong un, standing in front of a nuclear missle, a look of regret on his face, cinematic lighting,",
+    "seed": 112
+   },
+   {
+    "id": "bbf4ed741f738979927d714c707b7b41d27fe0cf",
+    "category": "people",
+    "prompt": "Street photography, New York City, the 1950s, Robert Frank, Harold Feinstein, Edward Hooper, A young couple seen through the window of a New York City dinner holding hands across the table",
+    "seed": 113
+   },
+   {
+    "id": "d5450f7bff690cff89d87c39da3bf5e1b8cf0194",
+    "category": "people",
+    "prompt": "a black man and a ebony woman celestial beings, both male and female are in the form of fire. The photograph is expertly taken using a Canon EOS R6, renowned for its exceptional image quality and color reproduction.",
+    "seed": 114
+   },
+   {
+    "id": "c0be8ba511b0fcbdac1782ffb0f4b6bc8f474ec2",
+    "category": "people",
+    "prompt": "A hyperdetailed portrait of a natural woman with red hair standing in a rain forest, light rays behind her, beautiful, cinematic lighting, volumetric lighting, epic and grandiose, vibrant, powerful, octane render, realistic, photorealistic, octane render, rtx, hdr, cd4, unreal engine",
+    "seed": 115
+   },
+   {
+    "id": "6f55853c5ef050f50cca9e9b6956ed63a818464a",
+    "category": "people",
+    "prompt": "A powerful and malevolent priest has taken control of a group of demons, and he is determined to eliminate anyone who stands in his way. Mr. Finch and Mr. Cutter must confront this dark priest and stop him from unleashing his wrath on the world 8K, Cinematic Lighting, ethereal light, intricate details, extremely detailed, incredible details, full colored, .",
+    "seed": 116
+   },
+   {
+    "id": "c635fb6e337b161660af8d6688a2155b73c70ae5",
+    "category": "people",
+    "prompt": "nelson mandela dressed as captain jack sparrow",
+    "seed": 117
+   },
+   {
+    "id": "21961b1123837bc53be1693156e09f5e4a43cdd3",
+    "category": "people",
+    "prompt": "A student grinning and holding a test with an A written on it A brightlylit classroom with desks and a chalkboard Natural light streaming in through large windowsPainting",
+    "seed": 118
+   },
+   {
+    "id": "8fcd1e81c6a5b0b5a7d5a14e33ebbd167be01d3b",
+    "category": "people",
+    "prompt": "if wes anderson directed the great british bake off",
+    "seed": 119
+   },
+   {
+    "id": "2da7d807e9def564d1c6372f82fa9b4af34ce118",
+    "category": "plants",
+    "prompt": "Orange cumin plant growing in a hanging plant basket, medieval arabic architecture, in the style of an oil painting, rpg item",
+    "seed": 120
+   },
+   {
+    "id": "b549c31217bba0205971479e90c8e6dfe45661a6",
+    "category": "plants",
+    "prompt": "A tipical Menorcan street full of fresh flowers full of colors in a spring day, National Geographic, shot on Agfa Vista",
+    "seed": 121
+   },
+   {
+    "id": "c8fcbea6d59906d929bf2cb2773a27574e0fbd21",
+    "category": "plants",
+    "prompt": "photo of nature scene with beautiful flora, trees, a path, atmospheric, saturated colours, day time, expansive, 8k, f11",
+    "seed": 122
+   },
+   {
+    "id": "02ab735e1886adfc509552ca96c15f215135e076",
+    "category": "plants",
+    "prompt": "Subject of Photo Cannabis plants in various stages of growth 5 Descriptive Keywords Lush, green, healthy, vibrant, thriving Camera Type DSLR Camera Lens Type Wideangle lens Time of Day Late afternoon Style of Photography Landscape Type of Film Kodak Ektar 100 Realism Level High Aspect Ratio 169 Shooting Mode Aperture Priority Camera Settings f8, 1125s, ISO 100 PostProcessing Technique Color grading, slight vignette, and sharpening",
+    "seed": 123
+   },
+   {
+    "id": "020e86f8f7347582dbb018730b649b632d9105cd",
+    "category": "plants",
+    "prompt": "top down view of iphone floating on water with green lilypads surrounding",
+    "seed": 124
+   },
+   {
+    "id": "4ed8ef3eba7e36ebd3b7fc25e237a25cc81e5e20",
+    "category": "plants",
+    "prompt": "colouring page for adults, fine lines, no background, white background, zinia blosom design design",
+    "seed": 125
+   },
+   {
+    "id": "2322961d1fee69b1e99eb496471c53bd0d73a25b",
+    "category": "plants",
+    "prompt": "modern realistic salvia flowers, clean straight lines, black and white, a lot of white space to color, coloring book style",
+    "seed": 126
+   },
+   {
+    "id": "dc6e036da298149370e17e99f709de4f0db5d61a",
+    "category": "plants",
+    "prompt": "golden hour, nature, sunset, cannabis plants, art",
+    "seed": 127
+   },
+   {
+    "id": "0949308679dd015943096bb7018316109c52c2e3",
+    "category": "plants",
+    "prompt": "Marshmallow root and Uva Ursi, Cinematic, 35mm lens, f1.8, accent lighting, global illumination",
+    "seed": 128
+   },
+   {
+    "id": "abd2212e0f4fa683d675e118941e13c3a9cd1f00",
+    "category": "plants",
+    "prompt": "fine gritty abstract jungle",
+    "seed": 129
+   },
+   {
+    "id": "16939ca4b3a85419b3eeb00cd19a47f1cc3dfe16",
+    "category": "plants",
+    "prompt": "Photo from overgrown ruins of ancient Venice, vibran colors,",
+    "seed": 130
+   },
+   {
+    "id": "1e8873729b51ccb429412d3a53305cdd1676d510",
+    "category": "plants",
+    "prompt": "beautiful hibiscus flower, 8k, realistic, octane render, artstation, cinematic, ultra hd",
+    "seed": 131
+   },
+   {
+    "id": "71f82ee8bf72e43992b46dce1cccee9ea2c0ae22",
+    "category": "plants",
+    "prompt": "hyper realistic aloe vera leaf, extreme close up shallow depth of field, high magnification",
+    "seed": 132
+   },
+   {
+    "id": "2c2ef57c0741b63a06a39525a46ffbdf647ff165",
+    "category": "plants",
+    "prompt": "jungle texture seen from above aerial photo from 500 meters above sea level",
+    "seed": 133
+   },
+   {
+    "id": "47157280bb1f965e2ca85bce94a7a97a04dcc7c5",
+    "category": "plants",
+    "prompt": "photography, cannabis plants flowering, fireworks, night sky, cinematic",
+    "seed": 134
+   },
+   {
+    "id": "30d60553b0d70c5af568b99866947b0f9b065444",
+    "category": "vehicles",
+    "prompt": "photo of a grey ferrari 250 GT, night, raing, lighting from car headlights highlights the rain, ultra detailed, UHD, 32k, 34 face",
+    "seed": 135
+   },
+   {
+    "id": "21c415b2cf05412b760f529459d4e49e5f42f292",
+    "category": "vehicles",
+    "prompt": "2023 mustang gt deep blue",
+    "seed": 136
+   },
+   {
+    "id": "2f1a8e3297902060937b8977d0ca22fda4b54ca9",
+    "category": "vehicles",
+    "prompt": "a Ford mustang GT, Capture the car in motion as it weaves through a busy city street, with the headlights illuminating the road ahead, imagination, inception style, detailedrealistic, Unreal Engine, Cinematic, Color Grading, fullbody Photography, Shot on 50mm lens, UltraWide Angle, Depth of Field, hyperdetailed, beautifully colorcoded, insane details, intricate details, beautifully color graded, Unreal Engine, Cinematic, Color Grading, Editorial Photography, Photography, Photoshoot, Shot on 70mm lens, Depth of Field, Bokeh, DOF, Tilt Blur, Shutter Speed 11000, F22, White Balance, 32k, SuperResolution, Megapixel, ProPhoto RGB, VR, Lonely, Good, Massive, Halfrear Lighting, Backlight, Natural Lighting, Incandescent, Optical Fiber, Moody Lighting, Cinematic Lighting, Studio Lighting, Soft Lighting, Volumetric, ContreJour, Beautiful Lighting, Accent Lighting, Global Illumination, Screen Space Global Illumination, Ray Tracing Global Illumination, Optics, Scattering, Glowing, Shadows, Rough, Shimmering, Ray Tracing Reflections, Lumen Reflections, Screen Space Reflections, Diffraction Grading, Chromatic Aberration, GB Displacement, Scan Lines, Ray Traced, Ray Tracing Ambient Occlusion, AntiAliasing, FKAA, TXAA, RTX, SSAO, Shaders, OpenGLShaders, GLSLShaders, Post Processing, PostProduction, Cel Shading, Tone Mapping, CGI, VFX, SFX, insanely detailed and intricate, hypermaximalist, elegant, hyper realistic, super detailed, dynamic pose, photography, 8k",
+    "seed": 137
+   },
+   {
+    "id": "ef43e5497b402fcc5e0aea9d7c158dbcf848d890",
+    "category": "vehicles",
+    "prompt": "aftermath of a small propane tank explosion outside of a local gas station, news footage style",
+    "seed": 138
+   },
+   {
+    "id": "6693df02c696c1e60167a46a340880af86831653",
+    "category": "vehicles",
+    "prompt": "futuristic overland Mercedes G Wagon armey green offroading jungle Costa Rica",
+    "seed": 139
+   },
+   {
+    "id": "0e20f575f43ff41dfb7f31ef69b0301ef9181887",
+    "category": "vehicles",
+    "prompt": "an ultrarealistic sporty midsize Dodge crossover on the road",
+    "seed": 140
+   },
+   {
+    "id": "223421af49d43b81ab83d80cce4d49ec331262fe",
+    "category": "vehicles",
+    "prompt": "city of New Orleans in the world of TRON legacy, 35 mm color film,",
+    "seed": 141
+   },
+   {
+    "id": "fddc7170d2752d0e531347c22a36821395a1e136",
+    "category": "vehicles",
+    "prompt": "Une vue panoramique sur une plage de sable blanc avec des palmiers et une eau turquoise et cristalline. Des bateaux colorés sont amarrés sur le rivage et des parasols colorés sont disposés sur la plage. Au loin, on peut voir des montagnes majestueuses. Le ciel est dun bleu éclatant avec quelques nuages blancs parsemés. On peut sentir la chaleur du soleil et la brise marine,",
+    "seed": 142
+   },
+   {
+    "id": "54315dc1e1577e9f9b6611950967b69b15abac58",
+    "category": "vehicles",
+    "prompt": "New York City located in desert with dinosaurs and monsters. people are runing with smile and laughter ar 169, 4K",
+    "seed": 143
+   },
+   {
+    "id": "9e53b4ca5c1d8c55199aacfedc92d73610d4b239",
+    "category": "vehicles",
+    "prompt": "idyllic cyberpunk city",
+    "seed": 144
+   },
+   {
+    "id": "fd4c85f29d4865105c4eb72a14da6ccbf2f88c23",
+    "category": "vehicles",
+    "prompt": "view through a rush hour windshield on a street in central america",
+    "seed": 145
+   },
+   {
+    "id": "bf2dc3c0709eb6f4a47f195a52022d2a0e06571d",
+    "category": "vehicles",
+    "prompt": "futuristic supersportbike motorcycle, aggressive tuning, hyperrealistic, bright Showroom photoshot. modern bright background. Shot on Canon eos 5d 50mm",
+    "seed": 146
+   },
+   {
+    "id": "8592b225911a4777999941114efa282c11882a98",
+    "category": "vehicles",
+    "prompt": "a futuristic train travelling through a cyberpunk city that has considerable earthquake damage",
+    "seed": 147
+   },
+   {
+    "id": "e1078b39e1cbd609272256916270e40db39c0958",
+    "category": "vehicles",
+    "prompt": "ultra realistic photo of actual darkblue Toyota RAV4 Hybrid passing by at daylight city like background,",
+    "seed": 148
+   },
+   {
+    "id": "e0f6160705366f65c4b864ff12c8f42d04b40590",
+    "category": "vehicles",
+    "prompt": "BYDs Skyshuttle monorail running at Hong Kong above waterfront, bluray still, neon cyberpunk, photorealistic, many people, 50mm,",
+    "seed": 149
+   }
+  ]
+ },
+ "reference_dump_settings": {
+  "cuda_fp16": {
+   "impl": "upstream",
+   "precision": "fp16",
+   "weights": "torch.float32",
+   "autocast_fp16": true,
+   "attention": "sdpa",
+   "patches": [],
+   "math": {
+    "matmul_allow_tf32": false,
+    "cudnn_allow_tf32": true,
+    "cudnn_benchmark": false,
+    "sdpa_flash": true,
+    "sdpa_mem_efficient": true,
+    "sdpa_math": true
+   },
+   "managed_memory": true,
+   "cfg": 4.5,
+   "more_smooth": true,
+   "top_k": "600 (si < 7) / 300 (upstream internal)",
+   "top_p": 0.0,
+   "diffusion_steps": 8,
+   "context_tokens": 300,
+   "system_prompt": true,
+   "resolution": 1024,
+   "seeds": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "cuda_fp16_fastvar": {
+   "impl": "fastvar",
+   "precision": "fp16",
+   "weights": "torch.float32",
+   "autocast_fp16": true,
+   "attention": "flash",
+   "patches": [],
+   "math": {
+    "matmul_allow_tf32": false,
+    "cudnn_allow_tf32": true,
+    "cudnn_benchmark": false,
+    "sdpa_flash": true,
+    "sdpa_mem_efficient": true,
+    "sdpa_math": true
+   },
+   "managed_memory": true,
+   "cfg": 4.5,
+   "more_smooth": true,
+   "top_k": "600 (si < 7) / 300 (upstream internal)",
+   "top_p": 0.0,
+   "diffusion_steps": 8,
+   "context_tokens": 300,
+   "system_prompt": true,
+   "resolution": 1024,
+   "seeds": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "cuda_fp32": {
+   "impl": "upstream",
+   "precision": "fp32",
+   "weights": "torch.float32",
+   "autocast_fp16": false,
+   "attention": "sdpa",
+   "patches": [],
+   "math": {
+    "matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "cudnn_benchmark": false,
+    "sdpa_flash": true,
+    "sdpa_mem_efficient": true,
+    "sdpa_math": true
+   },
+   "managed_memory": true,
+   "cfg": 4.5,
+   "more_smooth": true,
+   "top_k": "600 (si < 7) / 300 (upstream internal)",
+   "top_p": 0.0,
+   "diffusion_steps": 8,
+   "context_tokens": 300,
+   "system_prompt": true,
+   "resolution": 1024,
+   "seeds": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "cuda_fp32_fastvar": {
+   "impl": "fastvar",
+   "precision": "fp32",
+   "weights": "torch.float32",
+   "autocast_fp16": false,
+   "attention": "flash",
+   "patches": [
+    "fastvar_basic.FastVARLlamaAttention.forward: SDPA-branch output reshape q.shape[1] -> q.shape[2]"
+   ],
+   "math": {
+    "matmul_allow_tf32": false,
+    "cudnn_allow_tf32": false,
+    "cudnn_benchmark": false,
+    "sdpa_flash": true,
+    "sdpa_mem_efficient": true,
+    "sdpa_math": true
+   },
+   "managed_memory": true,
+   "cfg": 4.5,
+   "more_smooth": true,
+   "top_k": "600 (si < 7) / 300 (upstream internal)",
+   "top_p": 0.0,
+   "diffusion_steps": 8,
+   "context_tokens": 300,
+   "system_prompt": true,
+   "resolution": 1024,
+   "seeds": [
+    0,
+    1,
+    2,
+    3
+   ]
+  }
+ },
+ "quality_set_generation_settings": {
+  "cuda_fp16_half": {
+   "impl": "upstream",
+   "impl_dir": "/home/user/Desktop/tinyhart_nvidia./tinyhart_nvidia/hart",
+   "precision": "fp16_half",
+   "weights": "torch.float16",
+   "autocast_fp16": true,
+   "attention": "sdpa",
+   "patches": [],
+   "cfg": 4.5,
+   "more_smooth": true,
+   "top_k": "600 (si < 7) / 300 (upstream internal)",
+   "top_p": 0.0,
+   "diffusion_steps": 8,
+   "context_tokens": 300,
+   "system_prompt": true,
+   "resolution": 1024,
+   "batch": 1,
+   "per_category": 15
+  },
+  "cuda_fp16_half_fastvar": {
+   "impl": "fastvar",
+   "impl_dir": "/home/user/Desktop/tinyhart_nvidia./tinyhart/baselines/FastVAR/HART",
+   "precision": "fp16_half",
+   "weights": "torch.float16",
+   "autocast_fp16": true,
+   "attention": "flash",
+   "patches": [],
+   "cfg": 4.5,
+   "more_smooth": true,
+   "top_k": "600 (si < 7) / 300 (upstream internal)",
+   "top_p": 0.0,
+   "diffusion_steps": 8,
+   "context_tokens": 300,
+   "system_prompt": true,
+   "resolution": 1024,
+   "batch": 1,
+   "per_category": 15
+  },
+  "cuda_fp16_half_flash": {
+   "impl": "upstream",
+   "impl_dir": "/home/user/Desktop/tinyhart_nvidia./tinyhart_nvidia/hart",
+   "precision": "fp16_half",
+   "weights": "torch.float16",
+   "autocast_fp16": true,
+   "attention": "flash",
+   "patches": [],
+   "cfg": 4.5,
+   "more_smooth": true,
+   "top_k": "600 (si < 7) / 300 (upstream internal)",
+   "top_p": 0.0,
+   "diffusion_steps": 8,
+   "context_tokens": 300,
+   "system_prompt": true,
+   "resolution": 1024,
+   "batch": 1,
+   "per_category": 15
+  }
+ },
+ "benchmark_settings": "results/cuda/bench.jsonl (each record carries its full configuration)"
+}

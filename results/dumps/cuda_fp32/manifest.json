@@ -1,0 +1,130 @@
+{
+ "device": "cuda",
+ "torch": "2.3.0+cu121",
+ "impl": "upstream",
+ "impl_dir": "/home/user/Desktop/tinyhart_nvidia./tinyhart_nvidia/hart",
+ "precision": "fp32",
+ "weights": "torch.float32",
+ "autocast_fp16": false,
+ "attention": "sdpa",
+ "patches": [],
+ "cfg": 4.5,
+ "more_smooth": true,
+ "top_k": "600 (si < 7) / 300 (upstream internal)",
+ "top_p": 0.0,
+ "diffusion_steps": 8,
+ "context_tokens": 300,
+ "system_prompt": true,
+ "resolution": 1024,
+ "batch": 1,
+ "managed_memory": true,
+ "math": {
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": false,
+  "cudnn_benchmark": false,
+  "sdpa_flash": true,
+  "sdpa_mem_efficient": true,
+  "sdpa_math": true
+ },
+ "checkpoints": {
+  "checkpoints/hart-0.7b-1024px/llm/ema_model.bin": "83ee6130434089cd570929eeadae7a24708cf99f29b08ddb67e4175126cbacb1",
+  "checkpoints/hart-0.7b-1024px/llm/config.json": "742589f9d0ce6fcad8a481b82cf393700060ab7f2263a4f5740c994d16ef78dc",
+  "checkpoints/hart-0.7b-1024px/tokenizer/pytorch_model.bin": "550cbc8abf5a9a6ce21404a5432ffb9ef7cdbde3b43468b081e361ff7d5206ef",
+  "checkpoints/Qwen2-VL-1.5B-Instruct/model-00001-of-00002.safetensors": "68035e2ea441220e74bf1c90f5290307a8a008ae4f2a3cc1d6976a10c937e76b",
+  "checkpoints/Qwen2-VL-1.5B-Instruct/model-00002-of-00002.safetensors": "6ff0d5e8cdbd94a0411fbe5b4aded8774485cae77563102550b9f233307bf531"
+ },
+ "machine": {
+  "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 580.178.04, 8188 MiB, 8.9, 3105 MHz, 8001 MHz, [N/A], 4, 8, 95.06.31.00.72",
+  "gpu_state": "P3, 56, 2565 MHz, 7001 MHz, 20.68 W, 0x0000000000000024",
+  "cuda_driver_api": "13.0",
+  "torch_cuda": "12.1",
+  "cudnn": 8902,
+  "device_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "device_capability": [
+   8,
+   9
+  ],
+  "device_total_gb": 8.184725504,
+  "cpu": "Intel(R) Core(TM) i9-14900HX",
+  "ram_gb": 33.3,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-43-generic",
+  "python": "3.12.7",
+  "packages": {
+   "torch": "2.3.0+cu121",
+   "torchvision": "0.18.0+cu121",
+   "transformers": "4.42.2",
+   "tokenizers": "0.19.1",
+   "numpy": "1.26.4",
+   "safetensors": "0.8.0",
+   "xformers": null,
+   "flash_attn": null
+  },
+  "hart_backend_build": {
+   "package": "hart_backend 0.1.0 (upstream hart/kernels/setup.py @ e28a41f, built from an unmodified copy)",
+   "nvcc": "CUDA 12.1.105 (NVIDIA redist archives cuda_nvcc/cuda_cudart 12.1.105, cuda_cccl 12.1.109; sha256 verified against redistrib_12.1.1.json)",
+   "host_compiler": "conda-forge gcc/g++ 12.4.0 (sysroot glibc 2.17); system g++ 13 + glibc 2.39 headers are rejected by nvcc 12.1",
+   "gencode": "arch=compute_89,code=sm_89 (auto-detected RTX 4070 Laptop GPU)",
+   "nvcc_flags": "upstream setup.py NVCC_FLAGS (-O2 --use_fast_math ...)",
+   "torch": "2.3.0+cu121"
+  },
+  "ac_power": "1",
+  "math": {
+   "matmul_allow_tf32": false,
+   "cudnn_allow_tf32": false,
+   "cudnn_benchmark": false,
+   "sdpa_flash": true,
+   "sdpa_mem_efficient": true,
+   "sdpa_math": true
+  },
+  "alloc_conf": null,
+  "upstream": {
+   "path": "/home/user/Desktop/tinyhart_nvidia./tinyhart_nvidia/hart",
+   "commit": "e28a41fe15025baf3d48ab004f5d3727c88d8fc7",
+   "modified": false
+  },
+  "fastvar": {
+   "path": "/home/user/Desktop/tinyhart_nvidia./tinyhart/baselines/FastVAR",
+   "commit": "de2b489c6555f33bea6099057426a94cb0db4e07",
+   "modified": true
+  }
+ },
+ "runs": [
+  {
+   "id": "e140ec73d49f38e4e248c1dfc0d0804715aeaae2",
+   "category": "animals",
+   "prompt": "photo of a 50 year old white photographer with two pet tigers, low angle, wide angle, dynamic pose, morbid, grim dark, very detailed, dense atmospheric, epic, dramatic, photorealistic, hyper ornate details,",
+   "seed": 0,
+   "t_text": 0.7144308090209961,
+   "t_gen": 19.35474181175232,
+   "n_sample_calls": 14
+  },
+  {
+   "id": "fc3408c16cb0b5aed6e4d410c2aeb25064ed02ae",
+   "category": "art",
+   "prompt": "A basilisk, surrounded by an tentacle. Lovecraftian style. Digital art.",
+   "seed": 1,
+   "t_text": 0.42126965522766113,
+   "t_gen": 19.842170000076294,
+   "n_sample_calls": 14
+  },
+  {
+   "id": "9abf9605f7ed2c05956f12c2f9ca55229dae7c1f",
+   "category": "fashion",
+   "prompt": "the most impossibly detailed party, gorgeous, shadow, accent light, gourmet, models, perfect faces, anatomically correct, jhene aiko, usher, jojo, tamera mowry, talking and dancing, party, pots and pans, plants, skin, rich, svg, upscaled, hyper resolution, texture, the best resolution possible, 2560 x 2020, dimension, hyper detail, crystal clear resolution, fast shutter speed",
+   "seed": 2,
+   "t_text": 0.44621753692626953,
+   "t_gen": 19.362890481948853,
+   "n_sample_calls": 14
+  },
+  {
+   "id": "6a8fbfe86aee81dd605f1dbab2099c73bcb18ec7",
+   "category": "food",
+   "prompt": "Stock photo, Chicken Broast, Al baik Broast vibrant colors, award winning photography, realistic photography",
+   "seed": 3,
+   "t_text": 0.43793368339538574,
+   "t_gen": 19.43389582633972,
+   "n_sample_calls": 14
+  }
+ ]
+}
