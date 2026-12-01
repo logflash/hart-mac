@@ -172,3 +172,14 @@ __pycache__/
 .gradio/certificate.pem
 *.pt
 samples/
+
+# tinyHART reference / optimization / evaluation outputs (large; regenerate with the scripts)
+results/dumps/**/*.npz
+results/dumps/**/*.png
+results/images/
+results/features/
+results/cuda/images/
+results/cuda/features/
+results/**/*.png
+results/**/*.npz
+baselines/
