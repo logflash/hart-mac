@@ -1,5 +1,4 @@
 import argparse
-import copy
 import datetime
 import os
 import random
@@ -48,26 +47,31 @@ def save_images(sample_imgs, sample_folder_dir, store_separately, prompts):
 
 
 def main(args):
-    #device = torch.device("cuda")
     device = torch.device("mps")
 
-    model = AutoModel.from_pretrained(args.model_path)
-    model = model.to(device)
-    model.eval()
+    match args.backend:
+        case "mps":
+            model = AutoModel.from_pretrained(args.model_path)
+            model = model.to(device)
+            model.eval()
 
-    if args.use_ema:
-        # ema_model = copy.deepcopy(model)
-        ema_model = model
-        ema_model.load_state_dict(
-            # torch.load(os.path.join(args.model_path, "ema_model.bin"))
-            torch.load(os.path.join(args.model_path, "ema_model.bin"), map_location="cpu")
-        )
+            if args.use_ema:
+                ema_model = model
+                ema_model.load_state_dict(
+                    # torch.load(os.path.join(args.model_path, "ema_model.bin"))
+                    torch.load(os.path.join(args.model_path, "ema_model.bin"), map_location="cpu")
+                )
 
-    text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
-    text_model = AutoModel.from_pretrained(args.text_model_path).to(device)
-    text_model.eval()
-    text_tokenizer_max_length = args.max_token_length
+            text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
+            text_model = AutoModel.from_pretrained(args.text_model_path).to(device)
+            text_model.eval()
+            text_tokenizer_max_length = args.max_token_length
+        case "mlx":
+            from hart.mlx_inference import Pipeline
 
+            pipeline = Pipeline(args)
+
+    # Both generators use the same ShieldGemma prompt check on PyTorch MPS.
     safety_checker_tokenizer = AutoTokenizer.from_pretrained(args.shield_model_path)
     safety_checker_model = AutoModelForCausalLM.from_pretrained(
         args.shield_model_path,
@@ -96,41 +100,46 @@ def main(args):
             )
 
     start_time = time.time()
-    with torch.inference_mode():
-        with torch.autocast(
-            # "cuda", enabled=True, dtype=torch.float16, cache_enabled=True
-            "mps", enabled=True, dtype=torch.float16, cache_enabled=True
-        ):
-        
-            (
-                context_tokens,
-                context_mask,
-                context_position_ids,
-                context_tensor,
-            ) = encode_prompts(
-                prompts,
-                text_model,
-                text_tokenizer,
-                args.max_token_length,
-                llm_system_prompt,
-                args.use_llm_system_prompt,
-            )
+    match args.backend:
+        case "mps":
+            with torch.inference_mode():
+                with torch.autocast(
+                    # "cuda", enabled=True, dtype=torch.float16, cache_enabled=True
+                    "mps", enabled=True, dtype=torch.float16, cache_enabled=True
+                ):
 
-            
-            infer_func = (
-                ema_model.autoregressive_infer_cfg
-                if args.use_ema
-                else model.autoregressive_infer_cfg
-            )
-            output_imgs = infer_func(
-                B=context_tensor.size(0),
-                label_B=context_tensor,
-                cfg=args.cfg,
-                g_seed=args.seed,
-                more_smooth=args.more_smooth,
-                context_position_ids=context_position_ids,
-                context_mask=context_mask,
-            )
+                    (
+                        context_tokens,
+                        context_mask,
+                        context_position_ids,
+                        context_tensor,
+                    ) = encode_prompts(
+                        prompts,
+                        text_model,
+                        text_tokenizer,
+                        args.max_token_length,
+                        llm_system_prompt,
+                        args.use_llm_system_prompt,
+                    )
+
+                    infer_func = (
+                        ema_model.autoregressive_infer_cfg
+                        if args.use_ema
+                        else model.autoregressive_infer_cfg
+                    )
+                    output_imgs = infer_func(
+                        B=context_tensor.size(0),
+                        label_B=context_tensor,
+                        cfg=args.cfg,
+                        g_seed=args.seed,
+                        more_smooth=args.more_smooth,
+                        context_position_ids=context_position_ids,
+                        context_mask=context_mask,
+                    )
+        case "mlx":
+            # MLX emits channels-last RGB. The shared image writer expects NCHW.
+            pixels = pipeline.generate(prompts, args)
+            output_imgs = torch.from_numpy(np.array(pixels)).permute(0, 3, 1, 2)
 
     total_time = time.time() - start_time
     print(f"Generate {len(prompts)} images take {total_time:2f}s.")
@@ -185,6 +194,10 @@ if __name__ == "__main__":
         "--store_seperately",
         help="Store image samples in a grid or separately, set to False by default.",
         action="store_true",
+    )
+    parser.add_argument(
+        "--backend", choices=("mps", "mlx"), default="mps",
+        help="Inference backend (default: %(default)s).",
     )
     args = parser.parse_args()
 

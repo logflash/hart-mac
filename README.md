@@ -59,3 +59,31 @@ On the Mac, in this repo:
     python eval/compare_cuda_mps.py --mode replay --ref hart_cuda_reference.pt \
       --model_path models/hart-0.7b-1024px/llm --text_model_path models/Qwen2-VL-1.5B-Instruct
 ```
+## MLX on Apple Silicon
+
+Install the optional dependency in the same environment with `pip install -e '.[mlx]'`.
+Add `--backend mlx` to the sample or latency command above. The MLX path uses the
+local 1024px HART and Qwen2 checkpoints, including the tokenizer directory next to
+`llm`. It converts inference weights in memory during startup. Text encoding,
+autoregressive sampling, residual diffusion, and pixel decoding run in MLX.
+The sample command uses the same PyTorch ShieldGemma prompt check for both backends.
+
+For a local generation check with the benchmark's built-in prompts:
+
+```bash
+python latency_profile.py --backend mlx \
+  --model_path models/hart-0.7b-1024px/llm \
+  --text_model_path models/Qwen2-VL-1.5B-Instruct \
+  --batch_size 1 --warmup_iter 2 --profile_iter 5 \
+  --sample_folder_dir samples/mlx
+```
+
+To compare MLX Qwen conditioning with the pinned PyTorch MPS autocast path:
+
+```bash
+python eval/compare_qwen_mlx.py --text_model_path models/Qwen2-VL-1.5B-Instruct
+```
+
+The check compares position IDs exactly and reports relative L2 error over all
+hidden states, valid prompt tokens, and padding separately. Its default 1%
+regression threshold applies to these fixtures with the system prompt on and off.

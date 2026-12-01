@@ -1,5 +1,4 @@
 import argparse
-import copy
 import datetime
 import os
 import random
@@ -47,7 +46,28 @@ def save_images(sample_imgs, sample_folder_dir, store_separately, prompts):
         f.write("\n".join(prompts))
 
 
-def main(args):
+def profile_mlx(args):
+    from hart.mlx_inference import Pipeline
+
+    pipeline = Pipeline(args)
+    prompts = random.sample(default_prompts, args.batch_size)
+    for _ in range(args.warmup_iter):
+        pipeline.generate(prompts, args)
+    # Pipeline.generate evaluates the decoded pixels before returning, so this
+    # interval includes GPU execution for each batch and excludes PNG export.
+    start = time.perf_counter()
+    for _ in range(args.profile_iter):
+        pixels = pipeline.generate(prompts, args)
+    seconds_per_batch = (time.perf_counter() - start) / args.profile_iter
+    print(f"MLX batch size {args.batch_size}: {seconds_per_batch:.6f}s per batch")
+    if args.sample_folder_dir:
+        images = torch.from_numpy(np.array(pixels)).permute(0, 3, 1, 2)
+        if not images.isfinite().all():
+            raise ValueError("Generated image contains non-finite values")
+        save_images(images, args.sample_folder_dir, True, prompts)
+
+
+def profile_mps(args):
     device = torch.device("mps")
 
     model = AutoModel.from_pretrained(args.model_path)
@@ -55,7 +75,6 @@ def main(args):
     model.eval()
 
     if args.use_ema:
-        #ema_model = copy.deepcopy(model)
         ema_model = model
         ema_model.load_state_dict(
             torch.load(os.path.join(args.model_path, "ema_model.bin"), map_location="cpu")
@@ -138,6 +157,18 @@ def main(args):
     print(
         f"Generation with batch_size = {args.batch_size} take {average_time:2f}s per step."
     )
+    if args.sample_folder_dir:
+        if not torch.isfinite(output_imgs).all().item():
+            raise ValueError("Generated image contains non-finite values")
+        save_images(output_imgs.clone(), args.sample_folder_dir, True, prompts)
+
+
+def main(args):
+    match args.backend:
+        case "mps":
+            profile_mps(args)
+        case "mlx":
+            profile_mlx(args)
 
 
 if __name__ == "__main__":
@@ -172,6 +203,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--warmup_iter", type=int, default=50)
     parser.add_argument("--profile_iter", type=int, default=100)
+    parser.add_argument("--sample_folder_dir", help="Save the last timed batch and its prompts.")
+    parser.add_argument(
+        "--backend", choices=("mps", "mlx"), default="mps",
+        help="Inference backend (default: %(default)s).",
+    )
     args = parser.parse_args()
 
     main(args)
