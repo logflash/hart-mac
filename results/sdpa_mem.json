@@ -1,0 +1,30 @@
+[
+ {
+  "dtype": "mlx.core.float16",
+  "q_chunk": null,
+  "extra_peak_gb": 0.025165824,
+  "ms": 75.19739999988815,
+  "scores_if_materialized_gb": 3.833856
+ },
+ {
+  "dtype": "mlx.core.float16",
+  "q_chunk": 1024,
+  "extra_peak_gb": 0.006291456,
+  "ms": 75.84704179989785,
+  "scores_if_materialized_gb": 3.833856
+ },
+ {
+  "dtype": "mlx.core.float32",
+  "q_chunk": null,
+  "extra_peak_gb": 0.050331648,
+  "ms": 98.42345840006601,
+  "scores_if_materialized_gb": 7.667712
+ },
+ {
+  "dtype": "mlx.core.float32",
+  "q_chunk": 1024,
+  "extra_peak_gb": 0.0,
+  "ms": 100.87997500013444,
+  "scores_if_materialized_gb": 7.667712
+ }
+]
