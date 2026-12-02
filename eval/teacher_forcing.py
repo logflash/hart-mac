@@ -113,10 +113,24 @@ def main():
         action="store_true",
         help="Restart each scale with the recorded latent and next input.",
     )
+    parser.add_argument(
+        "--fastvar",
+        action="store_true",
+        help="MLX only: FastVAR token pruning (compare with a CUDA FastVAR trace).",
+    )
+    parser.add_argument(
+        "--quant_bits",
+        type=int,
+        choices=(0, 4, 8),
+        default=0,
+        help="MLX only: weight-only quantization of the transformer blocks.",
+    )
     args = parser.parse_args()
+    if (args.fastvar or args.quant_bits) and args.backend != "mlx":
+        parser.error("--fastvar and --quant_bits apply to the MLX backend")
     manifest = json.loads((args.ref / "manifest.json").read_text())
     settings = dict(
-        impl="upstream",
+        impl="fastvar" if args.fastvar else "upstream",
         batch=1,
         cfg=4.5,
         more_smooth=True,
@@ -141,6 +155,10 @@ def main():
 
     args.out.mkdir(exist_ok=True, parents=True)
     mode = "strict" if args.strict else "accumulated"
+    if args.fastvar:
+        mode += "_fastvar"
+    if args.quant_bits:
+        mode += f"_w{args.quant_bits}"
     for run in manifest["runs"]:
         seed = run["seed"]
         with np.load(args.ref / f"{seed:03}.npz", allow_pickle=False) as trace:

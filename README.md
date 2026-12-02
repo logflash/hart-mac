@@ -110,3 +110,31 @@ noise. With `--strict`, each scale's latent and next input are measured before
 being replaced with the recorded values. Omit `--strict` to carry the computed
 values forward. Each run writes a decoded PNG and a JSON report. Decoder-only
 PSNR uses the recorded final latent as input.
+
+The MLX backend also replays FastVAR and quantized runs: add `--fastvar` with a CUDA
+FastVAR trace, or `--quant_bits 8` with a standard trace.
+
+## Warm latency and peak memory (MLX)
+
+The MLX pipeline has two optional speed-ups, both off by default:
+
+- **FastVAR** (`fastvar=True`): caches each block's attention and FFN outputs at the 36×36 grid,
+  then runs only the 50% (48×48) and 25% (64×64) of tokens that deviate most from the grid mean,
+  as in the published HART configuration of FastVAR.
+- **W8** (`quant_bits=8`): 8-bit weights for the transformer blocks' linear layers (MLX affine
+  quantization, groups of 64). The text encoder, diffusion head and decoder stay in float16.
+
+To time fp16, FastVAR and W8 on 16 fixed prompts (`eval/latency_prompts.json`: the 10 HART paper
+prompts and 6 MJHQ-30K prompts, with the seeds of the official CUDA runs), run from the repository
+root, plugged in, with other apps closed:
+
+```bash
+python -m eval.latency_memory
+```
+
+Each variant runs in its own process: 2 warm-ups, then 3 timed runs per prompt. The script writes
+`results/latency_memory/<chip>_<ram>gb.json` and prints a table. `mlx_peak_gb` is MLX's peak of
+live buffers and is comparable across machines. `footprint_peak_gb` is the process footprint, which
+also counts MLX's buffer cache and so grows with the machine's RAM. Images go to
+`samples/latency_memory/`. Options: `--variants fp16 fastvar w8 fastvar_w8 w4`, `--repeats`,
+`--cache_limit_gb`, `--no_images`.

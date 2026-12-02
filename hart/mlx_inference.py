@@ -14,8 +14,32 @@ from hart.modules.diffusion import create_diffusion
 from hart.utils import llm_system_prompt
 
 
+# FastVAR (Guo et al., 2025; HART settings of csguoh/FastVAR): cache each block's attention and FFN outputs at the
+# 36×36 grid, then prune the given fraction of tokens at the 48×48 and 64×64 grids.
+FASTVAR_CACHE = 36
+FASTVAR_RATIOS = {48: 0.5, 64: 0.75}
+
+# Weight-only quantization of the transformer blocks' linear layers (MLX affine quantization, one scale and offset per
+# group of 64 input channels). The text encoder, diffusion head, output head and pixel decoder stay in float16.
+QUANT_GROUP = 64
+QUANT_LAYERS = ("attn.qkv_proj", "attn.proj", "ffn.gate_proj", "ffn.up_proj", "ffn.down_proj")
+
+
 def linear(weights, name, x):
-    result = x @ weights[name + ".weight"].T
+    scales = weights.get(name + ".scales")
+    if scales is None:
+        result = x @ weights[name + ".weight"].T
+    else:
+        packed = weights[name + ".weight"]
+        result = mx.quantized_matmul(
+            x,
+            packed,
+            scales,
+            weights[name + ".offsets"],
+            transpose=True,
+            group_size=QUANT_GROUP,
+            bits=packed.shape[-1] * 32 // x.shape[-1],
+        )
     bias = weights.get(name + ".bias")
     return result if bias is None else result + bias
 
@@ -324,6 +348,24 @@ class Pipeline:
         self.levels = time_embedding(
             self.weights, "lvl_embed.mlp", mx.arange(len(self.scales))
         )
+
+        # Optional speed-ups, off by default: FastVAR token pruning and 8- or 4-bit transformer weights.
+        self.fastvar = getattr(args, "fastvar", False)
+        self.quant_bits = getattr(args, "quant_bits", 0)
+        if self.quant_bits:
+            for i in range(cfg["depth"]):
+                for layer in QUANT_LAYERS:
+                    name = f"blocks.{i}.{layer}"
+                    packed, scales, offsets = mx.quantize(
+                        self.weights[name + ".weight"], QUANT_GROUP, self.quant_bits
+                    )
+                    self.weights[name + ".weight"] = packed
+                    self.weights[name + ".scales"] = scales
+                    self.weights[name + ".offsets"] = offsets
+        if self.fastvar:
+            self.fastvar_resize = {
+                size: resize_matrix(FASTVAR_CACHE, size, "area") for size in FASTVAR_RATIOS
+            }
         mx.eval(self.weights, self.vae, self.up, self.down, self.levels)
 
     def diffuse(self, condition, guidance, replay=None):
@@ -428,6 +470,69 @@ class Pipeline:
         mx.eval(pixels)
         return pixels
 
+    def _attention(self, i, x, angles, kv_cache, stage):
+        p = f"blocks.{i}."
+        weights = self.weights
+        h = rms(weights, p + "ln_wo_grad", x)
+        q, k, v = mx.split(linear(weights, p + "attn.qkv_proj", h), 3, axis=-1)
+        q = rotate(heads(q + weights[p + "attn.q_bias"], 24), angles[:, None])
+        k = rotate(heads(k, 24), angles[:, None])
+        v = heads(v + weights[p + "attn.v_bias"], 24)
+
+        # Keep earlier grids’ keys and values so the current grid can attend to them without recomputing them.
+        if stage:
+            prev_k, prev_v = kv_cache[i]
+            k = mx.concatenate([prev_k, k], axis=2)
+            v = mx.concatenate([prev_v, v], axis=2)
+        kv_cache[i] = k, v
+
+        # HART uses a quarter of the usual attention scale per 64-channel head (sqrt(64) = 8).
+        h = mx.fast.scaled_dot_product_attention(q, k, v, scale=0.25 / 8)
+        return linear(weights, p + "attn.proj", merge_heads(h))
+
+    def _feed_forward(self, i, x):
+        p = f"blocks.{i}."
+        return feed_forward(self.weights, p + "ffn", rms(self.weights, p + "ln_wo_grad", x))
+
+    def _block(self, i, x, angles, kv_cache, stage):
+        attended = self._attention(i, x, angles, kv_cache, stage)
+        x = x + attended
+        transformed = self._feed_forward(i, x)
+        return x + transformed, attended, transformed
+
+    def _fastvar_block(self, i, x, angles, kv_cache, cached, size, ratio):
+        """Run one block on the tokens that deviate most from the grid mean, as in FastVAR.
+
+        Pruned tokens take their attention and FFN outputs from the 36×36 cache, area-resized to this grid. Only the
+        kept tokens' keys and values join the cache, and the FFN re-selects its tokens after the attention update.
+        """
+        keep = x.shape[1] - int(x.shape[1] * ratio)
+
+        def select(t):
+
+            # Score in float32. A float16 mean over thousands of tokens overflows, which would make every score infinite.
+            t = t.astype(mx.float32)
+            score = mx.sum(mx.square(t - t.mean(axis=1, keepdims=True)), axis=-1)
+            return mx.argsort(-score, axis=1)[:, :keep, None]
+
+        def restore(part, cache, chosen):
+            full = resize(cache, self.fastvar_resize[size]).astype(part.dtype)
+            full = full.reshape(x.shape[0], -1, full.shape[-1])
+            return mx.put_along_axis(full, chosen, part, axis=1)
+
+        chosen = select(x)
+        attended = self._attention(
+            i,
+            mx.take_along_axis(x, chosen, axis=1),
+            mx.take_along_axis(angles, chosen, axis=1),
+            kv_cache,
+            stage=True,
+        )
+        x = x + restore(attended, cached[0], chosen)
+        chosen = select(x)
+        transformed = self._feed_forward(i, mx.take_along_axis(x, chosen, axis=1))
+        return x + restore(transformed, cached[1], chosen)
+
     def _generate_latent(self, prompts, args, replay=None):
         mx.random.seed(args.seed)
         if replay is None:
@@ -461,30 +566,28 @@ class Pipeline:
         kv_cache = {}
         x = cond
         last_stage = len(self.scales) - 1
+        fastvar_cache = None
         for stage, size in enumerate(self.scales):
             x = x + self.levels[stage]
             angles = stage_rotary_angles(stage, size, text_positions)
+            pruned = self.fastvar and size in FASTVAR_RATIOS
+            outputs = []
             for i in range(24):
-                p = f"blocks.{i}."
-                h = rms(weights, p + "ln_wo_grad", x)
-                q, k, v = mx.split(linear(weights, p + "attn.qkv_proj", h), 3, axis=-1)
-                q = rotate(heads(q + weights[p + "attn.q_bias"], 24), angles[:, None])
-                k = rotate(heads(k, 24), angles[:, None])
-                v = heads(v + weights[p + "attn.v_bias"], 24)
-
-                # Keep earlier grids’ keys and values so the current grid can attend to them without recomputing them.
-                if stage:
-                    prev_k, prev_v = kv_cache[i]
-                    k = mx.concatenate([prev_k, k], axis=2)
-                    v = mx.concatenate([prev_v, v], axis=2)
-                kv_cache[i] = k, v
-
-                # HART uses a quarter of the usual attention scale per 64-channel head (sqrt(64) = 8).
-                h = mx.fast.scaled_dot_product_attention(q, k, v, scale=0.25 / 8)
-                x = x + linear(weights, p + "attn.proj", merge_heads(h))
-                x = x + feed_forward(
-                    weights, p + "ffn", rms(weights, p + "ln_wo_grad", x)
-                )
+                if pruned:
+                    x = self._fastvar_block(
+                        i, x, angles, kv_cache, fastvar_cache[i], size, FASTVAR_RATIOS[size]
+                    )
+                    continue
+                x, attended, transformed = self._block(i, x, angles, kv_cache, stage)
+                if self.fastvar and size == FASTVAR_CACHE:
+                    outputs.append(
+                        tuple(
+                            out.reshape(out.shape[0], size, size, out.shape[-1])
+                            for out in (attended, transformed)
+                        )
+                    )
+            if outputs:
+                fastvar_cache = outputs
 
             # The PyTorch final-grid step reuses the preceding grid’s guidance strength. Clamp the ratio to match it.
             ratio = min(stage, last_stage - 1) / last_stage
