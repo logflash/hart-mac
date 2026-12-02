@@ -139,12 +139,12 @@ class TextEncoder:
                 :, None, :, None
             ]
 
-        # Match the MPS encoder’s rotary rounding so padded positions get the same angles on both backends.
-        freq = cfg["rope_theta"] ** (-mx.arange(0, width, 2) / width)
-        phase = mx.arange(length).astype(mx.float16)[:, None] * freq.astype(mx.float16)
+        # Compute rotary angles in float32. Rounding them early changes attention even at padded query positions.
+        freq = cfg["rope_theta"] ** (-mx.arange(0, width, 2, dtype=mx.float32) / width)
+        phase = mx.arange(length, dtype=mx.float32)[:, None] * freq
         angles = mx.concatenate([phase, phase], axis=-1)
-        cos = mx.cos(angles).astype(mx.float32)
-        sin = mx.sin(angles).astype(mx.float32)
+        cos = mx.cos(angles)
+        sin = mx.sin(angles)
 
         def project(name, hidden, count, rotary):
 

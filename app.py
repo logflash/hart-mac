@@ -21,7 +21,13 @@ from transformers import (
 )
 
 from hart.modules.models.transformer import HARTForT2I
-from hart.utils import default_prompts, encode_prompts, llm_system_prompt, safety_check
+from hart.utils import (
+    default_prompts,
+    encode_prompts,
+    llm_system_prompt,
+    load_text_model,
+    safety_check,
+)
 
 DESCRIPTION = (
     """# HART: Efficient Visual Generation with Hybrid Autoregressive Transformer"""
@@ -164,10 +170,7 @@ if __name__ == "__main__":
         )
 
     text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
-    text_model = AutoModel.from_pretrained(
-        args.text_model_path, torch_dtype=torch.float16
-    ).to(device)
-    text_model.eval()
+    text_model = load_text_model(args.text_model_path, device, torch_dtype=torch.float16)
     text_tokenizer_max_length = args.max_token_length
 
     safety_checker_tokenizer = AutoTokenizer.from_pretrained(args.shield_model_path)

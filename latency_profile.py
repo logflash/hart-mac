@@ -18,7 +18,12 @@ from transformers import (
 )
 
 from hart.modules.models.transformer import HARTForT2I
-from hart.utils import default_prompts, encode_prompts, llm_system_prompt
+from hart.utils import (
+    default_prompts,
+    encode_prompts,
+    llm_system_prompt,
+    load_text_model,
+)
 
 
 def save_images(sample_imgs, sample_folder_dir, store_separately, prompts):
@@ -81,8 +86,7 @@ def profile_mps(args):
         )
 
     text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
-    text_model = AutoModel.from_pretrained(args.text_model_path).to(device)
-    text_model.eval()
+    text_model = load_text_model(args.text_model_path, device)
     text_tokenizer_max_length = args.max_token_length
 
     prompts = random.sample(default_prompts, args.batch_size)

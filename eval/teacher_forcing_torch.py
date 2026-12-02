@@ -10,7 +10,7 @@ from transformers import AutoModel, AutoTokenizer
 import hart.modules.models.transformer.hart_transformer_t2i as transformer
 import hart.utils.tools as device_tools
 from eval.teacher_forcing_cpu import cpu_replay
-from hart.utils import encode_prompts, llm_system_prompt
+from hart.utils import encode_prompts, llm_system_prompt, load_text_model
 
 
 def cpu_array(tensor):
@@ -31,9 +31,7 @@ class TorchRunner:
             )
         )
         self.model.to(self.device).eval()
-        self.text = (
-            AutoModel.from_pretrained(args.text_model_path).to(self.device).eval()
-        )
+        self.text = load_text_model(args.text_model_path, self.device)
         self.tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
 
     @contextmanager

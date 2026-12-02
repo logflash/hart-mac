@@ -78,7 +78,8 @@ python latency_profile.py --backend mlx \
   --sample_folder_dir samples/mlx
 ```
 
-To compare MLX Qwen conditioning with the pinned PyTorch MPS autocast path:
+The MPS and MLX text encoders compute Qwen’s rotary angles, sine, and cosine in FP32.
+To compare their prompt conditioning under mixed precision:
 
 ```bash
 python eval/compare_qwen_mlx.py --text_model_path models/Qwen2-VL-1.5B-Instruct

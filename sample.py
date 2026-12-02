@@ -18,7 +18,13 @@ from transformers import (
 )
 
 from hart.modules.models.transformer import HARTForT2I
-from hart.utils import default_prompts, encode_prompts, llm_system_prompt, safety_check
+from hart.utils import (
+    default_prompts,
+    encode_prompts,
+    llm_system_prompt,
+    load_text_model,
+    safety_check,
+)
 
 
 def save_images(sample_imgs, sample_folder_dir, store_separately, prompts):
@@ -63,8 +69,7 @@ def main(args):
                 )
 
             text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
-            text_model = AutoModel.from_pretrained(args.text_model_path).to(device)
-            text_model.eval()
+            text_model = load_text_model(args.text_model_path, device)
             text_tokenizer_max_length = args.max_token_length
         case "mlx":
             from hart.mlx_inference import Pipeline

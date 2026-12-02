@@ -104,7 +104,14 @@ def main(args):
     model.load_state_dict(torch.load(os.path.join(args.model_path, "ema_model.bin"), map_location="cpu"))
     model = model.to(device).eval()
     tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
-    text_model = AutoModel.from_pretrained(args.text_model_path).to(device).eval()
+    if device.type == "mps":
+        from hart.utils import load_text_model
+
+        text_model = load_text_model(args.text_model_path, device)
+    else:
+
+        # The CUDA recording command also runs against an unmodified upstream HART checkout.
+        text_model = AutoModel.from_pretrained(args.text_model_path).to(device).eval()
 
     cuda_run = torch.load(args.ref, map_location="cpu") if replay else None
     prompts = cuda_run["prompts"] if replay else PROMPTS

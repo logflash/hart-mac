@@ -7,10 +7,9 @@ from itertools import product
 import mlx.core as mx
 import numpy as np
 import torch
-from transformers import AutoModel
 
 from hart.mlx_inference import TextEncoder
-from hart.utils import encode_prompts, llm_system_prompt
+from hart.utils import encode_prompts, llm_system_prompt, load_text_model
 
 
 def relative_l2(actual, expected):
@@ -19,7 +18,7 @@ def relative_l2(actual, expected):
 
 def main(path, max_relative_error):
     mlx_encoder = TextEncoder(path)
-    mps_encoder = AutoModel.from_pretrained(path).to("mps").eval()
+    mps_encoder = load_text_model(path, "mps")
     short = "A red fox in the snow"
     near_limit = "A quiet garden" + " tree" * 293
     pad = mlx_encoder.tokenizer.pad_token
@@ -32,6 +31,16 @@ def main(path, max_relative_error):
         [" tree" * 300],
     )
     with torch.inference_mode(), torch.autocast("mps", dtype=torch.float16):
+
+        # The rotary tables should match the FP32 computation even when the rest of Qwen uses autocast.
+        positions = torch.arange(439, device="mps")[None, :]
+        embedding = mps_encoder.get_input_embeddings().weight
+        with torch.autocast("mps", enabled=False):
+            expected_tables = mps_encoder.rotary_emb(embedding, positions)
+        actual_tables = mps_encoder.rotary_emb(embedding, positions)
+        for actual, expected in zip(actual_tables, expected_tables, strict=True):
+            torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
         for prompts, use_system in product(cases, (False, True)):
             _, mask, pos, ref = encode_prompts(
                 prompts,
