@@ -78,12 +78,15 @@ def main():
     ap.add_argument("--out", default="results/bench.jsonl")
     ap.add_argument("--cache_limit_gb", type=float, default=None,
                     help="override MLX buffer-cache limit (use on 16/24 GB Macs; does not change latency)")
+    ap.add_argument("--device", default="gpu", choices=("gpu", "cpu"),
+                    help="MLX device; cpu results are recorded as '<variant>_cpu'")
     a = ap.parse_args()
-    opt = Options(**VARIANTS[a.variant])
+    opt = Options(device=a.device, **VARIANTS[a.variant])
     if a.cache_limit_gb is not None:  # a cap: never loosen a variant's own (lower) limit
         opt.cache_limit_gb = a.cache_limit_gb if opt.cache_limit_gb < 0 else min(opt.cache_limit_gb, a.cache_limit_gb)
     prompts = validation_set()
-    info = {"variant": a.variant, "options": opt.__dict__, "machine": machine(),
+    variant = a.variant + ("_cpu" if a.device == "cpu" else "")  # keep CPU rows distinct from GPU rows
+    info = {"variant": variant, "options": opt.__dict__, "machine": machine(),
             "time": time.strftime("%Y-%m-%d %H:%M:%S")}
 
     mx.reset_peak_memory()

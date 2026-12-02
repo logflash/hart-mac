@@ -30,6 +30,7 @@ DTYPES = {"float32": mx.float32, "float16": mx.float16, "bfloat16": mx.bfloat16}
 
 @dataclass
 class Options:
+    device: str = "gpu"             # "gpu" (Metal) | "cpu": MLX default device for weights and compute
     dtype: str = "float32"          # HART transformer + diffusion MLP
     text_dtype: str = "float32"     # Qwen2 (upstream loads fp32)
     vae_dtype: str = "float32"
@@ -156,6 +157,10 @@ class Pipeline:
     def __init__(self, opt: Optional[Options] = None, load_text=True):
         self.opt = opt = opt or Options()
         t0 = time.perf_counter()
+        if opt.device not in ("gpu", "cpu"):
+            raise ValueError(f"device must be 'gpu' or 'cpu', got {opt.device!r}")
+        # set before any array is created, so weights and every op land on the chosen device
+        mx.set_default_device(mx.cpu if opt.device == "cpu" else mx.gpu)
         if opt.cache_limit_gb >= 0:
             mx.set_cache_limit(int(opt.cache_limit_gb * 1e9))
         dt = DTYPES[opt.dtype]

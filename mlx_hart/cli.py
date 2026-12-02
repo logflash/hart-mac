@@ -46,8 +46,10 @@ def main():
                     help="default: default_lowmem (fp16, bit-identical to the unrestricted 'default', 10.4 vs 38.5 GB)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--cfg", type=float, default=4.5)
+    ap.add_argument("--device", default="gpu", choices=("gpu", "cpu"),
+                    help="gpu (Metal, default) or cpu; on cpu prefer --preset exact (fp16 matmuls are slow on CPU)")
     a = ap.parse_args()
-    pipe = Pipeline(Options(cfg=a.cfg, **PRESETS[a.preset]))
+    pipe = Pipeline(Options(cfg=a.cfg, device=a.device, **PRESETS[a.preset]))
     print(f"loaded in {pipe.load_time:.1f}s")
     for i, prompt in enumerate(a.prompt):
         t = time.perf_counter()
