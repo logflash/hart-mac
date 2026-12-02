@@ -30,13 +30,91 @@ python sample.py \
   --sample_folder_dir samples/ --store_seperately
 ```
 
-# Test latency
+# Run the latency experiment
+
+The unified evaluation runner measures one backend at a time; CUDA is not
+required. It fixes the batch size at one, performs untimed warmup generations,
+and then measures one complete generation per prompt, including text encoding,
+autoregressive generation, residual diffusion, and image decoding. Model loading,
+metric calculation, and writing PNG files are outside the timed interval.
+
+Run each backend in a fresh process from the repository root. Use the same model
+checkpoints, prompt file, and warmup count for every backend. On a Mac, connect
+power and avoid other memory- or GPU-intensive work during the experiment.
+
+Install MLX when measuring that backend:
+
 ```bash
-python latency_profile.py \
-  --model_path models/hart-0.7b-1024px/llm \
-  --text_model_path models/Qwen2-VL-1.5B-Instruct \
-  --batch_size 1 --warmup_iter 2 --profile_iter 5
+pip install -e '.[mlx]'
 ```
+
+## Basic local latency check
+
+For a quick test with five fixed prompts, run only the backend you care about.
+For example, test PyTorch MPS with:
+
+```bash
+PYTORCH_ENABLE_MPS_FALLBACK=0 python -m eval.quality_benchmark \
+  --backend mps --mode generate --n 5 \
+  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
+  --model-path models/hart-0.7b-1024px/llm \
+  --text-model-path models/Qwen2-VL-1.5B-Instruct \
+  --output-dir results/latency/mps_basic
+```
+
+Change `--backend mps` to `--backend mlx` or `--backend cpu` to test either of
+those backends instead. For MLX, also pass `--mlx-cache-limit-gb 2`. The result
+is written to `summary.json`; `mean_warm_latency_s` is the mean latency and
+`raw_warm_latencies_s` contains all five measurements. This test is complete on
+its own and does not require a CUDA run. After the HART and Qwen checkpoints
+have been downloaded, it does not use a CUDA reference dump, CUDA toolkit,
+NVML/NVIDIA Python package, MJHQ reference images, or a network connection.
+
+## Matched backend comparison
+
+For the final comparison, run the three Mac backends with all 16 fixed prompts
+from the HART paper:
+
+```bash
+python -m eval.quality_benchmark --backend cpu --mode generate --n 16 \
+  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
+  --model-path models/hart-0.7b-1024px/llm \
+  --text-model-path models/Qwen2-VL-1.5B-Instruct \
+  --output-dir results/latency/cpu
+
+PYTORCH_ENABLE_MPS_FALLBACK=0 python -m eval.quality_benchmark \
+  --backend mps --mode generate --n 16 \
+  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
+  --model-path models/hart-0.7b-1024px/llm \
+  --text-model-path models/Qwen2-VL-1.5B-Instruct \
+  --output-dir results/latency/mps
+
+python -m eval.quality_benchmark --backend mlx --mode generate --n 16 \
+  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
+  --model-path models/hart-0.7b-1024px/llm \
+  --text-model-path models/Qwen2-VL-1.5B-Instruct \
+  --mlx-cache-limit-gb 2 --output-dir results/latency/mlx
+```
+
+Optionally, run CUDA from the same commit on the NVIDIA machine:
+
+```bash
+python -m eval.quality_benchmark --backend cuda --mode generate --n 16 \
+  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
+  --model-path models/hart-0.7b-1024px/llm \
+  --text-model-path models/Qwen2-VL-1.5B-Instruct \
+  --output-dir results/latency/cuda
+```
+
+Each output directory contains `summary.json`. Report `mean_warm_latency_s`, and
+retain `raw_warm_latencies_s` so the distribution can be inspected. The prompt
+records in `manifest.json` use seed 0, making the inputs reproducible across
+backends. For the unoptimized baseline, do not enable any optional optimization.
+When testing one, change only that option and use a separate output directory.
+
+For a quick MPS-versus-MLX development check, `latency_profile.py` remains
+available, but it does not support CPU or CUDA and should not be mixed with the
+unified-runner numbers in the final comparison.
 
 # Demo 
 ```bash
@@ -138,3 +216,67 @@ live buffers and is comparable across machines. `footprint_peak_gb` is the proce
 also counts MLX's buffer cache and so grows with the machine's RAM. Images go to
 `samples/latency_memory/`. Options: `--variants fp16 fastvar w8 fastvar_w8 w4`, `--repeats`,
 `--cache_limit_gb`, `--no_images`.
+
+## Quality, latency, and memory benchmark
+
+Install the metric dependencies (and MLX when needed):
+
+```bash
+pip install -e '.[evaluation,mlx]'
+```
+
+Download MJHQ-30K's prompt metadata and reference images once, then extract the
+reference set used by FID:
+
+```bash
+hf download playgroundai/MJHQ-30K --repo-type dataset \
+  --revision 15b0a659e066e763d0e9a6cd8f00e25f8af5e084 \
+  --include meta_data.json mjhq30k_imgs.zip --local-dir models/MJHQ-30K
+python -m zipfile -e models/MJHQ-30K/mjhq30k_imgs.zip models/MJHQ-30K/mjhq30k_imgs
+```
+
+The unified benchmark accepts PyTorch CUDA, CPU, MPS, or native MLX. It draws an
+exactly sized, category-balanced MJHQ-30K prompt set unless `--prompts` supplies
+a TXT, JSON, or JSONL set. The output contains the generated images, prompt
+manifest, FID, mean CLIP score, mean warm latency, peak memory, JSON, and CSV:
+
+```bash
+python -m eval.quality_benchmark --backend mlx --n 128 --mode all \
+  --mjhq-root models/MJHQ-30K
+```
+
+MLX retains reusable Metal buffers by default, which can make its process
+footprint depend strongly on the amount of memory installed in the Mac. The
+benchmark caps that free-buffer cache at 2 GB for reproducible comparisons.
+Use `--mlx-cache-limit-gb` to change the cap; active model tensors and temporary
+buffers are not constrained by this setting.
+
+For the fixed 16-prompt set printed in HART paper Figures 2, 3, 11, and 12:
+
+```bash
+python -m eval.quality_benchmark --backend mlx --n 16 --mode all \
+  --prompts eval/hart_paper_prompts_16.json \
+  --reference-dir models/MJHQ-30K/mjhq30k_imgs
+```
+
+Replace `mlx` with `mps` or `cpu` on the Mac. For CUDA, generate on the NVIDIA
+host, copy the complete output directory back to the Mac, and score it there:
+
+```bash
+# gpu10
+python -m eval.quality_benchmark --backend cuda --n 128 --mode generate \
+  --mjhq-root models/MJHQ-30K --output-dir results/quality_benchmark/cuda_n128
+
+# Mac, after copying that output directory
+python -m eval.quality_benchmark --backend cuda --n 128 --mode score \
+  --mjhq-root models/MJHQ-30K --output-dir results/quality_benchmark/cuda_n128
+```
+
+Scoring every backend on the same machine avoids treating small device-dependent
+Inception or CLIP differences as generator differences. Mac peak memory is the
+whole-process physical footprint in unified memory. CUDA peak memory is host RSS
+plus the process's resident VRAM from NVML, sampled simultaneously. PyTorch's
+allocated and reserved CUDA counters are also retained as diagnostics. FID from
+only 128 or 256 generated images is strongly finite-sample biased and should be
+treated as exploratory; use the same prompt count for every backend and rely more
+heavily on paired CLIP comparisons or a larger image set for quality conclusions.

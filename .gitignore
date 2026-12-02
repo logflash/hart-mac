@@ -162,6 +162,10 @@ cython_debug/
 # Result files
 *.csv
 
+# Generated evaluation reports, images, feature caches, and visualizations
+results/
+teacher-forcing-*.html
+
 ckpts/
 wandb/
 wandb/*

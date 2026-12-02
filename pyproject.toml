@@ -30,6 +30,7 @@ dependencies = [
 
 [project.optional-dependencies]
 mlx = ["mlx==0.32.5"]
+evaluation = ["clean-fid==0.1.35", "open-clip-torch==4.2.2", "lpips==0.1.4", "psutil>=7.0", "nvidia-ml-py>=13.0; sys_platform == 'linux'"]
 
 [tool.setuptools.packages.find]
 exclude = ["assets*", "benchmark*", "docs", "dist*", "playground*", "scripts*", "tests*"]

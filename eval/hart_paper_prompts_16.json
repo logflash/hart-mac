@@ -1,0 +1,120 @@
+{
+  "source": "Tang et al., HART: Efficient Visual Generation with Hybrid Autoregressive Transformer, ICLR 2025",
+  "paper_url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/ab4e1e704c68b0f476c265996f08d283-Paper-Conference.pdf",
+  "selection": "All five Figure 2 prompts, the first Figure 3 prompt, and all ten prompts from Figures 11 and 12. Figure 3's second prompt is omitted to produce an exactly 16-prompt set.",
+  "seed_rule": "seed = 0 for every prompt and every backend",
+  "prompts": [
+    {
+      "id": "fig2-1",
+      "figure": 2,
+      "example": 1,
+      "prompt": "A small cactus with a happy face in the Sahara desert.",
+      "seed": 0
+    },
+    {
+      "id": "fig2-2",
+      "figure": 2,
+      "example": 2,
+      "prompt": "A panda that has been cybernetically enhanced.",
+      "seed": 0
+    },
+    {
+      "id": "fig2-3",
+      "figure": 2,
+      "example": 3,
+      "prompt": "An astronaut riding a horse on the moon, oil painting by Van Gogh.",
+      "seed": 0
+    },
+    {
+      "id": "fig2-4",
+      "figure": 2,
+      "example": 4,
+      "prompt": "A lighthouse in a giant wave, origami style.",
+      "seed": 0
+    },
+    {
+      "id": "fig2-5",
+      "figure": 2,
+      "example": 5,
+      "prompt": "A beautiful cabin in Attersee, Austria, 3d animation style.",
+      "seed": 0
+    },
+    {
+      "id": "fig3-1",
+      "figure": 3,
+      "example": 1,
+      "prompt": "A close up of a helmet on a person, digital art, victorian armor.",
+      "seed": 0
+    },
+    {
+      "id": "fig11-1",
+      "figure": 11,
+      "example": 1,
+      "prompt": "A boy and a girl fall in love.",
+      "seed": 0
+    },
+    {
+      "id": "fig11-2",
+      "figure": 11,
+      "example": 2,
+      "prompt": "Full body shot, a French woman, Photography, French Streets background, backlighting, rim light, Fujifilm.",
+      "seed": 0
+    },
+    {
+      "id": "fig11-3",
+      "figure": 11,
+      "example": 3,
+      "prompt": "Drone view of waves crashing against the rugged cliffs along Big Sur’s Garay Point beach. The crashing blue waters create white-tipped waves, while the golden light of the setting sun illuminates the rocky shore.",
+      "seed": 0
+    },
+    {
+      "id": "fig11-4",
+      "figure": 11,
+      "example": 4,
+      "prompt": "A dog that has been meditating all the time",
+      "seed": 0
+    },
+    {
+      "id": "fig11-5",
+      "figure": 11,
+      "example": 5,
+      "prompt": "Editorial photoshoot of a old woman, high fashion 2000s fashion",
+      "seed": 0
+    },
+    {
+      "id": "fig12-1",
+      "figure": 12,
+      "example": 1,
+      "prompt": "A alpaca made of colorful building blocks, cyberpunk.",
+      "seed": 0
+    },
+    {
+      "id": "fig12-2",
+      "figure": 12,
+      "example": 2,
+      "prompt": "8k uhd A man looks up at the starry sky, lonely and ethereal, Minimalism, Chaotic composition Op Art.",
+      "seed": 0
+    },
+    {
+      "id": "fig12-3",
+      "figure": 12,
+      "example": 3,
+      "prompt": "A close-up photo of a person. The subject is a woman. She wore a blue coat with a gray dress underneath. She has blue eyes and blond hair, and wears a pair of earrings. Behind are blurred city buildings and streets.",
+      "seed": 0
+    },
+    {
+      "id": "fig12-4",
+      "figure": 12,
+      "example": 4,
+      "prompt": "A melting apple",
+      "seed": 0
+    },
+    {
+      "id": "fig12-5",
+      "figure": 12,
+      "example": 5,
+      "prompt": "beautiful lady, freckles, big smile, blue eyes, short ginger hair, dark makeup, wearing a floral blue vest top, soft light, dark grey background.",
+      "seed": 0
+    }
+  ]
+}

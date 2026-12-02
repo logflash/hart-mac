@@ -52,8 +52,15 @@ def save_images(sample_imgs, sample_folder_dir, store_separately, prompts):
 
 
 def profile_mlx(args):
+    import mlx.core as mx
+
     from hart.mlx_inference import Pipeline
 
+    # Bound MLX's reusable-buffer cache so a short benchmark does not retain
+    # every decoder temporary up to the machine-wide memory limit.
+    mx.set_cache_limit(int(args.mlx_cache_limit_gb * 1_000_000_000))
+    mx.clear_cache()
+    mx.reset_peak_memory()
     pipeline = Pipeline(args)
     prompts = random.sample(default_prompts, args.batch_size)
     for _ in range(args.warmup_iter):
@@ -65,6 +72,11 @@ def profile_mlx(args):
         pixels = pipeline.generate(prompts, args)
     seconds_per_batch = (time.perf_counter() - start) / args.profile_iter
     print(f"MLX batch size {args.batch_size}: {seconds_per_batch:.6f}s per batch")
+    print(
+        "MLX memory: "
+        f"{mx.get_peak_memory() / 1_000_000_000:.3f} GB peak active, "
+        f"{mx.get_cache_memory() / 1_000_000_000:.3f} GB cached"
+    )
     if args.sample_folder_dir:
         images = torch.from_numpy(np.array(pixels)).permute(0, 3, 1, 2)
         if not images.isfinite().all():
@@ -82,7 +94,9 @@ def profile_mps(args):
     if args.use_ema:
         ema_model = model
         ema_model.load_state_dict(
-            torch.load(os.path.join(args.model_path, "ema_model.bin"), map_location="cpu")
+            torch.load(
+                os.path.join(args.model_path, "ema_model.bin"), map_location="cpu"
+            )
         )
 
     text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
@@ -207,9 +221,21 @@ if __name__ == "__main__":
     )
     parser.add_argument("--warmup_iter", type=int, default=50)
     parser.add_argument("--profile_iter", type=int, default=100)
-    parser.add_argument("--sample_folder_dir", help="Save the last timed batch and its prompts.")
     parser.add_argument(
-        "--backend", choices=("mps", "mlx"), default="mps",
+        "--mlx_cache_limit_gb",
+        type=float,
+        default=2.0,
+        help=(
+            "Maximum free-buffer cache retained by MLX " "(default: %(default)s GB)."
+        ),
+    )
+    parser.add_argument(
+        "--sample_folder_dir", help="Save the last timed batch and its prompts."
+    )
+    parser.add_argument(
+        "--backend",
+        choices=("mps", "mlx"),
+        default="mps",
         help="Inference backend (default: %(default)s).",
     )
     args = parser.parse_args()
