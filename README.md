@@ -87,3 +87,25 @@ python eval/compare_qwen_mlx.py --text_model_path models/Qwen2-VL-1.5B-Instruct
 The check compares position IDs exactly and reports relative L2 error over all
 hidden states, valid prompt tokens, and padding separately. Its default 1%
 regression threshold applies to these fixtures with the system prompt on and off.
+
+## Teacher-forced replay
+
+Replay a standard HART dump from Nicolas’ CUDA recorder on the Mac. The reference
+directory must contain its `manifest.json` and a per-prompt `.npz` for each seed
+listed in the manifest. From the repository root, run:
+
+```bash
+python -m eval.teacher_forcing --backend mps --strict \
+  --ref samples/cuda-reference/gpu10_fp16 \
+  --model_path models/hart-0.7b-1024px/llm \
+  --text_model_path models/Qwen2-VL-1.5B-Instruct \
+  --out samples/teacher-forcing/gpu10_fp16
+```
+
+Use `--backend cpu` for PyTorch CPU in FP32 or `--backend mlx` for native MLX.
+All three backends compare their own Qwen outputs,
+then generate with the recorded text states, token IDs, Gumbel draws, and diffusion
+noise. With `--strict`, each scale's latent and next input are measured before
+being replaced with the recorded values. Omit `--strict` to carry the computed
+values forward. Each run writes a decoded PNG and a JSON report. Decoder-only
+PSNR uses the recorded final latent as input.

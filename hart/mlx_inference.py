@@ -326,17 +326,18 @@ class Pipeline:
         )
         mx.eval(self.weights, self.vae, self.up, self.down, self.levels)
 
-    def diffuse(self, condition, guidance):
+    def diffuse(self, condition, guidance, replay=None):
         """Sample a 32-channel correction for each token in the final grid."""
         weights, schedule = self.weights, self.schedule
         prefix = "diffloss.net."
         cond = linear(weights, prefix + "cond_embed", condition)
+        normal = mx.random.normal if replay is None else replay.diffusion_noise
         if guidance == 1:
-            x = mx.random.normal((*condition.shape[:-1], 32))
+            x = normal((*condition.shape[:-1], 32))
         else:
 
             # Give both halves of the guidance batch the same initial noise so their predictions reflect the conditioning.
-            noise = mx.random.normal((condition.shape[0] // 2, condition.shape[1], 32))
+            noise = normal((condition.shape[0] // 2, condition.shape[1], 32))
             x = mx.concatenate([noise, noise], axis=0)
         for step in reversed(range(schedule.num_timesteps)):
             first, _ = mx.split(x, 2, axis=0)
@@ -408,10 +409,13 @@ class Pipeline:
                     + (1 - variance_fraction)
                     * schedule.posterior_log_variance_clipped[step].item()
                 )
-                x = x + mx.exp(0.5 * log_variance) * mx.random.normal(x.shape)
+                x = x + mx.exp(0.5 * log_variance) * normal(x.shape)
 
         # Keep the conditioned half and convert its residual to the visual codebook’s scale, as in DiffLoss.sample.
-        return mx.split(x, 2, axis=0)[0] * 0.6
+        residual = x * 0.6
+        if replay is not None:
+            replay.observe_diffusion(condition, guidance, residual)
+        return mx.split(residual, 2, axis=0)[0]
 
     def generate(self, prompts, args):
 
@@ -424,9 +428,12 @@ class Pipeline:
         mx.eval(pixels)
         return pixels
 
-    def _generate_latent(self, prompts, args):
+    def _generate_latent(self, prompts, args, replay=None):
         mx.random.seed(args.seed)
-        context, text_positions = self.text(prompts, args.use_llm_system_prompt)
+        if replay is None:
+            context, text_positions = self.text(prompts, args.use_llm_system_prompt)
+        else:
+            context, text_positions = replay.context()
         weights, decoder_weights = self.weights, self.vae
         batch = len(prompts)
 
@@ -493,14 +500,18 @@ class Pipeline:
             pos_logits, neg_logits = mx.split(logits.astype(mx.float32), 2, axis=0)
             logits = (1 + guidance) * pos_logits - guidance * neg_logits
             top_k = 600 if stage < 7 else 300
+            if replay is not None:
+                ids = replay.sampled_ids(stage, logits, top_k)
             threshold = mx.min(mx.topk(logits, top_k), axis=-1, keepdims=True)
             logits = mx.where(logits >= threshold, logits, -float("inf"))
-            ids = mx.random.categorical(logits)
+            if replay is None:
+                ids = mx.random.categorical(logits)
             discrete = codebook[ids]
             embedding = discrete
             if args.more_smooth:
                 temp = max(0.27 * (1 - ratio * 0.95), 0.005)
-                noisy = logits * (1 + ratio) + mx.random.gumbel(logits.shape)
+                noise = mx.random.gumbel(logits.shape) if replay is None else replay.gumbel(stage, temp)
+                noisy = logits * (1 + ratio) + noise
                 embedding = (
                     mx.softmax(noisy / temp, axis=-1).astype(codebook.dtype) @ codebook
                 )
@@ -512,7 +523,7 @@ class Pipeline:
                     weights, "decoder_norm", x + mx.concatenate([word, word], axis=0)
                 )
                 latent = latent + (
-                    embedding + self.diffuse(condition, guidance)
+                    embedding + self.diffuse(condition, guidance, replay)
                 ).reshape(batch, 64, 64, 32)
                 break
             upsampled = resize(
@@ -532,7 +543,10 @@ class Pipeline:
             )
 
             # Feed the next stage a resized view of the accumulated latent, including the contributions from all earlier grids.
-            next_grid = resize(latent, self.down[stage]).reshape(batch, -1, 32)
+            next_grid = resize(latent, self.down[stage])
+            if replay is not None:
+                latent, next_grid = replay.transition(stage, latent, next_grid)
+            next_grid = next_grid.reshape(batch, -1, 32)
             word = linear(weights, "word_embed", next_grid.astype(mx.float16))
             x = mx.concatenate([word, word], axis=0)
             mx.eval(x, latent, list(kv_cache.values()))
