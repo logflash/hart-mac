@@ -187,7 +187,11 @@ then generate with the recorded text states, token IDs, Gumbel draws, and diffus
 noise. With `--strict`, each scale's latent and next input are measured before
 being replaced with the recorded values. Omit `--strict` to carry the computed
 values forward. Each run writes a decoded PNG and a JSON report. Decoder-only
-PSNR uses the recorded final latent as input.
+PSNR uses the recorded final latent as input. By default, the report also
+includes LPIPS v0.1 with an AlexNet backbone for both the accumulated replay
+image and the decoder-only image. LPIPS is evaluated on CPU after the same
+8-bit RGB conversion used for the saved PNGs. Install `.[evaluation]`, or pass
+`--no-lpips` when only the numerical replay metrics are needed.
 
 The MLX backend also replays FastVAR and quantized runs: add `--fastvar` with a CUDA
 FastVAR trace, or `--quant_bits 8` with a standard trace.
@@ -250,6 +254,35 @@ footprint depend strongly on the amount of memory installed in the Mac. The
 benchmark caps that free-buffer cache at 2 GB for reproducible comparisons.
 Use `--mlx-cache-limit-gb` to change the cap; active model tensors and temporary
 buffers are not constrained by this setting.
+
+### FastVAR token pruning
+
+Pass `--fastvar` to `sample.py`, `latency_profile.py`, or the unified benchmark
+to enable the same FastVAR policy for PyTorch MPS and native MLX:
+
+```bash
+python -m eval.quality_benchmark --backend mlx --fastvar --n 16 --mode all \
+  --prompts eval/hart_paper_prompts_16.json
+python -m eval.quality_benchmark --backend mps --fastvar --n 16 --mode all \
+  --prompts eval/hart_paper_prompts_16.json
+```
+
+The implementation caches each transformer's attention and feed-forward outputs
+at the 36x36 scale. At 48x48 it evaluates the 50% most salient positions, and at
+64x64 the 25% most salient positions; skipped positions are restored from an
+area-resized cache. Salience is the squared deviation from the current scale's
+token mean. This follows the policy in
+[FastVAR](https://github.com/csguoh/FastVAR) and applies it consistently to both
+backends.
+
+On the fixed 16 HART-paper prompts on this Mac, FastVAR reduced mean warm latency
+from 1.887 to 1.571 seconds for MPS (1.20x) and from 1.946 to 1.517 seconds for
+MLX (1.28x). Mean CLIP score fell from 28.291 to 27.312 for MPS and from 28.390
+to 27.723 for MLX. Whole-process peak memory changed from 19.927 to 22.065 GB
+for MPS and from 13.020 to 12.786 GB for MLX (with MLX's 2 GB cache cap).
+Generated images also show visible block and streak artifacts in some smooth
+regions, so FastVAR should be reported as a speed-quality tradeoff rather than a
+quality-preserving optimization. These 16-image results are preliminary.
 
 For the fixed 16-prompt set printed in HART paper Figures 2, 3, 11, and 12:
 

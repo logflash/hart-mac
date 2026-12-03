@@ -45,7 +45,35 @@ def psnr(image, reference):
     return float(-10 * np.log10(max(mse, 1e-20)))
 
 
-def compare(data, ref):
+class LPIPSAlex:
+    """Measure saved-image perceptual distance with LPIPS v0.1/AlexNet."""
+
+    def __init__(self):
+        try:
+            import lpips
+            import torch
+        except ImportError as error:
+            raise RuntimeError(
+                "LPIPS requires the evaluation dependencies: "
+                "pip install -e '.[evaluation]'"
+            ) from error
+        self.torch = torch
+        self.model = lpips.LPIPS(net="alex", verbose=False).eval()
+
+    def __call__(self, image, reference):
+
+        # Match the PNGs written below so the JSON metric describes the exact
+        # images a reader sees and copies from the evaluation artifacts.
+        def tensor(array):
+            rgb8 = (np.clip(array, 0, 1) * 255).astype(np.uint8)
+            value = self.torch.from_numpy(rgb8).to(self.torch.float32) / 255
+            return value * 2 - 1
+
+        with self.torch.inference_mode():
+            return float(self.model(tensor(image), tensor(reference)).item())
+
+
+def compare(data, ref, perceptual=None):
     for key in ("ctx_tokens", "ctx_mask", "ctx_pos"):
         np.testing.assert_array_equal(data[key], ref[key], err_msg=key)
 
@@ -76,7 +104,7 @@ def compare(data, ref):
     if decoder.shape != target.shape or not np.isfinite(decoder).all():
         raise ValueError("Invalid decoder-only image")
     tokens = sum(s["tokens"] for s in stages)
-    return dict(
+    result = dict(
         text_valid_relative_l2=relative_l2(actual[valid], expected[valid]),
         text_all_relative_l2=relative_l2(actual, expected),
         stages=stages,
@@ -89,6 +117,10 @@ def compare(data, ref):
         image_psnr_db=psnr(pixels, target),
         decoder_only_psnr_db=psnr(decoder, target),
     )
+    if perceptual is not None:
+        result["image_lpips_alex"] = perceptual(pixels, target)
+        result["decoder_only_lpips_alex"] = perceptual(decoder, target)
+    return result
 
 
 def main():
@@ -114,9 +146,15 @@ def main():
         help="Restart each scale with the recorded latent and next input.",
     )
     parser.add_argument(
+        "--lpips",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Report LPIPS v0.1 with an AlexNet backbone (default: enabled).",
+    )
+    parser.add_argument(
         "--fastvar",
         action="store_true",
-        help="MLX only: FastVAR token pruning (compare with a CUDA FastVAR trace).",
+        help="Enable FastVAR token pruning (compare with a CUDA FastVAR trace).",
     )
     parser.add_argument(
         "--quant_bits",
@@ -125,9 +163,15 @@ def main():
         default=0,
         help="MLX only: weight-only quantization of the transformer blocks.",
     )
+    parser.add_argument(
+        "--mlx-cache-limit-gb",
+        type=float,
+        default=2.0,
+        help="Maximum free-buffer cache retained by MLX (default: %(default)s GB).",
+    )
     args = parser.parse_args()
-    if (args.fastvar or args.quant_bits) and args.backend != "mlx":
-        parser.error("--fastvar and --quant_bits apply to the MLX backend")
+    if args.quant_bits and args.backend != "mlx":
+        parser.error("--quant_bits applies to the MLX backend")
     manifest = json.loads((args.ref / "manifest.json").read_text())
     settings = dict(
         impl="fastvar" if args.fastvar else "upstream",
@@ -143,6 +187,7 @@ def main():
     args.use_ema = args.use_llm_system_prompt = args.more_smooth = True
     args.cfg = manifest["cfg"]
     args.max_token_length = manifest["context_tokens"]
+    perceptual = LPIPSAlex() if args.lpips else None
     match args.backend:
         case "cpu" | "mps":
             from eval.teacher_forcing_torch import TorchRunner
@@ -167,10 +212,11 @@ def main():
         report = dict(
             backend=args.backend,
             strict=args.strict,
+            fastvar=args.fastvar,
             prompt=run["prompt"],
             seed=seed,
             reference=str(args.ref),
-            **compare(data, ref),
+            **compare(data, ref, perceptual),
         )
         stem = args.out / f"{seed:03}_{args.backend}_{mode}"
         stem.with_suffix(".json").write_text(

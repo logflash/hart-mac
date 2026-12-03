@@ -31,6 +31,10 @@ class TorchRunner:
             )
         )
         self.model.to(self.device).eval()
+        if args.fastvar:
+            from hart.fastvar import install_fastvar
+
+            install_fastvar(self.model)
         self.text = load_text_model(args.text_model_path, self.device)
         self.tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
 
@@ -42,7 +46,9 @@ class TorchRunner:
             else:
                 stack.enter_context(patch.object(device_tools, "__device", self.device))
                 if inference:
-                    stack.enter_context(torch.autocast(self.device, dtype=torch.float16))
+                    stack.enter_context(
+                        torch.autocast(self.device, dtype=torch.float16)
+                    )
             yield
 
     def run(self, prompt, seed, reference=None, strict=False):

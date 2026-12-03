@@ -65,8 +65,16 @@ def main(args):
                 ema_model = model
                 ema_model.load_state_dict(
                     # torch.load(os.path.join(args.model_path, "ema_model.bin"))
-                    torch.load(os.path.join(args.model_path, "ema_model.bin"), map_location="cpu")
+                    torch.load(
+                        os.path.join(args.model_path, "ema_model.bin"),
+                        map_location="cpu",
+                    )
                 )
+
+            if args.fastvar:
+                from hart.fastvar import install_fastvar
+
+                install_fastvar(model)
 
             text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
             text_model = load_text_model(args.text_model_path, device)
@@ -110,7 +118,10 @@ def main(args):
             with torch.inference_mode():
                 with torch.autocast(
                     # "cuda", enabled=True, dtype=torch.float16, cache_enabled=True
-                    "mps", enabled=True, dtype=torch.float16, cache_enabled=True
+                    "mps",
+                    enabled=True,
+                    dtype=torch.float16,
+                    cache_enabled=True,
                 ):
 
                     (
@@ -190,6 +201,11 @@ if __name__ == "__main__":
         default=True,
     )
     parser.add_argument(
+        "--fastvar",
+        action="store_true",
+        help="Enable FastVAR cached token pruning at the 48x48 and 64x64 scales.",
+    )
+    parser.add_argument(
         "--sample_folder_dir",
         type=str,
         help="The folder where the image samples are stored",
@@ -201,7 +217,9 @@ if __name__ == "__main__":
         action="store_true",
     )
     parser.add_argument(
-        "--backend", choices=("mps", "mlx"), default="mps",
+        "--backend",
+        choices=("mps", "mlx"),
+        default="mps",
         help="Inference backend (default: %(default)s).",
     )
     args = parser.parse_args()

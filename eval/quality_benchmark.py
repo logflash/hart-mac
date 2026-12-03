@@ -281,6 +281,10 @@ class TorchBackend:
             self.model.load_state_dict(state)
             del state
         self.model.to(self.device).eval()
+        if args.fastvar:
+            from hart.fastvar import install_fastvar
+
+            install_fastvar(self.model)
         self.text = load_text_model(args.text_model_path, self.device)
         self.tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
         self.args = args
@@ -452,6 +456,7 @@ def generate(args, records, run_dir):
         "n": len(records),
         "warmup": args.warmup,
         "batch_size": 1,
+        "fastvar": args.fastvar,
         "load_s": load_seconds,
         **summarize_latency(latencies),
         "raw_warm_latencies_s": latencies,
@@ -726,6 +731,11 @@ Examples:
         ),
     )
     parser.add_argument("--cfg", type=float, default=4.5)
+    parser.add_argument(
+        "--fastvar",
+        action="store_true",
+        help="Enable FastVAR cached token pruning at the 48x48 and 64x64 scales.",
+    )
     parser.add_argument("--max-token-length", type=int, default=300)
     parser.add_argument(
         "--use-ema", action=argparse.BooleanOptionalAction, default=True
@@ -782,6 +792,7 @@ def main():
             "generation": {
                 "batch_size": 1,
                 "cfg": args.cfg,
+                "fastvar": args.fastvar,
                 "more_smooth": args.more_smooth,
                 "system_prompt": True,
                 "context_tokens": args.max_token_length,

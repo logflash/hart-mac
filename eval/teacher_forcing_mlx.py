@@ -22,7 +22,9 @@ class MLXReplay:
         self.draw = 0
 
     def context(self):
-        return mx.array(self.ref["ctx_states"]), mx.array(self.ref["ctx_pos"]).astype(mx.int32)
+        return mx.array(self.ref["ctx_states"]), mx.array(self.ref["ctx_pos"]).astype(
+            mx.int32
+        )
 
     def sampled_ids(self, stage, logits, top_k):
         self.data[f"logits_{stage}"] = np.array(logits)
@@ -59,8 +61,13 @@ class MLXReplay:
     def observe_diffusion(self, condition, guidance, residual):
 
         # PyTorch draws noise even at step zero, where its coefficient is zero. MLX skips that draw.
-        if self.draw != 8 or self.ref["diff_noise_8"].shape != (residual.shape[0] * residual.shape[1], residual.shape[2]):
-            raise ValueError("Expected eight effective diffusion draws and one unused step-zero draw")
+        if self.draw != 8 or self.ref["diff_noise_8"].shape != (
+            residual.shape[0] * residual.shape[1],
+            residual.shape[2],
+        ):
+            raise ValueError(
+                "Expected eight effective diffusion draws and one unused step-zero draw"
+            )
         self.data["diff_cfg"] = guidance
         self.data["diff_z"] = np.array(condition.reshape(-1, condition.shape[-1]))
         self.data["diff_out"] = np.array(residual.reshape(-1, residual.shape[-1]))
@@ -69,19 +76,34 @@ class MLXReplay:
 class MLXRunner:
     def __init__(self, args):
         self.args = args
+        mx.set_cache_limit(int(args.mlx_cache_limit_gb * 1_000_000_000))
+        mx.clear_cache()
+        mx.reset_peak_memory()
         self.pipeline = Pipeline(args)
 
     def run(self, prompt, seed, reference, strict):
         replay = MLXReplay(reference, strict)
         text = self.pipeline.text
-        ids = text.tokenizer([prompt], padding="max_length", truncation=True, max_length=300, return_tensors="np").input_ids
+        ids = text.tokenizer(
+            [prompt],
+            padding="max_length",
+            truncation=True,
+            max_length=300,
+            return_tensors="np",
+        ).input_ids
         states, positions = text([prompt], True)
-        replay.data.update(ctx_tokens=ids, ctx_states=np.array(states), ctx_pos=np.array(positions),
-                           ctx_mask=ids != text.tokenizer.pad_token_id)
+        replay.data.update(
+            ctx_tokens=ids,
+            ctx_states=np.array(states),
+            ctx_pos=np.array(positions),
+            ctx_mask=ids != text.tokenizer.pad_token_id,
+        )
         self.args.seed = seed
         latent = self.pipeline._generate_latent([prompt], self.args, replay=replay)
         replay.data["fhat_final"] = nchw(latent)
-        replay.data["image"] = nchw(decode(self.pipeline.vae, latent.astype(mx.float16)))
+        replay.data["image"] = nchw(
+            decode(self.pipeline.vae, latent.astype(mx.float16))
+        )
         recorded = channels_last(reference["fhat_final"]).astype(mx.float16)
         replay.data["decoder_image"] = nchw(decode(self.pipeline.vae, recorded))
         return replay.data

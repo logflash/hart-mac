@@ -99,6 +99,11 @@ def profile_mps(args):
             )
         )
 
+    if args.fastvar:
+        from hart.fastvar import install_fastvar
+
+        install_fastvar(model)
+
     text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
     text_model = load_text_model(args.text_model_path, device)
     text_tokenizer_max_length = args.max_token_length
@@ -221,6 +226,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--warmup_iter", type=int, default=50)
     parser.add_argument("--profile_iter", type=int, default=100)
+    parser.add_argument(
+        "--fastvar",
+        action="store_true",
+        help="Enable FastVAR cached token pruning at the 48x48 and 64x64 scales.",
+    )
     parser.add_argument(
         "--mlx_cache_limit_gb",
         type=float,
