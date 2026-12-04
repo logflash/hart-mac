@@ -1,5 +1,4 @@
 import argparse
-import copy
 import datetime
 import os
 import random
@@ -19,7 +18,12 @@ from transformers import (
 )
 
 from hart.modules.models.transformer import HARTForT2I
-from hart.utils import default_prompts, encode_prompts, llm_system_prompt
+from hart.utils import (
+    default_prompts,
+    encode_prompts,
+    llm_system_prompt,
+    load_text_model,
+)
 
 
 def save_images(sample_imgs, sample_folder_dir, store_separately, prompts):
@@ -47,29 +51,68 @@ def save_images(sample_imgs, sample_folder_dir, store_separately, prompts):
         f.write("\n".join(prompts))
 
 
-def main(args):
-    device = torch.device("cuda")
+def profile_mlx(args):
+    import mlx.core as mx
+
+    from hart.mlx_inference import Pipeline
+
+    # Bound MLX's reusable-buffer cache so a short benchmark does not retain
+    # every decoder temporary up to the machine-wide memory limit.
+    mx.set_cache_limit(int(args.mlx_cache_limit_gb * 1_000_000_000))
+    mx.clear_cache()
+    mx.reset_peak_memory()
+    pipeline = Pipeline(args)
+    prompts = random.sample(default_prompts, args.batch_size)
+    for _ in range(args.warmup_iter):
+        pipeline.generate(prompts, args)
+    # Pipeline.generate evaluates the decoded pixels before returning, so this
+    # interval includes GPU execution for each batch and excludes PNG export.
+    start = time.perf_counter()
+    for _ in range(args.profile_iter):
+        pixels = pipeline.generate(prompts, args)
+    seconds_per_batch = (time.perf_counter() - start) / args.profile_iter
+    print(f"MLX batch size {args.batch_size}: {seconds_per_batch:.6f}s per batch")
+    print(
+        "MLX memory: "
+        f"{mx.get_peak_memory() / 1_000_000_000:.3f} GB peak active, "
+        f"{mx.get_cache_memory() / 1_000_000_000:.3f} GB cached"
+    )
+    if args.sample_folder_dir:
+        images = torch.from_numpy(np.array(pixels)).permute(0, 3, 1, 2)
+        if not images.isfinite().all():
+            raise ValueError("Generated image contains non-finite values")
+        save_images(images, args.sample_folder_dir, True, prompts)
+
+
+def profile_mps(args):
+    device = torch.device("mps")
 
     model = AutoModel.from_pretrained(args.model_path)
     model = model.to(device)
     model.eval()
 
     if args.use_ema:
-        ema_model = copy.deepcopy(model)
+        ema_model = model
         ema_model.load_state_dict(
-            torch.load(os.path.join(args.model_path, "ema_model.bin"))
+            torch.load(
+                os.path.join(args.model_path, "ema_model.bin"), map_location="cpu"
+            )
         )
 
+    if args.fastvar:
+        from hart.fastvar import install_fastvar
+
+        install_fastvar(model)
+
     text_tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
-    text_model = AutoModel.from_pretrained(args.text_model_path).to(device)
-    text_model.eval()
+    text_model = load_text_model(args.text_model_path, device)
     text_tokenizer_max_length = args.max_token_length
 
     prompts = random.sample(default_prompts, args.batch_size)
 
     with torch.inference_mode():
         with torch.autocast(
-            "cuda", enabled=True, dtype=torch.float16, cache_enabled=True
+            "mps", enabled=True, dtype=torch.float16, cache_enabled=True
         ):
 
             (
@@ -105,6 +148,7 @@ def main(args):
                 )
 
             # latency profile
+            torch.mps.synchronize()
             start_time = time.time()
             for _ in tqdm(range(args.profile_iter)):
                 (
@@ -129,12 +173,25 @@ def main(args):
                     context_position_ids=context_position_ids,
                     context_mask=context_mask,
                 )
+            torch.mps.synchronize()
             total_time = time.time() - start_time
 
     average_time = total_time / args.profile_iter
     print(
         f"Generation with batch_size = {args.batch_size} take {average_time:2f}s per step."
     )
+    if args.sample_folder_dir:
+        if not torch.isfinite(output_imgs).all().item():
+            raise ValueError("Generated image contains non-finite values")
+        save_images(output_imgs.clone(), args.sample_folder_dir, True, prompts)
+
+
+def main(args):
+    match args.backend:
+        case "mps":
+            profile_mps(args)
+        case "mlx":
+            profile_mlx(args)
 
 
 if __name__ == "__main__":
@@ -169,6 +226,28 @@ if __name__ == "__main__":
     )
     parser.add_argument("--warmup_iter", type=int, default=50)
     parser.add_argument("--profile_iter", type=int, default=100)
+    parser.add_argument(
+        "--fastvar",
+        action="store_true",
+        help="Enable FastVAR cached token pruning at the 48x48 and 64x64 scales.",
+    )
+    parser.add_argument(
+        "--mlx_cache_limit_gb",
+        type=float,
+        default=2.0,
+        help=(
+            "Maximum free-buffer cache retained by MLX " "(default: %(default)s GB)."
+        ),
+    )
+    parser.add_argument(
+        "--sample_folder_dir", help="Save the last timed batch and its prompts."
+    )
+    parser.add_argument(
+        "--backend",
+        choices=("mps", "mlx"),
+        default="mps",
+        help="Inference backend (default: %(default)s).",
+    )
     args = parser.parse_args()
 
     main(args)

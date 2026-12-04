@@ -1,0 +1,119 @@
+{
+ "description": "16 fixed prompts for warm latency and peak memory: the 10 HART paper prompts (Figs. 11-12, seed = figure order) and one MJHQ-30K prompt for each of 6 categories (the validation prompts; the first 4 are the teacher-forcing prompts). The official CUDA runs used the same prompts and seeds.",
+ "settings": {
+  "model": "hart-0.7b-1024px (EMA weights)",
+  "text_encoder": "Qwen2-VL-1.5B-Instruct",
+  "resolution": 1024,
+  "cfg": 4.5,
+  "more_smooth": true,
+  "llm_system_prompt": true,
+  "max_token_length": 300,
+  "top_k": "600 (scales 0-6) / 300 (scales 7-13)",
+  "diffusion_steps": 8,
+  "batch": 1
+ },
+ "prompts": [
+  {
+   "id": "fig11-1",
+   "set": "hart_paper",
+   "seed": 0,
+   "prompt": "A boy and a girl fall in love."
+  },
+  {
+   "id": "fig11-2",
+   "set": "hart_paper",
+   "seed": 1,
+   "prompt": "Full body shot, a French woman, Photography, French Streets background, backlighting, rim light, Fujifilm."
+  },
+  {
+   "id": "fig11-3",
+   "set": "hart_paper",
+   "seed": 2,
+   "prompt": "Drone view of waves crashing against the rugged cliffs along Big Sur’s Garay Point beach. The crashing blue waters create white-tipped waves, while the golden light of the setting sun illuminates the rocky shore."
+  },
+  {
+   "id": "fig11-4",
+   "set": "hart_paper",
+   "seed": 3,
+   "prompt": "A dog that has been meditating all the time"
+  },
+  {
+   "id": "fig11-5",
+   "set": "hart_paper",
+   "seed": 4,
+   "prompt": "Editorial photoshoot of a old woman, high fashion 2000s fashion"
+  },
+  {
+   "id": "fig12-1",
+   "set": "hart_paper",
+   "seed": 5,
+   "prompt": "A alpaca made of colorful building blocks, cyberpunk."
+  },
+  {
+   "id": "fig12-2",
+   "set": "hart_paper",
+   "seed": 6,
+   "prompt": "8k uhd A man looks up at the starry sky, lonely and ethereal, Minimalism, Chaotic composition Op Art."
+  },
+  {
+   "id": "fig12-3",
+   "set": "hart_paper",
+   "seed": 7,
+   "prompt": "A close-up photo of a person. The subject is a woman. She wore a blue coat with a gray dress underneath. She has blue eyes and blond hair, and wears a pair of earrings. Behind are blurred city buildings and streets."
+  },
+  {
+   "id": "fig12-4",
+   "set": "hart_paper",
+   "seed": 8,
+   "prompt": "A melting apple"
+  },
+  {
+   "id": "fig12-5",
+   "set": "hart_paper",
+   "seed": 9,
+   "prompt": "beautiful lady, freckles, big smile, blue eyes, short ginger hair, dark makeup, wearing a floral blue vest top, soft light, dark grey background."
+  },
+  {
+   "id": "mjhq-animals",
+   "set": "mjhq30k",
+   "mjhq_id": "e140ec73d49f38e4e248c1dfc0d0804715aeaae2",
+   "seed": 0,
+   "prompt": "photo of a 50 year old white photographer with two pet tigers, low angle, wide angle, dynamic pose, morbid, grim dark, very detailed, dense atmospheric, epic, dramatic, photorealistic, hyper ornate details,"
+  },
+  {
+   "id": "mjhq-art",
+   "set": "mjhq30k",
+   "mjhq_id": "fc3408c16cb0b5aed6e4d410c2aeb25064ed02ae",
+   "seed": 1,
+   "prompt": "A basilisk, surrounded by an tentacle. Lovecraftian style. Digital art."
+  },
+  {
+   "id": "mjhq-fashion",
+   "set": "mjhq30k",
+   "mjhq_id": "9abf9605f7ed2c05956f12c2f9ca55229dae7c1f",
+   "seed": 2,
+   "prompt": "the most impossibly detailed party, gorgeous, shadow, accent light, gourmet, models, perfect faces, anatomically correct, jhene aiko, usher, jojo, tamera mowry, talking and dancing, party, pots and pans, plants, skin, rich, svg, upscaled, hyper resolution, texture, the best resolution possible, 2560 x 2020, dimension, hyper detail, crystal clear resolution, fast shutter speed"
+  },
+  {
+   "id": "mjhq-food",
+   "set": "mjhq30k",
+   "mjhq_id": "6a8fbfe86aee81dd605f1dbab2099c73bcb18ec7",
+   "seed": 3,
+   "prompt": "Stock photo, Chicken Broast, Al baik Broast vibrant colors, award winning photography, realistic photography"
+  },
+  {
+   "id": "mjhq-indoor",
+   "set": "mjhq30k",
+   "mjhq_id": "76b9f4bcfeb0fc7537860a0302a924bdd565a974",
+   "seed": 4,
+   "prompt": "A futuristic medical laboratory with various advanced medical devices, such as a robotic surgical arm and a diagnostic machine, powered by Rust, in the style of fantasy, ultra detailed illustration, spare and elegant brushwork, eyecatching, Red, Sky 32k"
+  },
+  {
+   "id": "mjhq-landscape",
+   "set": "mjhq30k",
+   "mjhq_id": "d8caf94acdb182fecbfaa044d38dc91d7c29bc16",
+   "seed": 5,
+   "prompt": "Imagine a captivating landscape artwork painted with the vibrant and flowing medium of watercolors, designed to adorn your wallpaper. This artwork transports you to a breathtaking coastal scene, where land and sea converge in a harmonious display of natural beauty. In this picturesque setting, a golden sandy beach stretches along the shoreline, kissed by gentle waves. The watercolors blend warm earth tones, such as soft yellows and sandy browns, capturing the suns warm embrace on the sandy expanse. Each stroke of the brush mimics the texture and subtle undulations of the beach, evoking a sense of relaxation and tranquility. The azure waters of the sea extend into the distance, sparkling with hints of greens and blues. The watercolors capture the everchanging hues and movements of the ocean, creating a sense of depth and serenity. Gentle brushstrokes mimic the lapping waves and the playful interplay of light and shadow on the waters surface. On the horizon, a majestic lighthouse stands tall against the vast expanse of the sky. The watercolors blend shades of creams and whites, highlighting the lighthouses iconic structure and guiding presence. Delicate details capture the intricate architectural elements, while soft washes of color create a sense of atmospheric perspective. Above, the sky unfolds in a canvas of soft pastels and wispy clouds. The watercolors blend gentle pinks, purples, and blues, mimicking the serene and ethereal atmosphere of a tranquil day. The artists brushwork captures the ephemeral nature of clouds, with delicate strokes adding a sense of movement and tranquility. Throughout the artwork, subtle details add depth and visual interest. Seagulls soaring in the sky, a sailboat on the horizon, or a lone figure strolling along the beach can be ..."
+  }
+ ]
+}

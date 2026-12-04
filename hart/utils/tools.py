@@ -9,7 +9,8 @@ __rank, __local_rank, __world_size, __device = (
     0,
     0,
     1,
-    "cuda" if torch.cuda.is_available() else "cpu",
+    #"cuda" if torch.cuda.is_available() else "cpu",
+    "mps" if torch.backends.mps.is_available() else "cpu",
 )
 
 
@@ -33,6 +34,22 @@ def tokenize_fn(
     ]
     input_ids = [tokenized.input_ids[0] for tokenized in tokenized_list]
     return input_ids
+
+
+def load_text_model(path, device, **kwargs):
+    """Load HART's text encoder, preserving Qwen2 rotary precision under MPS autocast."""
+    model = transformers.AutoModel.from_pretrained(path, **kwargs).to(device).eval()
+    if model.device.type == "mps" and model.config.model_type == "qwen2":
+
+        # Transformers 4.50.3 disables CPU autocast inside Qwen2 RoPE on Macs. Guard the actual MPS calculation.
+        rotary_forward = model.rotary_emb.forward
+
+        def rotary_in_fp32(x, position_ids):
+            with torch.autocast("mps", enabled=False):
+                return rotary_forward(x, position_ids)
+
+        model.rotary_emb.forward = rotary_in_fp32
+    return model
 
 
 def encode_prompts(

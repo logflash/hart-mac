@@ -7,7 +7,7 @@ import functools
 import math
 from typing import Tuple, Union
 
-import hart_backend.fused_kernels
+# import hart_backend.fused_kernels
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -63,7 +63,7 @@ except ImportError:
             else attn.softmax(dim=-1)
         ) @ value
 
-
+   
 @functools.cache
 def get_position_ids_1d(batch_size, L, device):
     # [batch_size, L]
@@ -164,6 +164,26 @@ def context_pooling(context_tokens, context_mask=None, mode="avg"):
 def get_xattn_mask(context_mask):
     return context_mask.sum(1).tolist()
 
+def rope_sbhd(t, freqs):
+    d2 = freqs.shape[-1]
+    t_rot, t_pass = t[..., :d2].float(), t[..., d2:]
+    out = t_rot * freqs.cos() + rotate_half(t_rot) * freqs.sin()
+    return torch.cat((out.to(t.dtype), t_pass), dim=-1)
+
+def fused_rope_forward_func(t, freqs, transpose_output_memory):
+    out = rope_sbhd(t, freqs[: t.shape[0]])
+    if transpose_output_memory:
+        out = out.transpose(0, 1).contiguous().transpose(0, 1)
+    return out
+
+def fused_rope_backward_func(grad_output, freqs, transpose_output_memory):
+    return fused_rope_forward_func(grad_output, -freqs, transpose_output_memory)
+
+def fused_rope_with_pos_forward_func(t, freqs, transpose_output_memory):
+    out = rope_sbhd(t, freqs.transpose(0, 1).unsqueeze(2))
+    if transpose_output_memory:
+        out = out.transpose(0, 1).contiguous().transpose(0, 1)
+    return out
 
 class FusedRoPEFunc(torch.autograd.Function):
     """
@@ -185,11 +205,16 @@ class FusedRoPEFunc(torch.autograd.Function):
         if freqs.dtype != torch.float32:
             freqs = freqs.float()
         if tensor_format == "sbhd":
-            output = hart_backend.fused_kernels.fused_rope_forward_func(t, freqs, False)
+            # output = hart_backend.fused_kernels.fused_rope_forward_func(t, freqs, False)
+            output = fused_rope_forward_func(t, freqs, False)
         elif tensor_format == "bshd":
-            output = hart_backend.fused_kernels.fused_rope_forward_func(
+            # output = hart_backend.fused_kernels.fused_rope_forward_func(
+            #     t.transpose(0, 1), freqs, True
+            # ).transpose(0, 1)
+            output = fused_rope_forward_func(
                 t.transpose(0, 1), freqs, True
             ).transpose(0, 1)
+            
         else:
             raise ValueError(f"Unsupported tensor_format: {tensor_format}.")
         ctx.save_for_backward(freqs)
@@ -203,11 +228,13 @@ class FusedRoPEFunc(torch.autograd.Function):
     ) -> Tuple[Union[torch.Tensor, None], ...]:
         (freqs,) = ctx.saved_tensors
         if ctx.tensor_format == "sbhd":
-            grad_input = hart_backend.fused_kernels.fused_rope_backward_func(
+            # grad_input = hart_backend.fused_kernels.fused_rope_backward_func(
+            grad_input = fused_rope_backward_func(
                 grad_output, freqs, False
             )
         elif ctx.tensor_format == "bshd":
-            grad_input = hart_backend.fused_kernels.fused_rope_backward_func(
+            # grad_input = hart_backend.fused_kernels.fused_rope_backward_func(
+            grad_input = fused_rope_backward_func(
                 grad_output.transpose(0, 1), freqs, True
             ).transpose(0, 1)
         else:
@@ -236,11 +263,17 @@ class FusedRoPEFuncWithPos(torch.autograd.Function):
         if freqs.dtype != torch.float32:
             freqs = freqs.float()
         if tensor_format == "sbhd":
-            output = hart_backend.fused_kernels.fused_rope_with_pos_forward_func(
+            # output = hart_backend.fused_kernels.fused_rope_with_pos_forward_func(
+            #     t, freqs, False
+            # )
+            output = fused_rope_with_pos_forward_func(
                 t, freqs, False
             )
         elif tensor_format == "bshd":
-            output = hart_backend.fused_kernels.fused_rope_with_pos_forward_func(
+            # output = hart_backend.fused_kernels.fused_rope_with_pos_forward_func(
+            #     t.transpose(0, 1), freqs, True
+            # ).transpose(0, 1)
+            output = fused_rope_with_pos_forward_func(
                 t.transpose(0, 1), freqs, True
             ).transpose(0, 1)
         else:
@@ -376,7 +409,8 @@ class FusedLlamaRotaryEmbedding2DWithPos(nn.Module):
             device_type = x.device.type
             device_type = (
                 device_type
-                if isinstance(device_type, str) and device_type != "mps"
+                # if isinstance(device_type, str) and device_type != "mps"
+                if isinstance(device_type, str)
                 else "cpu"
             )
             with torch.autocast(device_type=device_type, enabled=False):
@@ -491,17 +525,22 @@ class LlamaRMSNormFused(nn.Module):
         self.variance_epsilon = eps
         self.use_quant = use_quant
 
+    # def forward(self, x: torch.Tensor) -> torch.Tensor:
+    #     out = (
+    #         torch.empty_like(x, dtype=torch.int8)
+    #         if self.use_quant
+    #         else torch.empty_like(x)
+    #     )
+    #     self.weight.data = self.weight.data.to(x)
+    #     hart_backend.fused_kernels.rms_norm(
+    #         out, x, self.weight.data, self.variance_epsilon, self.use_quant
+    #     )
+    #     return out
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        out = (
-            torch.empty_like(x, dtype=torch.int8)
-            if self.use_quant
-            else torch.empty_like(x)
-        )
-        self.weight.data = self.weight.data.to(x)
-        hart_backend.fused_kernels.rms_norm(
-            out, x, self.weight.data, self.variance_epsilon, self.use_quant
-        )
-        return out
+        x_f = x.float()
+        variance = x_f.pow(2).mean(-1, keepdim=True)
+        x_normed = x_f * torch.rsqrt(variance + self.variance_epsilon)
+        return x_normed.to(x.dtype) * self.weight.to(x.dtype)
 
 
 # from hf transformers:
@@ -548,7 +587,8 @@ class LlamaRotaryEmbedding1D(nn.Module):
         device_type = x.device.type
         device_type = (
             device_type
-            if isinstance(device_type, str) and device_type != "mps"
+            # if isinstance(device_type, str) and device_type != "mps"
+            if isinstance(device_type, str)
             else "cpu"
         )
         with torch.autocast(device_type=device_type, enabled=False):
@@ -613,7 +653,8 @@ class LlamaRotaryEmbedding(nn.Module):
         device_type = x.device.type
         device_type = (
             device_type
-            if isinstance(device_type, str) and device_type != "mps"
+            # if isinstance(device_type, str) and device_type != "mps"
+            if isinstance(device_type, str)
             else "cpu"
         )
         with torch.autocast(device_type=device_type, enabled=False):
@@ -672,11 +713,19 @@ class MultiHeadCrossAttention(nn.Module):
         if mask is not None:
             raise NotImplementedError
             attn_bias = xformers.ops.fmha.BlockDiagonalMask.from_seqlens([N] * B, mask)
-        x = xformers.ops.memory_efficient_attention(
-            q, k, v, p=self.attn_drop.p, attn_bias=attn_bias
-        )
+        # x = xformers.ops.memory_efficient_attention(
+        #     q, k, v, p=self.attn_drop.p, attn_bias=attn_bias
+        # )
 
-        x = x.view(B, -1, C)
+        # x = x.view(B, -1, C)
+        x = F.scaled_dot_product_attention(
+            q.transpose(1, 2),
+            k.transpose(1, 2),
+            v.transpose(1, 2),
+            dropout_p=self.attn_drop.p if self.training else 0.0,
+        ).transpose(1, 2)
+
+        x = x.reshape(B, -1, C)
         x = self.proj(x)
         x = self.proj_drop(x)
         return x
