@@ -384,7 +384,11 @@ class Pipeline:
         for step in reversed(range(schedule.num_timesteps)):
             first, _ = mx.split(x, 2, axis=0)
             inputs = x if guidance == 1 else mx.concatenate([first, first], axis=0)
-            h = linear(weights, prefix + "input_proj", inputs.astype(mx.float16))
+            h = linear(
+                weights,
+                prefix + "input_proj",
+                mx.clip(inputs, -1e3, 1e3).astype(mx.float16),
+            )
 
             # The eight sampling steps map back to the training timesteps that the denoiser learned to recognize.
             modulation = nn.silu(
