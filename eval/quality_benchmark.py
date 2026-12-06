@@ -457,6 +457,8 @@ def generate(args, records, run_dir):
         "warmup": args.warmup,
         "batch_size": 1,
         "fastvar": args.fastvar,
+        "cfg_cutoff": args.cfg_cutoff,
+        "cfg_mode": args.cfg_mode,
         "load_s": load_seconds,
         **summarize_latency(latencies),
         "raw_warm_latencies_s": latencies,
@@ -736,6 +738,19 @@ Examples:
         action="store_true",
         help="Enable FastVAR cached token pruning at the 48x48 and 64x64 scales.",
     )
+    parser.add_argument(
+        "--cfg-cutoff",
+        type=int,
+        default=0,
+        choices=(0, 36, 48, 64),
+        help="MLX only: stop running the unconditional branch from this grid size on.",
+    )
+    parser.add_argument(
+        "--cfg-mode",
+        choices=("drop", "delta"),
+        default="drop",
+        help="MLX only: after the cutoff, use no guidance or reuse the last guidance delta.",
+    )
     parser.add_argument("--max-token-length", type=int, default=300)
     parser.add_argument(
         "--use-ema", action=argparse.BooleanOptionalAction, default=True
@@ -793,6 +808,8 @@ def main():
                 "batch_size": 1,
                 "cfg": args.cfg,
                 "fastvar": args.fastvar,
+                "cfg_cutoff": args.cfg_cutoff,
+                "cfg_mode": args.cfg_mode,
                 "more_smooth": args.more_smooth,
                 "system_prompt": True,
                 "context_tokens": args.max_token_length,

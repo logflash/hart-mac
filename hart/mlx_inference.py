@@ -366,15 +366,25 @@ class Pipeline:
             self.fastvar_resize = {
                 size: resize_matrix(FASTVAR_CACHE, size, "area") for size in FASTVAR_RATIOS
             }
-        mx.eval(self.weights, self.vae, self.up, self.down, self.levels)
+        self.cfg_cutoff = getattr(args, "cfg_cutoff", 0)
+        self.cfg_mode = getattr(args, "cfg_mode", "drop")
+        self.delta_resize = {}
+        if self.cfg_cutoff and self.cfg_mode == "delta":
+            source = self.scales[self.scales.index(self.cfg_cutoff) - 1]
+            self.delta_resize = {
+                size: resize_matrix(source, size, "bicubic")
+                for size in self.scales
+                if size >= self.cfg_cutoff
+            }
+        mx.eval(self.weights, self.vae, self.up, self.down, self.levels, self.delta_resize)
 
-    def diffuse(self, condition, guidance, replay=None):
+    def diffuse(self, condition, guidance, replay=None, single=False):
         """Sample a 32-channel correction for each token in the final grid."""
         weights, schedule = self.weights, self.schedule
         prefix = "diffloss.net."
         cond = linear(weights, prefix + "cond_embed", condition)
         normal = mx.random.normal if replay is None else replay.diffusion_noise
-        if guidance == 1:
+        if single or guidance == 1:
             x = normal((*condition.shape[:-1], 32))
         else:
 
@@ -382,8 +392,11 @@ class Pipeline:
             noise = normal((condition.shape[0] // 2, condition.shape[1], 32))
             x = mx.concatenate([noise, noise], axis=0)
         for step in reversed(range(schedule.num_timesteps)):
-            first, _ = mx.split(x, 2, axis=0)
-            inputs = x if guidance == 1 else mx.concatenate([first, first], axis=0)
+            if single or guidance == 1:
+                inputs = x
+            else:
+                first, _ = mx.split(x, 2, axis=0)
+                inputs = mx.concatenate([first, first], axis=0)
             h = linear(
                 weights,
                 prefix + "input_proj",
@@ -430,7 +443,7 @@ class Pipeline:
 
             # Each grid position predicts 32 noise values and 32 values that control uncertainty in the next update.
             predicted_noise, variance = mx.split(out.astype(mx.float32), 2, axis=-1)
-            if guidance != 1:
+            if not single and guidance != 1:
                 conditional, unconditional = mx.split(predicted_noise, 2, axis=0)
                 guided = conditional * (1 + guidance) - guidance * unconditional
                 predicted_noise = mx.concatenate([guided, guided], axis=0)
@@ -455,13 +468,14 @@ class Pipeline:
                     + (1 - variance_fraction)
                     * schedule.posterior_log_variance_clipped[step].item()
                 )
-                x = x + mx.exp(0.5 * log_variance) * normal(x.shape)
+                step_noise = normal((2 * x.shape[0], *x.shape[1:]) if single else x.shape)
+                x = x + mx.exp(0.5 * log_variance) * step_noise[: x.shape[0]]
 
         # Keep the conditioned half and convert its residual to the visual codebook’s scale, as in DiffLoss.sample.
         residual = x * 0.6
         if replay is not None:
             replay.observe_diffusion(condition, guidance, residual)
-        return mx.split(residual, 2, axis=0)[0]
+        return residual if single else mx.split(residual, 2, axis=0)[0]
 
     def generate(self, prompts, args):
 
@@ -571,8 +585,18 @@ class Pipeline:
         x = cond
         last_stage = len(self.scales) - 1
         fastvar_cache = None
+        delta = None
         for stage, size in enumerate(self.scales):
             x = x + self.levels[stage]
+            if self.cfg_cutoff and size == self.cfg_cutoff:
+                x, text_positions = x[:batch], text_positions[:batch]
+                scale, shift = scale[:batch], shift[:batch]
+                kv_cache = {i: (k[:batch], v[:batch]) for i, (k, v) in kv_cache.items()}
+                if fastvar_cache:
+                    fastvar_cache = [
+                        tuple(out[:batch] for out in pair) for pair in fastvar_cache
+                    ]
+            single = bool(self.cfg_cutoff) and size >= self.cfg_cutoff
             angles = stage_rotary_angles(stage, size, text_positions)
             pruned = self.fastvar and size in FASTVAR_RATIOS
             outputs = []
@@ -604,8 +628,17 @@ class Pipeline:
                 "head",
                 rms(weights, "head_nm.ln_wo_grad", h) * (1 + scale) + shift,
             )
-            pos_logits, neg_logits = mx.split(logits.astype(mx.float32), 2, axis=0)
-            logits = (1 + guidance) * pos_logits - guidance * neg_logits
+            if single:
+                logits = logits.astype(mx.float32)
+                if delta is not None:
+                    logits = logits + guidance * resize(
+                        delta, self.delta_resize[size]
+                    ).reshape(batch, -1, delta.shape[-1])
+            else:
+                pos_logits, neg_logits = mx.split(logits.astype(mx.float32), 2, axis=0)
+                logits = (1 + guidance) * pos_logits - guidance * neg_logits
+                if self.delta_resize and self.scales[stage + 1] == self.cfg_cutoff:
+                    delta = (pos_logits - neg_logits).reshape(batch, size, size, -1)
             top_k = 600 if stage < 7 else 300
             if replay is not None:
                 ids = replay.sampled_ids(stage, logits, top_k)
@@ -626,11 +659,11 @@ class Pipeline:
 
                 # Condition diffusion on the sampled code even when smoothing blends several codes for reconstruction.
                 word = linear(weights, "word_embed", discrete)
-                condition = rms(
-                    weights, "decoder_norm", x + mx.concatenate([word, word], axis=0)
-                )
+                if not single:
+                    word = mx.concatenate([word, word], axis=0)
+                condition = rms(weights, "decoder_norm", x + word)
                 latent = latent + (
-                    embedding + self.diffuse(condition, guidance, replay)
+                    embedding + self.diffuse(condition, guidance, replay, single)
                 ).reshape(batch, 64, 64, 32)
                 break
             upsampled = resize(
@@ -655,6 +688,6 @@ class Pipeline:
                 latent, next_grid = replay.transition(stage, latent, next_grid)
             next_grid = next_grid.reshape(batch, -1, 32)
             word = linear(weights, "word_embed", next_grid.astype(mx.float16))
-            x = mx.concatenate([word, word], axis=0)
+            x = word if single else mx.concatenate([word, word], axis=0)
             mx.eval(x, latent, list(kv_cache.values()))
         return latent
