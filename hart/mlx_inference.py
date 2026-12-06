@@ -219,27 +219,91 @@ def conv(weights, prefix, x):
     )
 
 
-def group_norm(weights, prefix, x):
-    groups = x.astype(mx.float32).reshape(*x.shape[:-1], 32, -1)
-
-    # Reduce over height, width, and channels per group, keeping each image and group independent.
-    axes = (1, 2, 4)
-    centered = groups - groups.mean(axis=axes, keepdims=True)
-    normed = centered * mx.rsqrt(
-        mx.mean(mx.square(centered), axis=axes, keepdims=True) + 1e-6
+GROUP_STATS = mx.fast.metal_kernel(
+    name="group_stats",
+    input_names=["x"],
+    output_names=["out"],
+    source="""
+        uint index = thread_position_in_grid.x;
+        uint row = index / 32;
+        uint group = index % 32;
+        uint width = x_shape[1];
+        uint channels = x_shape[2];
+        uint per_group = channels / 32;
+        uint start = row * width * channels + group * per_group;
+        float total = 0.0f;
+        float squares = 0.0f;
+        for (uint w = 0; w < width; ++w) {
+            uint offset = start + w * channels;
+            for (uint c = 0; c < per_group; ++c) {
+                float value = float(x[offset + c]);
+                total += value;
+                squares += value * value;
+            }
+        }
+        out[2 * index] = total;
+        out[2 * index + 1] = squares;
+    """,
+)
+GROUP_APPLY = {
+    silu: mx.fast.metal_kernel(
+        name="group_apply_silu" if silu else "group_apply",
+        input_names=["x", "gain", "offset"],
+        output_names=["out"],
+        source="""
+            uint index = thread_position_in_grid.x;
+            uint channel = index % gain_shape[0];
+            float value = float(x[index]) * gain[channel] + offset[channel];
+        """
+        + (
+            "out[index] = T(value / (1.0f + metal::exp(-value)));"
+            if silu
+            else "out[index] = T(value);"
+        ),
     )
-    return (
-        normed.reshape(x.shape) * weights[prefix + ".weight"]
-        + weights[prefix + ".bias"]
-    ).astype(x.dtype)
+    for silu in (True, False)
+}
+
+
+def group_norm(weights, prefix, x, silu=False):
+    _, height, width, channels = x.shape
+    per_group = channels // 32
+    weight = weights[prefix + ".weight"].astype(mx.float32)
+    bias = weights[prefix + ".bias"].astype(mx.float32)
+    outputs = []
+    for image in x:
+        partial = GROUP_STATS(
+            inputs=[image],
+            template=[("T", x.dtype)],
+            grid=(height * 32, 1, 1),
+            threadgroup=(32, 1, 1),
+            output_shapes=[(height, 32, 2)],
+            output_dtypes=[mx.float32],
+        )[0]
+        moments = partial.sum(axis=0) / (height * width * per_group)
+        mean = moments[:, 0]
+        variance = moments[:, 1] - mx.square(mean)
+        gain = mx.repeat(mx.rsqrt(variance + 1e-6), per_group) * weight
+        offset = bias - mx.repeat(mean, per_group) * gain
+        outputs.append(
+            GROUP_APPLY[silu](
+                inputs=[image, gain, offset],
+                template=[("T", x.dtype)],
+                grid=(image.size, 1, 1),
+                threadgroup=(256, 1, 1),
+                output_shapes=[image.shape],
+                output_dtypes=[x.dtype],
+            )[0]
+        )
+    return mx.stack(outputs)
 
 
 def decode(weights, latent):
     """Decode a channels-last 64×64 latent to 1024×1024 RGB pixels in [0, 1]."""
 
     def block(x, p):
-        h = conv(weights, p + ".conv1", nn.silu(group_norm(weights, p + ".norm1", x)))
-        h = conv(weights, p + ".conv2", nn.silu(group_norm(weights, p + ".norm2", h)))
+        h = conv(weights, p + ".conv1", group_norm(weights, p + ".norm1", x, True))
+        h = conv(weights, p + ".conv2", group_norm(weights, p + ".norm2", h, True))
         if p + ".nin_shortcut.weight" in weights:
             x = conv(weights, p + ".nin_shortcut", x)
         return x + h
@@ -271,7 +335,7 @@ def decode(weights, latent):
     x = conv(
         weights,
         prefix + "conv_out",
-        nn.silu(group_norm(weights, prefix + "norm_out", x)),
+        group_norm(weights, prefix + "norm_out", x, True),
     )
     return (mx.clip(x, -1, 1) + 1) * 0.5
 
