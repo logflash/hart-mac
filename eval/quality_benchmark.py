@@ -459,6 +459,7 @@ def generate(args, records, run_dir):
         "fastvar": args.fastvar,
         "cfg_cutoff": args.cfg_cutoff,
         "cfg_mode": args.cfg_mode,
+        "diffusion_steps": args.diffusion_steps,
         "load_s": load_seconds,
         **summarize_latency(latencies),
         "raw_warm_latencies_s": latencies,
@@ -742,7 +743,7 @@ Examples:
         "--cfg-cutoff",
         type=int,
         default=0,
-        choices=(0, 36, 48, 64),
+        choices=(0, 27, 36, 48, 64),
         help="MLX only: stop running the unconditional branch from this grid size on.",
     )
     parser.add_argument(
@@ -750,6 +751,12 @@ Examples:
         choices=("drop", "delta"),
         default="drop",
         help="MLX only: after the cutoff, use no guidance or reuse the last guidance delta.",
+    )
+    parser.add_argument(
+        "--diffusion-steps",
+        type=int,
+        default=0,
+        help="MLX only: sampling steps of the residual diffusion head (0 keeps the checkpoint's 8).",
     )
     parser.add_argument("--max-token-length", type=int, default=300)
     parser.add_argument(
@@ -810,6 +817,7 @@ def main():
                 "fastvar": args.fastvar,
                 "cfg_cutoff": args.cfg_cutoff,
                 "cfg_mode": args.cfg_mode,
+                "diffusion_steps": args.diffusion_steps,
                 "more_smooth": args.more_smooth,
                 "system_prompt": True,
                 "context_tokens": args.max_token_length,

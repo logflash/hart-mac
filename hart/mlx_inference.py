@@ -339,7 +339,8 @@ class Pipeline:
             ("vae.decoder.", "vae.quantize.", "vae.post_quant_conv."),
         )
         self.schedule = create_diffusion(
-            cfg["num_sampling_steps"], noise_schedule="cosine"
+            str(getattr(args, "diffusion_steps", 0) or cfg["num_sampling_steps"]),
+            noise_schedule="cosine",
         )
 
         # Cache the resize weights used to accumulate each grid and prepare the next one.
