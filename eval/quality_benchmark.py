@@ -457,6 +457,7 @@ def generate(args, records, run_dir):
         "warmup": args.warmup,
         "batch_size": 1,
         "fastvar": args.fastvar,
+        "quant_bits": args.quant_bits,
         "load_s": load_seconds,
         **summarize_latency(latencies),
         "raw_warm_latencies_s": latencies,
@@ -657,6 +658,8 @@ def write_summary(run_dir, result):
     (run_dir / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
     columns = (
         "backend",
+        "fastvar",
+        "quant_bits",
         "n",
         "fid",
         "mean_clip_score",
@@ -668,10 +671,14 @@ def write_summary(run_dir, result):
         writer = csv.DictWriter(output, fieldnames=columns)
         writer.writeheader()
         writer.writerow({column: result.get(column) for column in columns})
-    print("\n| Backend | N | FID ↓ | Mean CLIP ↑ | Warm latency ↓ | Peak memory ↓ |")
-    print("|---|---:|---:|---:|---:|---:|")
     print(
-        f"| {result.get('backend')} | {result.get('n')} | "
+        "\n| Backend | FastVAR | Quant bits | N | FID ↓ | Mean CLIP ↑ | "
+        "Warm latency ↓ | Peak memory ↓ |"
+    )
+    print("|---|:---:|---:|---:|---:|---:|---:|---:|")
+    print(
+        f"| {result.get('backend')} | {result.get('fastvar', False)} | "
+        f"{result.get('quant_bits', 0)} | {result.get('n')} | "
         f"{result.get('fid', float('nan')):.3f} | "
         f"{result.get('mean_clip_score', float('nan')):.3f} | "
         f"{result.get('mean_warm_latency_s', float('nan')):.3f} s | "
@@ -691,6 +698,7 @@ an exactly-N balanced subset from MJHQ-30K metadata.
 
 Examples:
   python -m eval.quality_benchmark --backend mlx --n 128 --mode all
+  python -m eval.quality_benchmark --backend mlx --fastvar --quant-bits 8 --n 16 --mode all
   python -m eval.quality_benchmark --backend mps --n 128 --mode all
   python -m eval.quality_benchmark --backend cpu --n 128 --mode all
   python -m eval.quality_benchmark --backend cuda --n 128 --mode generate
@@ -736,6 +744,13 @@ Examples:
         action="store_true",
         help="Enable FastVAR cached token pruning at the 48x48 and 64x64 scales.",
     )
+    parser.add_argument(
+        "--quant-bits",
+        type=int,
+        choices=(0, 4, 8),
+        default=0,
+        help="MLX only: quantize transformer linear weights (default: disabled).",
+    )
     parser.add_argument("--max-token-length", type=int, default=300)
     parser.add_argument(
         "--use-ema", action=argparse.BooleanOptionalAction, default=True
@@ -750,11 +765,17 @@ Examples:
         parser.error("--warmup cannot be negative")
     if args.mlx_cache_limit_gb < 0:
         parser.error("--mlx-cache-limit-gb cannot be negative")
+    if args.quant_bits and args.backend != "mlx":
+        parser.error("--quant-bits applies only to the MLX backend")
     args.reference_dir = args.reference_dir or str(
         Path(args.mjhq_root) / "mjhq30k_imgs"
     )
-    args.output_dir = (
-        args.output_dir or f"results/quality_benchmark/{args.backend}_n{args.n}"
+    variant = ["fastvar"] if args.fastvar else []
+    if args.quant_bits:
+        variant.append(f"w{args.quant_bits}")
+    suffix = "_" + "_".join(variant) if variant else ""
+    args.output_dir = args.output_dir or (
+        f"results/quality_benchmark/{args.backend}{suffix}_n{args.n}"
     )
     args.use_llm_system_prompt = True
     return args
@@ -793,6 +814,7 @@ def main():
                 "batch_size": 1,
                 "cfg": args.cfg,
                 "fastvar": args.fastvar,
+                "quant_bits": args.quant_bits,
                 "more_smooth": args.more_smooth,
                 "system_prompt": True,
                 "context_tokens": args.max_token_length,

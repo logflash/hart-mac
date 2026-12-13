@@ -238,12 +238,23 @@ PYTORCH_ENABLE_MPS_FALLBACK=0 python -m eval.quality_benchmark \
 | MLX | `--backend mlx --output-dir results/benchmark/mlx` |
 | CPU | `--backend cpu --output-dir results/benchmark/cpu` |
 | With FastVAR | add `--fastvar`, with another `--output-dir` |
+| MLX W8 or W4 | add `--quant-bits 8` or `--quant-bits 4` |
 | Latency and memory only (no MJHQ-30K needed) | `--mode generate` |
 
 On an NVIDIA GPU, run `--backend cuda --mode generate`, copy the output folder to the Mac and run the same command there
 with `--mode score`, so that the same machine scores every backend.
 
-**Weight quantization (MLX).** Latency and memory of W8, W4 and FastVAR + W8 on the same prompts:
+**Weight quantization (MLX).** The unified benchmark can measure quality,
+latency and peak memory for W8 or W4, alone or together with FastVAR:
+
+```bash
+python -m eval.quality_benchmark --backend mlx --fastvar --quant-bits 8 \
+  --mode all --n 16 --prompts eval/hart_paper_prompts_16.json \
+  --output-dir results/benchmark/mlx_fastvar_w8
+```
+
+For the standalone latency and memory benchmark of W8, W4 and FastVAR + W8 on
+the same prompts:
 
 ```bash
 python -m eval.latency_memory --variants fp16 fastvar w8 w4 fastvar_w8 \
@@ -364,7 +375,6 @@ prints them. Profiling, optimization results and negative results are described 
 ### What is not included
 
 - The traces of the 16 prompts on the RTX A6000, and so the LPIPS columns of the main results table.
-- The CLIP score of W8 and W4, and the FastVAR + W4 benchmark: `eval.quality_benchmark` has no option for quantization.
 - The raw results of the M5 Max and the Mac mini.
 
 ## More tools
