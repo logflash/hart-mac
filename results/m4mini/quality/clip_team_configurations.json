@@ -1,0 +1,18 @@
+{
+  "mlx": {
+    "mean_clip_score": 28.442533254623413,
+    "n": 16
+  },
+  "mlx_fastvar": {
+    "mean_clip_score": 27.76720416545868,
+    "n": 16
+  },
+  "mps": {
+    "mean_clip_score": 28.002715229988098,
+    "n": 16
+  },
+  "mps_fastvar": {
+    "mean_clip_score": 27.341026425361633,
+    "n": 16
+  }
+}
