@@ -67,7 +67,7 @@ hf download mit-han-lab/hart-0.7b-1024px --revision b1521ff1449d6817c685b08614c5
 hf download mit-han-lab/Qwen2-VL-1.5B-Instruct --revision 6e5b5399a390528a3b2c9f5109fb795553d3db71 --local-dir models/Qwen2-VL-1.5B-Instruct
 ```
 
-`sample.py` and `app.py` also check prompts with ShieldGemma. Request access to
+`sample.py` also checks prompts with ShieldGemma. Request access to
 [`google/shieldgemma-2b`](https://huggingface.co/google/shieldgemma-2b), then:
 
 ```bash
@@ -95,14 +95,28 @@ python sample.py --backend mlx \
 Use `--backend mps` for PyTorch, and add `--fastvar` for FastVAR. The same prompt and seed give a different image on
 each backend, because their random numbers differ.
 
-To start the web demo (PyTorch MPS):
+### Local MLX demo
+
+The Gradio demo provides two modes: native MLX with FastVAR and 8-bit
+transformer weights, and the unoptimized native MLX FP16 baseline. It does not
+use ShieldGemma or send prompts and images to an external service.
 
 ```bash
 python app.py \
-  --model_path models/hart-0.7b-1024px/llm \
-  --text_model_path models/Qwen2-VL-1.5B-Instruct \
-  --shield_model_path models/shieldgemma-2b
+  --model-path models/hart-0.7b-1024px/llm \
+  --text-model-path models/Qwen2-VL-1.5B-Instruct
 ```
+
+Open `http://127.0.0.1:7860`, enter a prompt and seed, select a mode, and choose
+**Generate image**. The first request cold-loads the selected pipeline and
+reports loading and generation time separately; later requests reuse it.
+Switching modes releases the current pipeline before loading the other one, and
+requests are serialized to avoid competing unified-memory allocations.
+
+The server listens only on the local machine by default. Use `--server-name
+0.0.0.0` on a trusted local network or `--share` to explicitly request a
+temporary public Gradio URL. MLX's reusable-buffer cache is capped at 2 GB by
+default and can be changed with `--mlx-cache-limit-gb`.
 
 ## Reproduce the report
 
