@@ -810,6 +810,8 @@ Examples:
         parser.error("--mlx-cache-limit-gb cannot be negative")
     if args.diffusion_steps < 0:
         parser.error("--diffusion-steps cannot be negative")
+    if args.diffusion_steps > 1000:
+        parser.error("--diffusion-steps cannot be larger than 1000")
     if args.cfg_mode == "delta" and args.cfg_cutoff == 0:
         parser.error("--cfg-mode delta requires --cfg-cutoff")
     if args.backend != "mlx":

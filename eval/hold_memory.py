@@ -1,5 +1,6 @@
 import argparse
 import ctypes
+import math
 import mmap
 import os
 import sys
@@ -13,8 +14,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("gigabytes", type=float)
     args = parser.parse_args()
-    if args.gigabytes <= 0:
-        parser.error("gigabytes must be positive")
+    if not math.isfinite(args.gigabytes) or args.gigabytes <= 0:
+        parser.error("gigabytes must be a positive number")
     size = int(args.gigabytes * GB)
 
     libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)

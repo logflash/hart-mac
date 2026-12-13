@@ -104,7 +104,10 @@ def format_row(name, values):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
+    if len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"):
+        print(USAGE)
+        sys.exit(0)
+    if len(sys.argv) != 2:
         print(USAGE)
         sys.exit(1)
     folder = Path(sys.argv[1])
