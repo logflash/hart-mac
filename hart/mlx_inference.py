@@ -270,8 +270,10 @@ GROUP_APPLY_SILU = mx.fast.metal_kernel(
 
 
 def group_norm(weights, prefix, x, silu=False):
-    _, height, width, channels = x.shape
+    batch, height, width, channels = x.shape
     groups = 32
+    if channels % groups != 0:
+        raise ValueError("group_norm needs a channel count divisible by 32")
     per_group = channels // groups
     values_per_group = height * width * per_group
     weight = weights[prefix + ".weight"].astype(mx.float32)
@@ -281,7 +283,11 @@ def group_norm(weights, prefix, x, silu=False):
     else:
         apply_kernel = GROUP_APPLY
     outputs = []
-    for image in x:
+    for index in range(batch):
+        if batch == 1:
+            image = x.reshape(height, width, channels)
+        else:
+            image = x[index]
         row_sums = GROUP_STATS(
             inputs=[image],
             template=[("T", x.dtype)],
@@ -305,7 +311,10 @@ def group_norm(weights, prefix, x, silu=False):
             output_shapes=[image.shape],
             output_dtypes=[x.dtype],
         )[0]
+        mx.eval(normalized)
         outputs.append(normalized)
+    if batch == 1:
+        return outputs[0].reshape(1, height, width, channels)
     return mx.stack(outputs)
 
 
@@ -454,6 +463,8 @@ class Pipeline:
                 "cfg_cutoff must be 0 or a grid size after the first: "
                 + str(self.scales[1:])
             )
+        if self.cfg_mode != "drop" and self.cfg_mode != "delta":
+            raise ValueError("cfg_mode must be drop or delta")
         self.delta_resize = {}
         if self.cfg_cutoff != 0 and self.cfg_mode == "delta":
             cutoff_stage = self.scales.index(self.cfg_cutoff)
