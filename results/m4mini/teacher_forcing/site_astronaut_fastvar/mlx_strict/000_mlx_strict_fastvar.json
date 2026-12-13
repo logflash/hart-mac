@@ -1,0 +1,146 @@
+{
+  "backend": "mlx",
+  "strict": true,
+  "fastvar": true,
+  "prompt": "An astronaut riding a horse on the moon, oil painting by Van Gogh.",
+  "seed": 0,
+  "reference": "samples/cuda-reference/site_astronaut_fastvar",
+  "text_valid_relative_l2": 0.0010362515993331467,
+  "text_all_relative_l2": 0.02390960996857606,
+  "stages": [
+    {
+      "relative_l2": 0.0018058841943266652,
+      "kl": 2.84159243530294e-05,
+      "top1": 1.0,
+      "agreements": 1,
+      "tokens": 1,
+      "latent_relative_l2": 0.01020260851881788,
+      "next_input_relative_l2": 0.010238251882741137
+    },
+    {
+      "relative_l2": 0.001791040302471046,
+      "kl": 2.7365440356716887e-05,
+      "top1": 1.0,
+      "agreements": 4,
+      "tokens": 4,
+      "latent_relative_l2": 0.006291717963978275,
+      "next_input_relative_l2": 0.0060404515633740025
+    },
+    {
+      "relative_l2": 0.002769342692334793,
+      "kl": 6.275145648491513e-05,
+      "top1": 1.0,
+      "agreements": 9,
+      "tokens": 9,
+      "latent_relative_l2": 0.004955054409702689,
+      "next_input_relative_l2": 0.004521010908814981
+    },
+    {
+      "relative_l2": 0.003958779900060307,
+      "kl": 0.00010726968349491619,
+      "top1": 0.9375,
+      "agreements": 15,
+      "tokens": 16,
+      "latent_relative_l2": 0.0069358016752878926,
+      "next_input_relative_l2": 0.006475970194353843
+    },
+    {
+      "relative_l2": 0.004776663521605323,
+      "kl": 0.00014054577803020382,
+      "top1": 1.0,
+      "agreements": 25,
+      "tokens": 25,
+      "latent_relative_l2": 0.010911294763722141,
+      "next_input_relative_l2": 0.010029744143641864
+    },
+    {
+      "relative_l2": 0.0074886599901228075,
+      "kl": 0.000262973663787544,
+      "top1": 1.0,
+      "agreements": 49,
+      "tokens": 49,
+      "latent_relative_l2": 0.008952079006495764,
+      "next_input_relative_l2": 0.00815424882388907
+    },
+    {
+      "relative_l2": 0.010896620370213673,
+      "kl": 0.00038533536003998805,
+      "top1": 0.9876543209876543,
+      "agreements": 80,
+      "tokens": 81,
+      "latent_relative_l2": 0.01282257703240714,
+      "next_input_relative_l2": 0.011231222787625358
+    },
+    {
+      "relative_l2": 0.016038059959260186,
+      "kl": 0.0005536536211320701,
+      "top1": 0.9375,
+      "agreements": 135,
+      "tokens": 144,
+      "latent_relative_l2": 0.022838161647286397,
+      "next_input_relative_l2": 0.020831133088239112
+    },
+    {
+      "relative_l2": 0.022619503483701012,
+      "kl": 0.0006863605607973671,
+      "top1": 0.984375,
+      "agreements": 252,
+      "tokens": 256,
+      "latent_relative_l2": 0.04867550867274148,
+      "next_input_relative_l2": 0.040543784491781254
+    },
+    {
+      "relative_l2": 0.027314602047344556,
+      "kl": 0.0012001715709355734,
+      "top1": 0.927437641723356,
+      "agreements": 409,
+      "tokens": 441,
+      "latent_relative_l2": 0.04910090745655772,
+      "next_input_relative_l2": 0.03843546169426422
+    },
+    {
+      "relative_l2": 0.035232584806432175,
+      "kl": 0.0018670891166162702,
+      "top1": 0.9204389574759945,
+      "agreements": 671,
+      "tokens": 729,
+      "latent_relative_l2": 0.07114628697199318,
+      "next_input_relative_l2": 0.05527927065556225
+    },
+    {
+      "relative_l2": 0.04033730902321721,
+      "kl": 0.002505800953215616,
+      "top1": 0.9004629629629629,
+      "agreements": 1167,
+      "tokens": 1296,
+      "latent_relative_l2": 0.09528200003614168,
+      "next_input_relative_l2": 0.07585539556801286
+    },
+    {
+      "relative_l2": 0.8728588843860707,
+      "kl": 1.3498264713527652,
+      "top1": 0.09244791666666667,
+      "agreements": 213,
+      "tokens": 2304,
+      "latent_relative_l2": 0.5231886078510533,
+      "next_input_relative_l2": 0.5231886078510533
+    },
+    {
+      "relative_l2": 0.9997391162826843,
+      "kl": 2.510822274896861,
+      "top1": 0.031494140625,
+      "agreements": 129,
+      "tokens": 4096
+    }
+  ],
+  "tokens": 9451,
+  "top1": 0.3342503438789546,
+  "worst_logit_relative_l2": 0.9997391162826843,
+  "diffusion_condition_relative_l2": 0.8271936012782272,
+  "diffusion_output_relative_l2": 0.49279768532333584,
+  "final_latent_relative_l2": 0.4956003326391497,
+  "image_psnr_db": 22.730060458436746,
+  "decoder_only_psnr_db": 56.63267883633353,
+  "image_lpips_alex": 0.15130428969860077,
+  "decoder_only_lpips_alex": 0.00013980703079141676
+}
