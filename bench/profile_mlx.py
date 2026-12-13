@@ -43,8 +43,13 @@ def main():
     real_eval = mx.eval
 
     def mark(label):
-        now = time.perf_counter()
-        log.append((label, now - last[0], mx.get_peak_memory() / 1e9, mx.get_active_memory() / 1e9))
+        seconds = time.perf_counter() - last[0]
+        peak = mx.get_peak_memory() / 1e9
+        if log and log[-1][0] == label:
+            seconds += log[-1][1]
+            peak = max(peak, log[-1][2])
+            log.pop()
+        log.append((label, seconds, peak, mx.get_active_memory() / 1e9))
         mx.reset_peak_memory()
         last[0] = time.perf_counter()
 
@@ -54,16 +59,16 @@ def main():
             mark(f"scale{SCALES[scale[0]]}")
             scale[0] += 1
         elif scale[0] == 13 and len(args) == 1:
-            mark("diffusion" if log[-1][0] != "diffusion" else "decode")
+            mark("diffusion" if log[-1][0] == "scale64" else "decode")
 
     if not a.total:
         mx.eval = timed_eval
         diffuse = M.Pipeline.diffuse
 
-        def timed_diffuse(self, condition, guidance, replay=None):
+        def timed_diffuse(self, condition, guidance, replay=None, single=False):
             real_eval(condition)
             mark("scale64")
-            return diffuse(self, condition, guidance, replay)
+            return diffuse(self, condition, guidance, replay, single)
 
         M.Pipeline.diffuse = timed_diffuse
         text_class = type(pipe.text)

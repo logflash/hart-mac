@@ -243,7 +243,10 @@ def write_summary(path, args, note, latencies, tracer):
     summary = {
         "backend": args.backend,
         "fastvar": args.fastvar,
+        "quant_bits": args.quant_bits,
         "cfg_cutoff": args.cfg_cutoff,
+        "cfg_mode": args.cfg_mode,
+        "diffusion_steps": args.diffusion_steps,
         "mps_trim_memory": args.mps_trim_memory,
         "mps_fp16_text": args.mps_fp16_text,
         "mlx_cache_limit_gb": args.mlx_cache_limit_gb,

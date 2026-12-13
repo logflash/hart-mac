@@ -122,8 +122,8 @@ default and can be changed with `--mlx-cache-limit-gb`.
 
 ### Check the numbers without a GPU
 
-The raw measurements of the validation, the M4 Pro and the RTX 4070 are in [`results/`](results). This recomputes the
-report's numbers from them, with no model, GPU or CUDA trace:
+The raw measurements of the validation, the M4 Pro, the Mac mini and the RTX 4070 are in [`results/`](results). This
+recomputes the report's numbers for the validation, the M4 Pro and the RTX 4070, with no model, GPU or CUDA trace:
 
 ```bash
 python scripts/check_report.py
@@ -140,8 +140,8 @@ To measure again, use the commands below. Connect power and close other apps fir
 | Time and memory per stage, roofline, MAC count | [2](#2-profile-and-roofline) | Mac |
 | Latency, memory and CLIP on 16 prompts; FastVAR, W8, W4 | [3](#3-latency-memory-and-clip-score) | Mac |
 | FastVAR over 150 MJHQ-30K prompts | [4](#4-clip-score-over-150-prompts) | Mac |
-| Swapping on a 16 GB Mac | [5](#5-swap-on-a-16-gb-mac) | Mac, branch `ar-swap-optimization` |
-| Guidance cutoff and Metal kernels | [6](#6-guidance-cutoff-and-metal-kernels) | Mac, branch `ar-swap-optimization` |
+| Swapping on a 16 GB Mac | [5](#5-swap-on-a-16-gb-mac) | Mac with 16 GB |
+| Guidance cutoff and Metal kernels | [6](#6-guidance-cutoff-and-metal-kernels) | Mac |
 | SDXL, FLUX and SDXL-Turbo | [7](#7-diffusion-models) | Mac |
 | AWQ, prompt padding and other small changes | [8](#8-smaller-experiments) | Mac, branch `mlx_mps_alt` |
 
@@ -217,6 +217,8 @@ python -m bench.matmul_peak
 
 These print the time and memory of every stage, the multiply-accumulate operations per image, and the compute and
 bandwidth limits of the Mac. `bench.matmul_peak` overwrites `results/matmul_peak.json`, our M4 Pro measurement.
+The report's M4 Pro profile was measured before the Metal kernels were added; see
+[section 6](#6-guidance-cutoff-and-metal-kernels) for how to repeat it.
 
 Committed results: [`results/m4pro/profile/`](results/m4pro/profile), `results/matmul_peak.json` and
 `results/v2/bench_repro.jsonl`.
@@ -241,6 +243,12 @@ PYTORCH_ENABLE_MPS_FALLBACK=0 python -m eval.quality_benchmark \
 | MLX W8 or W4 | add `--quant-bits 8` or `--quant-bits 4` |
 | Latency and memory only (no MJHQ-30K needed) | `--mode generate` |
 
+The MLX rows in the results table above, except the last one, were measured before the Metal kernels were added. To
+repeat them, run `git checkout 7793fe2` first ([section 6](#6-guidance-cutoff-and-metal-kernels)). The raw results of
+the Mac mini are in [`results/m4mini/latency/`](results/m4mini/latency) and
+[`results/m4mini/quality/`](results/m4mini/quality). The CLIP score of 27.77 for MLX + FastVAR on the Mac mini includes
+one black image; with the fix of section 6 it is 28.20.
+
 On an NVIDIA GPU, run `--backend cuda --mode generate`, copy the output folder to the Mac and run the same command there
 with `--mode score`, so that the same machine scores every backend.
 
@@ -262,7 +270,7 @@ python -m eval.latency_memory --variants fp16 fastvar w8 w4 fastvar_w8 \
 ```
 
 Without options, `python -m eval.latency_memory` repeats the M4 Pro benchmark of fp16, FastVAR and W8
-([`results/m4pro/latency/`](results/m4pro/latency)).
+([`results/m4pro/latency/`](results/m4pro/latency)), which was also measured before the Metal kernels were added.
 
 **FastVAR and W8 on MPS**, per stage, with fp16 weights (leave out `--fastvar` or use `--w8`):
 
@@ -271,7 +279,9 @@ python -m bench.bench_torch --device mps --autocast fp16 --half --fastvar --runs
 ```
 
 **LPIPS against the NVIDIA images** comes from the accumulated replay of section 1. The report uses traces of the 16
-prompts from an RTX A6000, which are not in the repository; the recorder above covers the four validation prompts.
+prompts from an RTX A6000, which are not in the repository; the recorder above covers the four validation prompts. The
+Mac mini replays two of the 16 traces (the cactus and the astronaut on the moon), and the JSON files of these replays
+are in [`results/m4mini/teacher_forcing/`](results/m4mini/teacher_forcing).
 
 ### 4. CLIP score over 150 prompts
 
@@ -291,13 +301,8 @@ Committed results: [`results/m4pro/quality/`](results/m4pro/quality). Details: [
 
 ### 5. Swap on a 16 GB Mac
 
-Sections 5 and 6 need the `ar-swap-optimization` branch:
-
-```bash
-git switch ar-swap-optimization
-```
-
-Trace the time, memory and swap of every stage, for three images:
+On a 16 GB Mac, the unmodified MPS port does not fit in memory and swaps during every image. `eval.swap_trace` records
+the time, memory and swap of every stage, for three images after one warm-up image:
 
 ```bash
 python -m eval.swap_trace --backend mps --out results/swap/mps
@@ -307,8 +312,13 @@ python -m eval.swap_trace --backend mlx --out results/swap/mlx
 python -m eval.swap_trace_report results/swap/mps
 ```
 
-The last command prints the table of one trace. `--mps-trim-memory` frees PyTorch's cache before each image, and
-`--mps-fp16-text` loads the text encoder in fp16. Both also work with the 16-prompt benchmark:
+The last command prints the table of one trace. MLX traces cover the whole image and not single stages, because MLX
+evaluates lazily; section 6 has a profiler for its stages. The swap counters belong to the whole system, so close other
+apps first.
+
+`--mps-trim-memory` frees PyTorch's cache before each image and drops a mask that only training uses, which does not
+change the images. `--mps-fp16-text` loads the text encoder in fp16, which does. Both also work with the 16-prompt
+benchmark:
 
 ```bash
 python -m eval.quality_benchmark --backend mps --mode all --n 16 \
@@ -322,10 +332,23 @@ For the control experiment, hold 3 GB of memory in a second terminal while the M
 python -m eval.hold_memory 3
 ```
 
+The control runs in the report (17.6, 21.7 and 25.9 s with 0, 3 and 4.5 GB held) used an earlier version of the Metal
+kernels that needed more memory. To repeat them, run `git checkout 8ba34a4` first. With the current code, MLX no longer
+swaps with 3 GB held: it takes 18.0 s with and without the held memory.
+
+| Configuration on the Mac mini | Swap read per image (GB) | Latency, 3 images (s) | Latency, 16 prompts (s) |
+|---|---|---|---|
+| MPS | 8.59 | 58.8 | 84.6 |
+| MPS, `--mps-trim-memory` | 2.98 | 28.7 | 28.5 |
+| MPS, `--mps-trim-memory --mps-fp16-text` | 0.07 | 20.0 | 20.5 |
+
+Committed results: [`results/m4mini/swap/`](results/m4mini/swap).
+
 ### 6. Guidance cutoff and Metal kernels
 
-On the `ar-swap-optimization` branch, the MLX port always uses the Metal kernels in the image decoder. The same command
-on `main` gives the baseline without them.
+HART runs every scale twice, with and without the prompt. `--cfg-cutoff 64` drops the run without the prompt from the
+64×64 scale on, which halves the work of that scale and of the residual diffusion. Use `48` or `36` for an earlier
+cutoff, and leave out `--fastvar` for the cutoff alone. Only the MLX port has this option.
 
 ```bash
 python -m eval.quality_benchmark --backend mlx --mode all --n 16 \
@@ -333,9 +356,48 @@ python -m eval.quality_benchmark --backend mlx --mode all --n 16 \
   --output-dir results/benchmark/mlx_fastvar_cutoff64
 ```
 
-Use `--cfg-cutoff 48` or `36` for an earlier cutoff, and leave out `--fastvar` for the cutoff alone. The time per stage
-comes from `python -m eval.swap_trace --backend mlx` with the same two options. This branch also fixes a rare fp16
-overflow that can turn an MLX + FastVAR image black on `main`.
+The MLX port always uses two Metal kernels for the group normalization of the image decoder. They make it faster and
+lower its peak memory, and the images match the earlier decoder at 54 dB PSNR or better. The port also limits the input
+of the residual diffusion before the fp16 cast, which fixes a rare overflow that turned one MLX + FastVAR image black.
+To measure the MLX port without these changes, as in the baseline rows of the report, use the last commit before them:
+
+```bash
+git checkout 7793fe2
+```
+
+Run the MLX command of [section 3](#3-latency-memory-and-clip-score) there with
+`--output-dir results/benchmark/mlx_baseline`, then run `git switch main` to come back.
+
+Mac mini M4, 16 GB, 16 prompts. LPIPS is measured against the images of the MLX baseline:
+
+| Configuration | Latency (s) | Speedup | Memory (GB) | CLIP | LPIPS |
+|---|---|---|---|---|---|
+| MLX baseline (`7793fe2`) | 18.40 | 1.00× | 12.9 | 28.44 | 0 |
+| MLX | 17.58 | 1.05× | 10.3 | 28.47 | 0.0001 |
+| `--cfg-cutoff 36` | 11.08 | 1.66× | 10.1 | 28.18 | 0.089 |
+| `--fastvar` | 10.97 | 1.68× | 10.1 | 28.18 | 0.234 |
+| `--fastvar --cfg-cutoff 64` | 9.29 | 1.98× | 10.1 | 27.97 | 0.226 |
+| `--fastvar --cfg-cutoff 48` | 8.39 | 2.19× | 10.1 | 27.86 | 0.225 |
+| `--fastvar --cfg-cutoff 36` | 7.60 | 2.42× | 10.1 | 27.89 | 0.232 |
+
+The two earlier cutoffs with FastVAR add visible changes to some images, so the report recommends 64. Latency rises by
+up to 0.7 s as the Mac mini warms up: a second MLX run on an already warm Mac took 18.0 s.
+
+**Time per stage**, for three images after two warm-up images, with the same two options:
+
+```bash
+python -m eval.profile_mlx_stages --fastvar --cfg-cutoff 64 --out results/profile/mlx_fastvar_cutoff64.json
+```
+
+**Compare the images of two or more benchmark runs.** This prints the speedup, the paired CLIP difference with its 95%
+confidence interval and the LPIPS of every run against a reference run:
+
+```bash
+python -m eval.compare_runs results/benchmark/mlx_fastvar_cutoff64 --reference results/benchmark/mlx_baseline
+```
+
+Committed results: [`results/m4mini/latency/`](results/m4mini/latency), [`results/m4mini/profile/`](results/m4mini/profile)
+and [`results/m4mini/quality/`](results/m4mini/quality).
 
 ### 7. Diffusion models
 
@@ -375,8 +437,8 @@ prints them. Profiling, optimization results and negative results are described 
 
 ### What is not included
 
-- The traces of the 16 prompts on the RTX A6000, and so the LPIPS columns of the main results table.
-- The raw results of the M5 Max and the Mac mini.
+- The traces of the 16 prompts on the RTX A6000, and so the LPIPS of the M5 Max in the main results table.
+- The raw results of the M5 Max, and the generated images of the Mac mini.
 
 ## More tools
 
@@ -438,6 +500,9 @@ python -m eval.quality_benchmark --backend mlx --n 128 --mode all --mjhq-root mo
   HART.
 - **W8 and W4** (`quant_bits`) quantize the linear layers of the transformer in MLX, in groups of 64 weights. The text
   encoder, diffusion module and decoder stay in fp16.
+- **Guidance cutoff** (`--cfg-cutoff`), **Metal kernels** and the **MPS memory options** (`--mps-trim-memory`,
+  `--mps-fp16-text`) are described in sections [5](#5-swap-on-a-16-gb-mac) and
+  [6](#6-guidance-cutoff-and-metal-kernels).
 
 ## Repository layout
 
@@ -445,7 +510,7 @@ python -m eval.quality_benchmark --backend mlx --n 128 --mode all --mjhq-root mo
 |---|---|
 | `hart/` | The model: PyTorch code for CPU and MPS, `mlx_inference.py` (MLX port), `fastvar.py` (FastVAR for PyTorch) |
 | `sample.py`, `app.py`, `latency_profile.py` | Command line, web demo, quick latency check |
-| `eval/` | Teacher-forced replay, 16-prompt benchmark, latency and memory benchmark, CLIP/FID/KID and confidence intervals |
+| `eval/` | Teacher-forced replay, 16-prompt benchmark, latency and memory benchmark, swap tracing, MLX stage profile, CLIP/FID/KID and confidence intervals |
 | `bench/` | Profile per stage, MAC count, compute and bandwidth limits, MPS benchmark, diffusion models |
 | `cuda/`, `reference/` | Trace recorder, cross-checks and benchmarks with the original CUDA code |
 | `paper_figs/`, `experiments/` | Images for the HART paper's prompts, precision and quantization tests |

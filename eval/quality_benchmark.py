@@ -846,6 +846,16 @@ Examples:
     variant = ["fastvar"] if args.fastvar else []
     if args.quant_bits:
         variant.append(f"w{args.quant_bits}")
+    if args.cfg_cutoff:
+        variant.append(f"cutoff{args.cfg_cutoff}")
+    if args.cfg_mode != "drop":
+        variant.append(args.cfg_mode)
+    if args.diffusion_steps:
+        variant.append(f"steps{args.diffusion_steps}")
+    if args.mps_trim_memory:
+        variant.append("trim")
+    if args.mps_fp16_text:
+        variant.append("fp16text")
     suffix = "_" + "_".join(variant) if variant else ""
     args.output_dir = args.output_dir or (
         f"results/quality_benchmark/{args.backend}{suffix}_n{args.n}"
