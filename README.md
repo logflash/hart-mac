@@ -17,8 +17,40 @@ evaluation tools. The README of the original project is in [`HART_OG_README.md`]
 the composition stays and details change, except with 4-bit weights (W4). Right: diffusion models on the same prompts,
 on an M4 Pro.*
 
-**Contents:** [Results](#results) · [Setup](#setup) · [Generate images](#generate-images) ·
+**Contents:** [Run all experiments](#run-all-experiments) · [Results](#results) · [Setup](#setup) · [Generate images](#generate-images) ·
 [Reproduce the report](#reproduce-the-report) · [More tools](#more-tools) · [Repository layout](#repository-layout)
+
+## Run all experiments
+
+One script runs the Mac experiments of the report. Follow [Setup](#setup) first, connect power and close other apps:
+
+```bash
+python scripts/run_all.py --quick
+python scripts/run_all.py
+```
+
+`--quick` runs a few images per step to check that everything works. Without it, the script runs every step in full,
+which can take hours. Results, images and logs go to `results/run_all/`, with one table in `summary.md`. If the script is
+interrupted, run it again and it continues where it stopped.
+
+To run only some steps, name them, for example `python scripts/run_all.py profile benchmark`. Add `--dry-run` to print
+the commands without running them.
+
+| Step | What it runs | Details |
+|---|---|---|
+| `check` | Recomputes the report's numbers from the committed results, without a GPU or the models | [Check](#check-the-numbers-without-a-gpu) |
+| `profile` | Time and memory per stage, MAC count, compute and bandwidth limits | [2](#2-profile-and-roofline) |
+| `benchmark` | Latency, memory, CLIP and LPIPS of 14 MPS and MLX configurations on 16 prompts | [3](#3-latency-memory-and-clip-score), [5](#5-swap-on-a-16-gb-mac), [6](#6-guidance-cutoff-and-metal-kernels) |
+| `stages` | Time per stage with FastVAR and the guidance cutoff | [6](#6-guidance-cutoff-and-metal-kernels) |
+| `swap` | Time, memory and swap per stage | [5](#5-swap-on-a-16-gb-mac) |
+| `replay` | Teacher forcing; skipped without the CUDA traces (`--traces` sets their folder) | [1](#1-validation-with-teacher-forcing) |
+| `clip150` | CLIP score of FastVAR over 150 prompts; skipped without MJHQ-30K | [4](#4-clip-score-over-150-prompts) |
+
+The script uses the current code, so its MLX numbers include the Metal kernels
+([section 6](#6-guidance-cutoff-and-metal-kernels) explains how to measure without them). The LPIPS in `summary.md`
+compares each configuration with the unoptimized run of the same backend, not with the NVIDIA images. The
+[diffusion models](#7-diffusion-models) and the [smaller experiments](#8-smaller-experiments) need other environments
+and are not included.
 
 ## Results
 
@@ -132,7 +164,8 @@ python scripts/report_figures.py
 
 The second command redraws the error and roofline figures (it needs `pip install matplotlib`).
 
-To measure again, use the commands below. Connect power and close other apps first. Latency depends on the Mac.
+To measure again, use [`scripts/run_all.py`](#run-all-experiments) or the single commands below. Connect power and close
+other apps first. Latency depends on the Mac.
 
 | Result | Section | Runs on |
 |---|---|---|
@@ -514,7 +547,7 @@ python -m eval.quality_benchmark --backend mlx --n 128 --mode all --mjhq-root mo
 | `bench/` | Profile per stage, MAC count, compute and bandwidth limits, MPS benchmark, diffusion models |
 | `cuda/`, `reference/` | Trace recorder, cross-checks and benchmarks with the original CUDA code |
 | `paper_figs/`, `experiments/` | Images for the HART paper's prompts, precision and quantization tests |
-| `scripts/` | Number check, figures, roofline, downloads |
+| `scripts/` | Single script for all experiments (`run_all.py`), number check, figures, roofline, downloads |
 | `results/`, `docs/` | Committed measurements; guides and figures |
 
 ## Acknowledgments
