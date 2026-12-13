@@ -1,6 +1,6 @@
 """Figures of the report's appendix, from the committed results (no GPU needed; needs numpy and matplotlib).
 
-    python scripts/report_figures.py        # -> docs/figures/error_per_scale.pdf, docs/figures/roofline_report.pdf
+    python scripts/report_figures.py        # -> docs/figures/error_per_scale.{pdf,png}, docs/figures/roofline_report.{pdf,png}
 """
 import json
 import sys
@@ -33,6 +33,11 @@ def clean(ax):
     ax.spines["bottom"].set_color("#b5b5b5")
 
 
+def save(fig, name):
+    fig.savefig(OUT / f"{name}.pdf")
+    fig.savefig(OUT / f"{name}.png", dpi=220)
+
+
 def replay_error(mode):
     runs = [json.loads((ROOT / f"results/m4pro/teacher_forcing/cuda_fp16/{p:03d}_{mode}.json").read_text())
             for p in range(4)]
@@ -63,7 +68,7 @@ def error_per_scale():
     ax.legend(frameon=True, facecolor="white", edgecolor="none", framealpha=1, loc="upper left", fontsize=8.5,
               handlelength=2.8, labelspacing=.25, borderaxespad=0, borderpad=.15)
     fig.tight_layout(pad=.3)
-    fig.savefig(OUT / "error_per_scale.pdf")
+    save(fig, "error_per_scale")
 
 
 def roofline_figure():
@@ -109,7 +114,7 @@ def roofline_figure():
     ax.legend(frameon=True, facecolor="white", edgecolor="none", framealpha=1, loc="lower right", fontsize=8.5,
               handlelength=2.6, labelspacing=.25)
     fig.tight_layout(pad=.3)
-    fig.savefig(OUT / "roofline_report.pdf")
+    save(fig, "roofline_report")
 
 
 if __name__ == "__main__":

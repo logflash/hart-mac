@@ -1,6 +1,8 @@
 """Download pinned checkpoints into models/ (revisions fixed for reproducibility).
 
   python scripts/download.py                 # HART 0.7B 1024px (EMA) + Qwen2 text encoder  (~6 GB)
+                                             # (enough for MLX and reference/; the MPS commands also need
+                                             # pytorch_model.bin, see "Setup" in README.md)
   python scripts/download.py mjhq            # also MJHQ-30K (prompts + 30k reference images, ~7 GB unzipped; evaluation only)
 """
 import os

@@ -1,4 +1,5 @@
-> **Note.** The Mac side runs on this repository's MPS port; checkpoints are in
+> **Note.** Set `HART_UPSTREAM` to a checkout of the original HART (`e28a41f`) before running these scripts. Otherwise
+> they use the MPS port in this repository. The Mac side runs on this repository's MPS port; checkpoints are in
 > `models/`. Files listed here but not present here (the MLX validator `mlx_hart.validate` and
 > `mac_validation.sh`, the report and packaging scripts) are on the `mlx_mps_alt` branch.
 

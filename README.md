@@ -1,122 +1,102 @@
-# One time Setup
-Make sure your Hugging Face account has access to `google/shieldgemma-2b` 
-For setting up the repo/venv
+# HART on Apple Silicon
+
+[HART](https://github.com/mit-han-lab/hart) is a text-to-image model that combines an autoregressive transformer with a
+small residual diffusion module. Its original code needs an NVIDIA GPU. This repository runs it on the GPU of a Mac, in
+two ways:
+
+- **PyTorch MPS**: the original code, adapted to Apple's MPS backend (it also runs on the CPU).
+- **MLX**: a new implementation in Apple's MLX framework ([`hart/mlx_inference.py`](hart/mlx_inference.py)).
+
+Both ports are validated against the original on NVIDIA GPUs with teacher forcing. The repository also contains the
+optimizations (FastVAR token pruning, 8- and 4-bit weights, guidance cutoff, Metal kernels, lower memory use) and all
+evaluation tools. The README of the original project is in [`HART_OG_README.md`](HART_OG_README.md).
+
+![Teacher-forced replay of two images on the Mac, next to three diffusion models](docs/figures/replay.jpg)
+
+*Left: both ports replay the same NVIDIA run. In strict mode they reproduce the original image; in accumulated mode
+the composition stays and details change, except with 4-bit weights (W4). Right: diffusion models on the same prompts,
+on an M4 Pro.*
+
+**Contents:** [Results](#results) · [Setup](#setup) · [Generate images](#generate-images) ·
+[Reproduce the report](#reproduce-the-report) · [More tools](#more-tools) · [Repository layout](#repository-layout)
+
+## Results
+
+One 1024×1024 image, batch size 1, averaged over 16 prompts from the HART paper. Memory is the peak of the whole
+process.
+
+| Configuration | M5 Max, 128 GB | | | Mac mini M4, 16 GB | | |
+|---|---|---|---|---|---|---|
+| | **Latency (s)** | **Memory (GB)** | **CLIP** | **Latency (s)** | **Memory (GB)** | **CLIP** |
+| MPS | 1.89 | 19.0 | 28.29 | 84.61 | 18.9 | 28.00 |
+| MPS, reduced memory | | | | 20.5 | 13.9 | 27.94 |
+| MPS + FastVAR | 1.57 | 22.1 | 27.31 | 110.79 | 21.8 | 27.34 |
+| MLX | 1.95 | 13.0 | 28.39 | 18.40 | 12.9 | 28.44 |
+| MLX + W8 | 1.96 | 12.4 | 27.96 | 19.27 | 12.4 | 28.06 |
+| MLX + FastVAR | 1.63 | 13.0 | 28.12 | 11.84 | 12.8 | 27.77 |
+| MLX + FastVAR + Metal kernels + guidance cutoff at 64×64 | | | | **9.29** | **10.1** | 27.97 |
+
+For reference, the original code on an NVIDIA RTX A6000 takes 1.29 s, with a CLIP score of 28.08.
+
+- **The ports are correct.** In strict replay, they differ from the original only by normal rounding.
+- **When the model fits in memory, computation is the limit.** On an M4 Pro, the largest scale reaches 87% of the
+  measured compute limit, so pruning tokens lowers latency and smaller weights do not.
+- **On a 16 GB Mac, memory is the limit for MPS.** Freeing memory stops the swapping and makes it 4.1× faster.
+- **FastVAR has a visible cost.** It leaves blocks in smooth regions such as skies, also with the original FastVAR code.
+
+![Two prompts with every configuration, in ordinary generation and in teacher-forced replay](docs/figures/variants.jpg)
+
+## Setup
+
+You need a Mac with Apple Silicon and Python 3.12.
+
 ```bash
-git clone https://github.com/logflash/hart-mac.git --> switch to mps branch 
+git clone https://github.com/logflash/hart-mac.git
 cd hart-mac
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
-pip install -e .
+pip install -e '.[mlx,evaluation]'
 ```
-### Every time you want to run the code, you need to activate the virtual environment first. 
-For downloading models
+
+Activate the environment (`source .venv/bin/activate`) in every new terminal, and run all commands from the root of the
+repository. Then download the models:
+
+```bash
+hf download mit-han-lab/hart-0.7b-1024px --revision b1521ff1449d6817c685b08614c554e7a5b5b8eb --local-dir models/hart-0.7b-1024px
+hf download mit-han-lab/Qwen2-VL-1.5B-Instruct --revision 6e5b5399a390528a3b2c9f5109fb795553d3db71 --local-dir models/Qwen2-VL-1.5B-Instruct
+```
+
+`sample.py` and `app.py` also check prompts with ShieldGemma. Request access to
+[`google/shieldgemma-2b`](https://huggingface.co/google/shieldgemma-2b), then:
+
 ```bash
 hf auth login
-hf download mit-han-lab/hart-0.7b-1024px --local-dir models/hart-0.7b-1024px
-hf download mit-han-lab/Qwen2-VL-1.5B-Instruct --local-dir models/Qwen2-VL-1.5B-Instruct
 hf download google/shieldgemma-2b --local-dir models/shieldgemma-2b
 ```
 
-# Generate sample image
+The FID and CLIP scores also need the prompts and images of MJHQ-30K (about 7 GB):
 
 ```bash
-python sample.py \
+python scripts/download.py mjhq
+```
+
+## Generate images
+
+```bash
+python sample.py --backend mlx \
   --model_path models/hart-0.7b-1024px/llm \
   --text_model_path models/Qwen2-VL-1.5B-Instruct \
   --shield_model_path models/shieldgemma-2b \
-  --prompt "[YOUR PROMPT]" \
-  --seed 1 \
-  --sample_folder_dir samples/ --store_seperately
+  --prompt "A lighthouse in a giant wave, origami style." \
+  --seed 1 --sample_folder_dir samples/ --store_seperately
 ```
 
-# Run the latency experiment
+Use `--backend mps` for PyTorch, and add `--fastvar` for FastVAR. The same prompt and seed give a different image on
+each backend, because their random numbers differ.
 
-The unified evaluation runner measures one backend at a time; CUDA is not
-required. It fixes the batch size at one, performs untimed warmup generations,
-and then measures one complete generation per prompt, including text encoding,
-autoregressive generation, residual diffusion, and image decoding. Model loading,
-metric calculation, and writing PNG files are outside the timed interval.
+To start the web demo (PyTorch MPS):
 
-Run each backend in a fresh process from the repository root. Use the same model
-checkpoints, prompt file, and warmup count for every backend. On a Mac, connect
-power and avoid other memory- or GPU-intensive work during the experiment.
-
-Install MLX when measuring that backend:
-
-```bash
-pip install -e '.[mlx]'
-```
-
-## Basic local latency check
-
-For a quick test with five fixed prompts, run only the backend you care about.
-For example, test PyTorch MPS with:
-
-```bash
-PYTORCH_ENABLE_MPS_FALLBACK=0 python -m eval.quality_benchmark \
-  --backend mps --mode generate --n 5 \
-  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
-  --model-path models/hart-0.7b-1024px/llm \
-  --text-model-path models/Qwen2-VL-1.5B-Instruct \
-  --output-dir results/latency/mps_basic
-```
-
-Change `--backend mps` to `--backend mlx` or `--backend cpu` to test either of
-those backends instead. For MLX, also pass `--mlx-cache-limit-gb 2`. The result
-is written to `summary.json`; `mean_warm_latency_s` is the mean latency and
-`raw_warm_latencies_s` contains all five measurements. This test is complete on
-its own and does not require a CUDA run. After the HART and Qwen checkpoints
-have been downloaded, it does not use a CUDA reference dump, CUDA toolkit,
-NVML/NVIDIA Python package, MJHQ reference images, or a network connection.
-
-## Matched backend comparison
-
-For the final comparison, run the three Mac backends with all 16 fixed prompts
-from the HART paper:
-
-```bash
-python -m eval.quality_benchmark --backend cpu --mode generate --n 16 \
-  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
-  --model-path models/hart-0.7b-1024px/llm \
-  --text-model-path models/Qwen2-VL-1.5B-Instruct \
-  --output-dir results/latency/cpu
-
-PYTORCH_ENABLE_MPS_FALLBACK=0 python -m eval.quality_benchmark \
-  --backend mps --mode generate --n 16 \
-  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
-  --model-path models/hart-0.7b-1024px/llm \
-  --text-model-path models/Qwen2-VL-1.5B-Instruct \
-  --output-dir results/latency/mps
-
-python -m eval.quality_benchmark --backend mlx --mode generate --n 16 \
-  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
-  --model-path models/hart-0.7b-1024px/llm \
-  --text-model-path models/Qwen2-VL-1.5B-Instruct \
-  --mlx-cache-limit-gb 2 --output-dir results/latency/mlx
-```
-
-Optionally, run CUDA from the same commit on the NVIDIA machine:
-
-```bash
-python -m eval.quality_benchmark --backend cuda --mode generate --n 16 \
-  --prompts eval/hart_paper_prompts_16.json --warmup 2 \
-  --model-path models/hart-0.7b-1024px/llm \
-  --text-model-path models/Qwen2-VL-1.5B-Instruct \
-  --output-dir results/latency/cuda
-```
-
-Each output directory contains `summary.json`. Report `mean_warm_latency_s`, and
-retain `raw_warm_latencies_s` so the distribution can be inspected. The prompt
-records in `manifest.json` use seed 0, making the inputs reproducible across
-backends. For the unoptimized baseline, do not enable any optional optimization.
-When testing one, change only that option and use a separate output directory.
-
-For a quick MPS-versus-MLX development check, `latency_profile.py` remains
-available, but it does not support CPU or CUDA and should not be mixed with the
-unified-runner numbers in the final comparison.
-
-# Demo 
 ```bash
 python app.py \
   --model_path models/hart-0.7b-1024px/llm \
@@ -124,29 +104,281 @@ python app.py \
   --shield_model_path models/shieldgemma-2b
 ```
 
-# Comparison w NVIDIA GPUs 
-On an NVIDIA GPU, in the original HART repo:
-```bash
-    python <path>/eval/compare_kernels_cuda_mps.py --mode reference --out hart_kernels_cuda.pt
-    python <path>/eval/compare_cuda_mps.py --mode record --out hart_cuda_reference.pt \
-      --model_path <...>/hart-0.7b-1024px/llm --text_model_path <...>/Qwen2-VL-1.5B-Instruct
-```
-On the Mac, in this repo:
-```bash
-    python eval/compare_kernels_cuda_mps.py --mode compare --ref hart_kernels_cuda.pt
-    python eval/compare_cuda_mps.py --mode replay --ref hart_cuda_reference.pt \
-      --model_path models/hart-0.7b-1024px/llm --text_model_path models/Qwen2-VL-1.5B-Instruct
-```
-## MLX on Apple Silicon
+## Reproduce the report
 
-Install the optional dependency in the same environment with `pip install -e '.[mlx]'`.
-Add `--backend mlx` to the sample or latency command above. The MLX path uses the
-local 1024px HART and Qwen2 checkpoints, including the tokenizer directory next to
-`llm`. It converts inference weights in memory during startup. Text encoding,
-autoregressive sampling, residual diffusion, and pixel decoding run in MLX.
-The sample command uses the same PyTorch ShieldGemma prompt check for both backends.
+### Check the numbers without a GPU
 
-For a local generation check with the benchmark's built-in prompts:
+The raw measurements of the validation, the M4 Pro and the RTX 4070 are in [`results/`](results). This recomputes the
+report's numbers from them, with no model, GPU or CUDA trace:
+
+```bash
+python scripts/check_report.py
+python scripts/report_figures.py
+```
+
+The second command redraws the error and roofline figures (it needs `pip install matplotlib`).
+
+To measure again, use the commands below. Connect power and close other apps first. Latency depends on the Mac.
+
+| Result | Section | Runs on |
+|---|---|---|
+| Correctness of the ports (strict and accumulated replay) | [1](#1-validation-with-teacher-forcing) | Mac + CUDA traces |
+| Time and memory per stage, roofline, MAC count | [2](#2-profile-and-roofline) | Mac |
+| Latency, memory and CLIP on 16 prompts; FastVAR, W8, W4 | [3](#3-latency-memory-and-clip-score) | Mac |
+| FastVAR over 150 MJHQ-30K prompts | [4](#4-clip-score-over-150-prompts) | Mac |
+| Swapping on a 16 GB Mac | [5](#5-swap-on-a-16-gb-mac) | Mac, branch `ar-swap-optimization` |
+| Guidance cutoff and Metal kernels | [6](#6-guidance-cutoff-and-metal-kernels) | Mac, branch `ar-swap-optimization` |
+| SDXL, FLUX and SDXL-Turbo | [7](#7-diffusion-models) | Mac |
+| AWQ, prompt padding and other small changes | [8](#8-smaller-experiments) | Mac, branch `mlx_mps_alt` |
+
+### 1. Validation with teacher forcing
+
+The same seed gives different images on two GPUs, so we record every random choice of an NVIDIA run and replay it on
+the Mac. Strict mode restarts each scale from the recorded values; accumulated mode does not.
+
+![Relative error of the logits at each scale](docs/figures/error_per_scale.png)
+
+**Record the traces** on Linux with an NVIDIA GPU (8 GB is enough), `uv` and `conda`. The models must also be in
+`models/` on that machine. The traces are not in the repository, because each of the four sets is about 1.5 GB.
+`HART_UPSTREAM` selects the original HART code instead of our port:
+
+```bash
+git clone https://github.com/mit-han-lab/hart.git ../hart
+git -C ../hart checkout e28a41f
+git clone https://github.com/csguoh/FastVAR.git baselines/FastVAR
+git -C baselines/FastVAR checkout de2b489
+export HART_UPSTREAM="$PWD/../hart"
+cuda/setup_env.sh
+cuda/run_dumps.sh
+```
+
+Copy `results/dumps/cuda_fp32`, `cuda_fp16`, `cuda_fp32_fastvar` and `cuda_fp16_fastvar` to the same folder on the Mac.
+
+**Replay them on the Mac.** This is the fp16 strict run of MPS:
+
+```bash
+python -m eval.teacher_forcing --backend mps --strict \
+  --ref results/dumps/cuda_fp16 \
+  --model_path models/hart-0.7b-1024px/llm \
+  --text_model_path models/Qwen2-VL-1.5B-Instruct \
+  --out results/replay/cuda_fp16
+```
+
+For the other rows, change these options:
+
+| Run | Options |
+|---|---|
+| MLX | `--backend mlx` |
+| MLX W8, W4 | `--backend mlx --quant_bits 8`, or `4` |
+| FastVAR, MPS or MLX | `--fastvar --ref results/dumps/cuda_fp16_fastvar` |
+| Accumulated mode | leave out `--strict` |
+
+Each run writes an image and a JSON file per prompt, with the KL divergence, relative error, top-1 agreement, PSNR and
+LPIPS. Add `--no-lpips` to skip LPIPS.
+
+The fp32 run of MPS, and the rounding budgets on the NVIDIA machine (the CPU reference comes first):
+
+```bash
+python -m cuda.crosscheck --device mps --ref results/dumps/cuda_fp32 --impl upstream --precision fp32 --strict
+```
+
+```bash
+.venv-cuda/bin/python reference/dump_reference.py --device cpu --n 4
+cuda/run_crosscheck.sh
+```
+
+Committed results: [`results/m4pro/teacher_forcing/`](results/m4pro/teacher_forcing) and
+[`results/cuda/crosscheck/`](results/cuda/crosscheck). Details: [validation guide](docs/3.1_reference_implementation.md),
+[CUDA guide](cuda/README.md).
+
+### 2. Profile and roofline
+
+![Roofline of the transformer on the M4 Pro](docs/figures/roofline_report.png)
+
+```bash
+python -m bench.profile_mlx --variant fp16
+python -m bench.macs
+python -m bench.matmul_peak
+```
+
+These print the time and memory of every stage, the multiply-accumulate operations per image, and the compute and
+bandwidth limits of the Mac. `bench.matmul_peak` overwrites `results/matmul_peak.json`, our M4 Pro measurement.
+
+Committed results: [`results/m4pro/profile/`](results/m4pro/profile), `results/matmul_peak.json` and
+`results/v2/bench_repro.jsonl`.
+
+### 3. Latency, memory and CLIP score
+
+This runs one configuration on the 16 prompts from the HART paper, after two warm-up images, and writes
+`summary.json`:
+
+```bash
+PYTORCH_ENABLE_MPS_FALLBACK=0 python -m eval.quality_benchmark \
+  --backend mps --mode all --n 16 \
+  --prompts eval/hart_paper_prompts_16.json \
+  --output-dir results/benchmark/mps
+```
+
+| Configuration | Options |
+|---|---|
+| MLX | `--backend mlx --output-dir results/benchmark/mlx` |
+| CPU | `--backend cpu --output-dir results/benchmark/cpu` |
+| With FastVAR | add `--fastvar`, with another `--output-dir` |
+| Latency and memory only (no MJHQ-30K needed) | `--mode generate` |
+
+On an NVIDIA GPU, run `--backend cuda --mode generate`, copy the output folder to the Mac and run the same command there
+with `--mode score`, so that the same machine scores every backend.
+
+**Weight quantization (MLX).** Latency and memory of W8, W4 and FastVAR + W8 on the same prompts:
+
+```bash
+python -m eval.latency_memory --variants fp16 fastvar w8 w4 fastvar_w8 \
+  --prompts eval/hart_paper_prompts_16.json --cache_limit_gb 2 --repeats 1
+```
+
+Without options, `python -m eval.latency_memory` repeats the M4 Pro benchmark of fp16, FastVAR and W8
+([`results/m4pro/latency/`](results/m4pro/latency)).
+
+**FastVAR and W8 on MPS**, per stage, with fp16 weights (leave out `--fastvar` or use `--w8`):
+
+```bash
+python -m bench.bench_torch --device mps --autocast fp16 --half --fastvar --runs 4 --warmup 1
+```
+
+**LPIPS against the NVIDIA images** comes from the accumulated replay of section 1. The report uses traces of the 16
+prompts from an RTX A6000, which are not in the repository; the recorder above covers the four validation prompts.
+
+### 4. CLIP score over 150 prompts
+
+The effect of FastVAR on MPS over 150 MJHQ-30K prompts, with a 95% confidence interval:
+
+```bash
+python -m eval.generate_torch --per_category 15
+python -m eval.generate_torch --per_category 15 --half --fastvar
+python -m eval.metrics ref
+python -m eval.metrics score results/images/torch_mps_fp16 results/images/torch_mps_fp16_half_fastvar
+python -m eval.stats --base torch_mps_fp16 --only torch_mps_fp16_half_fastvar --out quality_stats_fastvar.json
+```
+
+Committed results: [`results/m4pro/quality/`](results/m4pro/quality). Details: [evaluation guide](docs/3.5_evaluation.md).
+
+![The same prompts with and without FastVAR on each platform](docs/figures/fastvar.jpg)
+
+### 5. Swap on a 16 GB Mac
+
+Sections 5 and 6 need the `ar-swap-optimization` branch:
+
+```bash
+git switch ar-swap-optimization
+```
+
+Trace the time, memory and swap of every stage, for three images:
+
+```bash
+python -m eval.swap_trace --backend mps --out results/swap/mps
+python -m eval.swap_trace --backend mps --mps-trim-memory --out results/swap/mps_release
+python -m eval.swap_trace --backend mps --mps-trim-memory --mps-fp16-text --out results/swap/mps_release_fp16
+python -m eval.swap_trace --backend mlx --out results/swap/mlx
+python -m eval.swap_trace_report results/swap/mps
+```
+
+The last command prints the table of one trace. `--mps-trim-memory` frees PyTorch's cache before each image, and
+`--mps-fp16-text` loads the text encoder in fp16. Both also work with the 16-prompt benchmark:
+
+```bash
+python -m eval.quality_benchmark --backend mps --mode all --n 16 \
+  --prompts eval/hart_paper_prompts_16.json --mps-trim-memory --mps-fp16-text \
+  --output-dir results/benchmark/mps_reduced
+```
+
+For the control experiment, hold 3 GB of memory in a second terminal while the MLX trace runs, and stop it with Ctrl-C:
+
+```bash
+python -m eval.hold_memory 3
+```
+
+### 6. Guidance cutoff and Metal kernels
+
+On the `ar-swap-optimization` branch, the MLX port always uses the Metal kernels in the image decoder. The same command
+on `main` gives the baseline without them.
+
+```bash
+python -m eval.quality_benchmark --backend mlx --mode all --n 16 \
+  --prompts eval/hart_paper_prompts_16.json --fastvar --cfg-cutoff 64 \
+  --output-dir results/benchmark/mlx_fastvar_cutoff64
+```
+
+Use `--cfg-cutoff 48` or `36` for an earlier cutoff, and leave out `--fastvar` for the cutoff alone. The time per stage
+comes from `python -m eval.swap_trace --backend mlx` with the same two options. This branch also fixes a rare fp16
+overflow that can turn an MLX + FastVAR image black on `main`.
+
+### 7. Diffusion models
+
+The report compares HART with SDXL, FLUX and SDXL-Turbo on an M4 Pro. Our measurements are in
+[`results/m4pro/latency/diffusion_baselines.jsonl`](results/m4pro/latency/diffusion_baselines.jsonl). To repeat them
+(about 55 GB of downloads; FLUX uses 42 GB of memory):
+
+```bash
+git clone https://github.com/apple/ml-stable-diffusion.git baselines/ml-stable-diffusion
+git -C baselines/ml-stable-diffusion checkout ea2805dc1945be20561c77e5f6d1d9a5a637cda2
+swift build -c release --package-path baselines/ml-stable-diffusion --product StableDiffusionSample
+hf download apple/coreml-stable-diffusion-xl-base --revision 2027f2c8d5ced83ce5726ff66e00da53a9ef163d --include 'compiled/*' --local-dir baselines/coreml/sdxl-base
+python -m bench.bench_coreml --runs 3
+```
+
+```bash
+python3.12 -m venv .venv-flux
+.venv-flux/bin/pip install diffusionkit==0.5.2 mlx==0.17.3
+.venv-flux/bin/python -m bench.bench_flux --runs 3
+```
+
+```bash
+git clone https://github.com/ml-explore/mlx-examples.git baselines/mlx-examples
+git -C baselines/mlx-examples checkout 796f5b53cab69a3d48a44233ce21aae889e94a08
+mkdir -p results/smoke
+python -m bench.bench_sdxl --runs 6
+```
+
+### 8. Smaller experiments
+
+AWQ for the text encoder, prompt padding, GPU synchronization, buffer reuse and `mx.compile` were tested in a separate
+MLX implementation, on the `mlx_mps_alt` branch (`experiments/awq_text.py` and `bench/bench.py`). Their results are in
+[`results/m4pro/ablations/`](results/m4pro/ablations) and `results/quality_stats.json`, and `scripts/check_report.py`
+prints them. Profiling, optimization results and negative results are described in the
+[optimization guide](docs/3.4_optimization.md).
+
+### What is not included
+
+- The traces of the 16 prompts on the RTX A6000, and so the LPIPS columns of the main results table.
+- The CLIP score of W8 and W4, and the FastVAR + W4 benchmark: `eval.quality_benchmark` has no option for quantization.
+- The raw results of the M5 Max and the Mac mini.
+
+## More tools
+
+**Compare the kernels and one full generation with CUDA.** On the NVIDIA machine, in the original HART repository:
+
+```bash
+python <path>/eval/compare_kernels_cuda_mps.py --mode reference --out hart_kernels_cuda.pt
+python <path>/eval/compare_cuda_mps.py --mode record --out hart_cuda_reference.pt \
+  --model_path <...>/hart-0.7b-1024px/llm --text_model_path <...>/Qwen2-VL-1.5B-Instruct
+```
+
+On the Mac, in this repository:
+
+```bash
+python eval/compare_kernels_cuda_mps.py --mode compare --ref hart_kernels_cuda.pt
+python eval/compare_cuda_mps.py --mode replay --ref hart_cuda_reference.pt \
+  --model_path models/hart-0.7b-1024px/llm --text_model_path models/Qwen2-VL-1.5B-Instruct
+```
+
+**Compare the text encoders.** Both compute Qwen's rotary embeddings in fp32. This compares MPS and MLX, over all hidden
+states, prompt tokens and padding, with a default threshold of 1% relative error:
+
+```bash
+python eval/compare_qwen_mlx.py --text_model_path models/Qwen2-VL-1.5B-Instruct
+```
+
+**Quick latency check** of MPS or MLX with built-in prompts (not comparable with the benchmark above):
 
 ```bash
 python latency_profile.py --backend mlx \
@@ -156,193 +388,46 @@ python latency_profile.py --backend mlx \
   --sample_folder_dir samples/mlx
 ```
 
-The MPS and MLX text encoders compute Qwen’s rotary angles, sine, and cosine in FP32.
-To compare their prompt conditioning under mixed precision:
+**Benchmark on MJHQ-30K prompts.** Without `--prompts`, the benchmark draws a set that is balanced over the categories:
 
 ```bash
-python eval/compare_qwen_mlx.py --text_model_path models/Qwen2-VL-1.5B-Instruct
+python -m eval.quality_benchmark --backend mlx --n 128 --mode all --mjhq-root models/MJHQ-30K
 ```
 
-The check compares position IDs exactly and reports relative L2 error over all
-hidden states, valid prompt tokens, and padding separately. Its default 1%
-regression threshold applies to these fixtures with the system prompt on and off.
+### How we measure
 
-## Teacher-forced replay
+- **Latency** covers text encoding, all scales, residual diffusion and image decoding, after warm-up and with GPU
+  synchronization. Loading the model, the metrics and writing files are not included. Run each configuration in a new
+  process.
+- **Memory on a Mac** is the peak physical footprint of the process. MLX keeps freed buffers, so the benchmark limits
+  this cache to 2 GB (`--mlx-cache-limit-gb`); otherwise the footprint depends on the memory of the Mac.
+- **Memory on CUDA** is the memory of the process plus its GPU memory from NVML, sampled together.
+- **CLIP score** is the cosine similarity of image and prompt in CLIP ViT-L/14, times 100. **FID** is strongly biased
+  for a few hundred images, so the report does not use it.
 
-Replay a standard HART dump from Nicolas’ CUDA recorder on the Mac. The reference
-directory must contain its `manifest.json` and a per-prompt `.npz` for each seed
-listed in the manifest. From the repository root, run:
+### How the optimizations work
 
-```bash
-python -m eval.teacher_forcing --backend mps --strict \
-  --ref samples/cuda-reference/gpu10_fp16 \
-  --model_path models/hart-0.7b-1024px/llm \
-  --text_model_path models/Qwen2-VL-1.5B-Instruct \
-  --out samples/teacher-forcing/gpu10_fp16
-```
+- **FastVAR** (`--fastvar`) stores the attention and feed-forward outputs of every block at the 36×36 scale. At 48×48
+  and 64×64, it processes only the 50% and 25% of the tokens that differ most from the average token, and fills in the
+  rest from the stored outputs. This is the published configuration of [FastVAR](https://github.com/csguoh/FastVAR) for
+  HART.
+- **W8 and W4** (`quant_bits`) quantize the linear layers of the transformer in MLX, in groups of 64 weights. The text
+  encoder, diffusion module and decoder stay in fp16.
 
-Use `--backend cpu` for PyTorch CPU in FP32 or `--backend mlx` for native MLX.
-All three backends compare their own Qwen outputs,
-then generate with the recorded text states, token IDs, Gumbel draws, and diffusion
-noise. With `--strict`, each scale's latent and next input are measured before
-being replaced with the recorded values. Omit `--strict` to carry the computed
-values forward. Each run writes a decoded PNG and a JSON report. Decoder-only
-PSNR uses the recorded final latent as input. By default, the report also
-includes LPIPS v0.1 with an AlexNet backbone for both the accumulated replay
-image and the decoder-only image. LPIPS is evaluated on CPU after the same
-8-bit RGB conversion used for the saved PNGs. Install `.[evaluation]`, or pass
-`--no-lpips` when only the numerical replay metrics are needed.
+## Repository layout
 
-The MLX backend also replays FastVAR and quantized runs: add `--fastvar` with a CUDA
-FastVAR trace, or `--quant_bits 8` with a standard trace.
+| Path | Contents |
+|---|---|
+| `hart/` | The model: PyTorch code for CPU and MPS, `mlx_inference.py` (MLX port), `fastvar.py` (FastVAR for PyTorch) |
+| `sample.py`, `app.py`, `latency_profile.py` | Command line, web demo, quick latency check |
+| `eval/` | Teacher-forced replay, 16-prompt benchmark, latency and memory benchmark, CLIP/FID/KID and confidence intervals |
+| `bench/` | Profile per stage, MAC count, compute and bandwidth limits, MPS benchmark, diffusion models |
+| `cuda/`, `reference/` | Trace recorder, cross-checks and benchmarks with the original CUDA code |
+| `paper_figs/`, `experiments/` | Images for the HART paper's prompts, precision and quantization tests |
+| `scripts/` | Number check, figures, roofline, downloads |
+| `results/`, `docs/` | Committed measurements; guides and figures |
 
-## Warm latency and peak memory (MLX)
+## Acknowledgments
 
-The MLX pipeline has two optional speed-ups, both off by default:
-
-- **FastVAR** (`fastvar=True`): caches each block's attention and FFN outputs at the 36×36 grid,
-  then runs only the 50% (48×48) and 25% (64×64) of tokens that deviate most from the grid mean,
-  as in the published HART configuration of FastVAR.
-- **W8** (`quant_bits=8`): 8-bit weights for the transformer blocks' linear layers (MLX affine
-  quantization, groups of 64). The text encoder, diffusion head and decoder stay in float16.
-
-To time fp16, FastVAR and W8 on 16 fixed prompts (`eval/latency_prompts.json`: the 10 HART paper
-prompts and 6 MJHQ-30K prompts, with the seeds of the official CUDA runs), run from the repository
-root, plugged in, with other apps closed:
-
-```bash
-python -m eval.latency_memory
-```
-
-Each variant runs in its own process: 2 warm-ups, then 3 timed runs per prompt. The script writes
-`results/latency_memory/<chip>_<ram>gb.json` and prints a table. `mlx_peak_gb` is MLX's peak of
-live buffers and is comparable across machines. `footprint_peak_gb` is the process footprint, which
-also counts MLX's buffer cache and so grows with the machine's RAM. Images go to
-`samples/latency_memory/`. Options: `--variants fp16 fastvar w8 fastvar_w8 w4`, `--repeats`,
-`--cache_limit_gb`, `--no_images`.
-
-## Quality, latency, and memory benchmark
-
-Install the metric dependencies (and MLX when needed):
-
-```bash
-pip install -e '.[evaluation,mlx]'
-```
-
-Download MJHQ-30K's prompt metadata and reference images once, then extract the
-reference set used by FID:
-
-```bash
-hf download playgroundai/MJHQ-30K --repo-type dataset \
-  --revision 15b0a659e066e763d0e9a6cd8f00e25f8af5e084 \
-  --include meta_data.json mjhq30k_imgs.zip --local-dir models/MJHQ-30K
-python -m zipfile -e models/MJHQ-30K/mjhq30k_imgs.zip models/MJHQ-30K/mjhq30k_imgs
-```
-
-The unified benchmark accepts PyTorch CUDA, CPU, MPS, or native MLX. It draws an
-exactly sized, category-balanced MJHQ-30K prompt set unless `--prompts` supplies
-a TXT, JSON, or JSONL set. The output contains the generated images, prompt
-manifest, FID, mean CLIP score, mean warm latency, peak memory, JSON, and CSV:
-
-```bash
-python -m eval.quality_benchmark --backend mlx --n 128 --mode all \
-  --mjhq-root models/MJHQ-30K
-```
-
-MLX retains reusable Metal buffers by default, which can make its process
-footprint depend strongly on the amount of memory installed in the Mac. The
-benchmark caps that free-buffer cache at 2 GB for reproducible comparisons.
-Use `--mlx-cache-limit-gb` to change the cap; active model tensors and temporary
-buffers are not constrained by this setting.
-
-### FastVAR token pruning
-
-Pass `--fastvar` to `sample.py`, `latency_profile.py`, or the unified benchmark
-to enable the same FastVAR policy for PyTorch MPS and native MLX:
-
-```bash
-python -m eval.quality_benchmark --backend mlx --fastvar --n 16 --mode all \
-  --prompts eval/hart_paper_prompts_16.json
-python -m eval.quality_benchmark --backend mps --fastvar --n 16 --mode all \
-  --prompts eval/hart_paper_prompts_16.json
-```
-
-The implementation caches each transformer's attention and feed-forward outputs
-at the 36x36 scale. At 48x48 it evaluates the 50% most salient positions, and at
-64x64 the 25% most salient positions; skipped positions are restored from an
-area-resized cache. Salience is the squared deviation from the current scale's
-token mean. This follows the policy in
-[FastVAR](https://github.com/csguoh/FastVAR) and applies it consistently to both
-backends.
-
-On the fixed 16 HART-paper prompts on this Mac, FastVAR reduced mean warm latency
-from 1.887 to 1.571 seconds for MPS (1.20x) and from 1.946 to 1.517 seconds for
-MLX (1.28x). Mean CLIP score fell from 28.291 to 27.312 for MPS and from 28.390
-to 27.723 for MLX. Whole-process peak memory changed from 19.927 to 22.065 GB
-for MPS and from 13.020 to 12.786 GB for MLX (with MLX's 2 GB cache cap).
-Generated images also show visible block and streak artifacts in some smooth
-regions, so FastVAR should be reported as a speed-quality tradeoff rather than a
-quality-preserving optimization. These 16-image results are preliminary.
-
-For the fixed 16-prompt set printed in HART paper Figures 2, 3, 11, and 12:
-
-```bash
-python -m eval.quality_benchmark --backend mlx --n 16 --mode all \
-  --prompts eval/hart_paper_prompts_16.json \
-  --reference-dir models/MJHQ-30K/mjhq30k_imgs
-```
-
-Replace `mlx` with `mps` or `cpu` on the Mac. For CUDA, generate on the NVIDIA
-host, copy the complete output directory back to the Mac, and score it there:
-
-```bash
-# gpu10
-python -m eval.quality_benchmark --backend cuda --n 128 --mode generate \
-  --mjhq-root models/MJHQ-30K --output-dir results/quality_benchmark/cuda_n128
-
-# Mac, after copying that output directory
-python -m eval.quality_benchmark --backend cuda --n 128 --mode score \
-  --mjhq-root models/MJHQ-30K --output-dir results/quality_benchmark/cuda_n128
-```
-
-Scoring every backend on the same machine avoids treating small device-dependent
-Inception or CLIP differences as generator differences. Mac peak memory is the
-whole-process physical footprint in unified memory. CUDA peak memory is host RSS
-plus the process's resident VRAM from NVML, sampled simultaneously. PyTorch's
-allocated and reserved CUDA counters are also retained as diagnostics. FID from
-only 128 or 256 generated images is strongly finite-sample biased and should be
-treated as exploratory; use the same prompt count for every backend and rely more
-heavily on paired CLIP comparisons or a larger image set for quality conclusions.
-
-# Reproducing the report
-
-The measurements behind the validation, profiling and M4 Pro results are committed, so their numbers can be
-checked without a GPU, models or CUDA traces:
-
-```bash
-python scripts/check_report.py       # recomputes the numbers from results/ (only needs Python)
-python scripts/report_figures.py     # redraws the two appendix figures (needs numpy and matplotlib)
-```
-
-To measure them again, use the environment above with `pip install -e '.[mlx,evaluation]'` and the models in
-`models/`:
-
-| Result in the report | Command | Committed data |
-|---|---|---|
-| Strict and accumulated replay, MPS and MLX | `python -m eval.teacher_forcing` (see "Teacher-forced replay") with `--ref results/dumps/cuda_fp16` or `cuda_fp16_fastvar` | `results/m4pro/teacher_forcing/` |
-| Replay in fp32, and the NVIDIA and CPU budgets | `python -m cuda.crosscheck --device mps --ref results/dumps/cuda_fp32 --impl upstream --precision fp32 --strict`; `cuda/run_crosscheck.sh` on the NVIDIA machine | `results/cuda/crosscheck/` |
-| Time and memory per stage, MLX on the M4 Pro | `python -m bench.profile_mlx --variant fp16` | `results/m4pro/profile/` |
-| Compute limit, memory bandwidth, MAC count | `python -m bench.matmul_peak`; `python -m bench.macs` | `results/matmul_peak.json`, `results/v2/bench_repro.jsonl` |
-| FastVAR and W8 latency, MLX on the M4 Pro | `python -m eval.latency_memory` | `results/m4pro/latency/` |
-| FastVAR and W8 on MPS, M4 Pro | `python -m bench.bench_torch --device mps --autocast fp16 --half --fastvar --runs 4 --warmup 1` (or `--w8`) | `results/v3/bench_mps_fixed.jsonl` |
-| CLIP score over 150 MJHQ-30K prompts | `python -m eval.generate_torch --per_category 15`, then `eval.metrics` and `eval.stats` ([guide](docs/3.5_evaluation.md)) | `results/m4pro/quality/` |
-| AWQ, prompt padding and other small changes | `experiments/` and `bench/bench.py` on the `mlx_mps_alt` branch | `results/m4pro/ablations/`, `results/quality_stats.json` |
-| Swap usage, Metal kernels, guidance cutoff | `eval/swap_trace.py` and `eval/quality_benchmark.py` on the `ar-swap-optimization` branch | |
-
-**CUDA traces.** The replay needs traces recorded on an NVIDIA GPU. They are too large for the repository (about
-1.5 GB per configuration), so only their manifests are included, in `results/dumps/`. To record the four validation
-prompts again, run `cuda/setup_env.sh` and `cuda/run_dumps.sh` on Linux and copy `results/dumps/` to the Mac
-([guide](docs/3.1_reference_implementation.md)).
-
-More detail: [validation](docs/3.1_reference_implementation.md), [optimization](docs/3.4_optimization.md),
-[evaluation](docs/3.5_evaluation.md), [CUDA scripts](cuda/README.md).
+This project builds on [HART](https://github.com/mit-han-lab/hart) (MIT License, see [`LICENSE`](LICENSE)) and on the
+method of [FastVAR](https://github.com/csguoh/FastVAR). It is a course project for MIT 6.5940.
