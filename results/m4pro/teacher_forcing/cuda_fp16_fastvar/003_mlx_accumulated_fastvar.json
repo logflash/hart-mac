@@ -1,0 +1,144 @@
+{
+ "backend": "mlx",
+ "strict": false,
+ "fastvar": true,
+ "prompt": "Stock photo, Chicken Broast, Al baik Broast vibrant colors, award winning photography, realistic photography",
+ "seed": 3,
+ "reference": "results/dumps/cuda_fp16_fastvar",
+ "text_valid_relative_l2": 0.0010668250918622162,
+ "text_all_relative_l2": 0.010969618615434877,
+ "stages": [
+  {
+   "relative_l2": 0.0011604767884571905,
+   "kl": 1.2574871620482826e-05,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 0.0,
+   "next_input_relative_l2": 0.0002184243022029161
+  },
+  {
+   "relative_l2": 0.002183694234959488,
+   "kl": 2.8391420957008055e-05,
+   "top1": 1.0,
+   "agreements": 4,
+   "tokens": 4,
+   "latent_relative_l2": 0.006761670813207022,
+   "next_input_relative_l2": 0.006551405806212848
+  },
+  {
+   "relative_l2": 0.0063128155782442045,
+   "kl": 0.0002091691224846098,
+   "top1": 1.0,
+   "agreements": 9,
+   "tokens": 9,
+   "latent_relative_l2": 0.00939439883682037,
+   "next_input_relative_l2": 0.008875964733039848
+  },
+  {
+   "relative_l2": 0.013893550911761272,
+   "kl": 0.0007366885757844857,
+   "top1": 0.9375,
+   "agreements": 15,
+   "tokens": 16,
+   "latent_relative_l2": 0.04113522453656506,
+   "next_input_relative_l2": 0.037206299558029954
+  },
+  {
+   "relative_l2": 0.05106322078969417,
+   "kl": 0.00808209417343091,
+   "top1": 0.84,
+   "agreements": 21,
+   "tokens": 25,
+   "latent_relative_l2": 0.059246394509705445,
+   "next_input_relative_l2": 0.05517567764583405
+  },
+  {
+   "relative_l2": 0.08232185487448494,
+   "kl": 0.023429643951936825,
+   "top1": 0.8163265306122449,
+   "agreements": 40,
+   "tokens": 49,
+   "latent_relative_l2": 0.1014200377526156,
+   "next_input_relative_l2": 0.0915970637616334
+  },
+  {
+   "relative_l2": 0.14584481178337078,
+   "kl": 0.07024356749357948,
+   "top1": 0.7160493827160493,
+   "agreements": 58,
+   "tokens": 81,
+   "latent_relative_l2": 0.17211768214599366,
+   "next_input_relative_l2": 0.15498373252183356
+  },
+  {
+   "relative_l2": 0.29436682880694676,
+   "kl": 0.22414024392335902,
+   "top1": 0.4305555555555556,
+   "agreements": 62,
+   "tokens": 144,
+   "latent_relative_l2": 0.25021369114108016,
+   "next_input_relative_l2": 0.23064766799747466
+  },
+  {
+   "relative_l2": 0.46825851160479387,
+   "kl": 0.45604477979123326,
+   "top1": 0.25390625,
+   "agreements": 65,
+   "tokens": 256,
+   "latent_relative_l2": 0.37612948225794773,
+   "next_input_relative_l2": 0.3235185119435673
+  },
+  {
+   "relative_l2": 0.6723985679550338,
+   "kl": 1.0738277512353356,
+   "top1": 0.14058956916099774,
+   "agreements": 62,
+   "tokens": 441,
+   "latent_relative_l2": 0.4787591208548133,
+   "next_input_relative_l2": 0.4109574901125156
+  },
+  {
+   "relative_l2": 0.839413682401886,
+   "kl": 1.6771997874313571,
+   "top1": 0.09327846364883402,
+   "agreements": 68,
+   "tokens": 729,
+   "latent_relative_l2": 0.5936613773682939,
+   "next_input_relative_l2": 0.5154231049756177
+  },
+  {
+   "relative_l2": 0.9978863061350378,
+   "kl": 2.462920556284337,
+   "top1": 0.043209876543209874,
+   "agreements": 56,
+   "tokens": 1296,
+   "latent_relative_l2": 0.7281032498319481,
+   "next_input_relative_l2": 0.6445212321544922
+  },
+  {
+   "relative_l2": 1.1629552309779034,
+   "kl": 3.1415000489064617,
+   "top1": 0.019965277777777776,
+   "agreements": 46,
+   "tokens": 2304,
+   "latent_relative_l2": 0.8570077763782684,
+   "next_input_relative_l2": 0.8570077763782684
+  },
+  {
+   "relative_l2": 1.0442168021746674,
+   "kl": 2.648109049505377,
+   "top1": 0.033935546875,
+   "agreements": 139,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.068352555285155,
+ "worst_logit_relative_l2": 1.1629552309779034,
+ "diffusion_condition_relative_l2": 0.582307318406835,
+ "diffusion_output_relative_l2": 0.4511248560737802,
+ "final_latent_relative_l2": 0.8009969645319944,
+ "image_psnr_db": 14.21800837494838,
+ "decoder_only_psnr_db": 56.371178738045906
+}

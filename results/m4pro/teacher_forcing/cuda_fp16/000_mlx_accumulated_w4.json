@@ -1,0 +1,144 @@
+{
+ "backend": "mlx",
+ "strict": false,
+ "fastvar": false,
+ "prompt": "photo of a 50 year old white photographer with two pet tigers, low angle, wide angle, dynamic pose, morbid, grim dark, very detailed, dense atmospheric, epic, dramatic, photorealistic, hyper ornate details,",
+ "seed": 0,
+ "reference": "results/dumps/cuda_fp16",
+ "text_valid_relative_l2": 0.000923347139075789,
+ "text_all_relative_l2": 0.013064323203593584,
+ "stages": [
+  {
+   "relative_l2": 0.09693231445542118,
+   "kl": 0.0038982555779544506,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 0.003689852787609601,
+   "next_input_relative_l2": 0.003713575510479557
+  },
+  {
+   "relative_l2": 0.1185231469380986,
+   "kl": 0.08300699610125303,
+   "top1": 0.75,
+   "agreements": 3,
+   "tokens": 4,
+   "latent_relative_l2": 0.0698544515219526,
+   "next_input_relative_l2": 0.06734169819139335
+  },
+  {
+   "relative_l2": 0.14867035114912164,
+   "kl": 0.129239363720398,
+   "top1": 0.6666666666666666,
+   "agreements": 6,
+   "tokens": 9,
+   "latent_relative_l2": 0.11111126350160394,
+   "next_input_relative_l2": 0.10667043868705435
+  },
+  {
+   "relative_l2": 0.25476888706654705,
+   "kl": 0.3758653197188419,
+   "top1": 0.3125,
+   "agreements": 5,
+   "tokens": 16,
+   "latent_relative_l2": 0.23116324420177276,
+   "next_input_relative_l2": 0.21192878235154838
+  },
+  {
+   "relative_l2": 0.48264834689620206,
+   "kl": 1.482669066247689,
+   "top1": 0.32,
+   "agreements": 8,
+   "tokens": 25,
+   "latent_relative_l2": 0.3707470891933129,
+   "next_input_relative_l2": 0.34360850965619927
+  },
+  {
+   "relative_l2": 0.7554420584328079,
+   "kl": 3.127596529508992,
+   "top1": 0.061224489795918366,
+   "agreements": 3,
+   "tokens": 49,
+   "latent_relative_l2": 0.4591016709336266,
+   "next_input_relative_l2": 0.4170631350615819
+  },
+  {
+   "relative_l2": 0.9159107137339788,
+   "kl": 4.186003284530776,
+   "top1": 0.024691358024691357,
+   "agreements": 2,
+   "tokens": 81,
+   "latent_relative_l2": 0.5372077969710503,
+   "next_input_relative_l2": 0.4934925506377543
+  },
+  {
+   "relative_l2": 1.0335999638178386,
+   "kl": 4.3752463942956,
+   "top1": 0.020833333333333332,
+   "agreements": 3,
+   "tokens": 144,
+   "latent_relative_l2": 0.5982141503649377,
+   "next_input_relative_l2": 0.5687382239728954
+  },
+  {
+   "relative_l2": 1.1744260114408729,
+   "kl": 4.6906487951265055,
+   "top1": 0.01171875,
+   "agreements": 3,
+   "tokens": 256,
+   "latent_relative_l2": 0.6837329045398929,
+   "next_input_relative_l2": 0.6313806537207827
+  },
+  {
+   "relative_l2": 1.155149011267357,
+   "kl": 5.183786994185688,
+   "top1": 0.013605442176870748,
+   "agreements": 6,
+   "tokens": 441,
+   "latent_relative_l2": 0.7509248145052577,
+   "next_input_relative_l2": 0.6895813398557559
+  },
+  {
+   "relative_l2": 1.1914873531625094,
+   "kl": 5.374217224693945,
+   "top1": 0.0205761316872428,
+   "agreements": 15,
+   "tokens": 729,
+   "latent_relative_l2": 0.8189784844897654,
+   "next_input_relative_l2": 0.7597315669048181
+  },
+  {
+   "relative_l2": 1.2427914298349936,
+   "kl": 5.742806121353114,
+   "top1": 0.005401234567901234,
+   "agreements": 7,
+   "tokens": 1296,
+   "latent_relative_l2": 0.9089017454748944,
+   "next_input_relative_l2": 0.8486171171605414
+  },
+  {
+   "relative_l2": 1.331758233803328,
+   "kl": 6.702602732722783,
+   "top1": 0.005208333333333333,
+   "agreements": 12,
+   "tokens": 2304,
+   "latent_relative_l2": 1.0096508405529852,
+   "next_input_relative_l2": 1.0096508405529852
+  },
+  {
+   "relative_l2": 1.3104876910649412,
+   "kl": 7.884137532982998,
+   "top1": 0.002197265625,
+   "agreements": 9,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.008782139456142207,
+ "worst_logit_relative_l2": 1.331758233803328,
+ "diffusion_condition_relative_l2": 0.8127688855628413,
+ "diffusion_output_relative_l2": 0.6307380310171375,
+ "final_latent_relative_l2": 1.074087498766098,
+ "image_psnr_db": 14.421038547270621,
+ "decoder_only_psnr_db": 59.54413979278417
+}

@@ -1,0 +1,144 @@
+{
+ "backend": "mlx",
+ "strict": true,
+ "fastvar": true,
+ "prompt": "Stock photo, Chicken Broast, Al baik Broast vibrant colors, award winning photography, realistic photography",
+ "seed": 3,
+ "reference": "results/dumps/cuda_fp16_fastvar",
+ "text_valid_relative_l2": 0.0010668250918622162,
+ "text_all_relative_l2": 0.010969618615434877,
+ "stages": [
+  {
+   "relative_l2": 0.005392957069758919,
+   "kl": 4.936435077929286e-05,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 6.333658998004732e-05,
+   "next_input_relative_l2": 0.00022533801881860575
+  },
+  {
+   "relative_l2": 0.008208164226860824,
+   "kl": 0.000253475893353646,
+   "top1": 1.0,
+   "agreements": 4,
+   "tokens": 4,
+   "latent_relative_l2": 0.011925225406370837,
+   "next_input_relative_l2": 0.011370982009299778
+  },
+  {
+   "relative_l2": 0.009428077965922514,
+   "kl": 0.00028645952888158954,
+   "top1": 1.0,
+   "agreements": 9,
+   "tokens": 9,
+   "latent_relative_l2": 0.008865924490672824,
+   "next_input_relative_l2": 0.008406056194706435
+  },
+  {
+   "relative_l2": 0.010588960858433367,
+   "kl": 0.0004466947606060781,
+   "top1": 0.9375,
+   "agreements": 15,
+   "tokens": 16,
+   "latent_relative_l2": 0.020651669516699882,
+   "next_input_relative_l2": 0.01791389033874877
+  },
+  {
+   "relative_l2": 0.01263831258450761,
+   "kl": 0.0006008675587779802,
+   "top1": 0.96,
+   "agreements": 24,
+   "tokens": 25,
+   "latent_relative_l2": 0.024152618536290523,
+   "next_input_relative_l2": 0.02209173136438476
+  },
+  {
+   "relative_l2": 0.017000013171779287,
+   "kl": 0.0009397492890228707,
+   "top1": 0.9795918367346939,
+   "agreements": 48,
+   "tokens": 49,
+   "latent_relative_l2": 0.013418324968531934,
+   "next_input_relative_l2": 0.01205812950765963
+  },
+  {
+   "relative_l2": 0.01885466398786878,
+   "kl": 0.0010402163556157509,
+   "top1": 0.9629629629629629,
+   "agreements": 78,
+   "tokens": 81,
+   "latent_relative_l2": 0.04827677685788468,
+   "next_input_relative_l2": 0.04201880797900541
+  },
+  {
+   "relative_l2": 0.023406516235166114,
+   "kl": 0.001284372341652456,
+   "top1": 0.9166666666666666,
+   "agreements": 132,
+   "tokens": 144,
+   "latent_relative_l2": 0.033297102503464335,
+   "next_input_relative_l2": 0.030039118551775906
+  },
+  {
+   "relative_l2": 0.028727544228039525,
+   "kl": 0.0016069800665662766,
+   "top1": 0.91796875,
+   "agreements": 235,
+   "tokens": 256,
+   "latent_relative_l2": 0.04387087446261876,
+   "next_input_relative_l2": 0.036063324018337915
+  },
+  {
+   "relative_l2": 0.03256435210380884,
+   "kl": 0.002493042450233358,
+   "top1": 0.9365079365079365,
+   "agreements": 413,
+   "tokens": 441,
+   "latent_relative_l2": 0.05561008798626404,
+   "next_input_relative_l2": 0.044410141377769614
+  },
+  {
+   "relative_l2": 0.03823648882118922,
+   "kl": 0.003518175423474499,
+   "top1": 0.887517146776406,
+   "agreements": 647,
+   "tokens": 729,
+   "latent_relative_l2": 0.0780788326529845,
+   "next_input_relative_l2": 0.06211360529693502
+  },
+  {
+   "relative_l2": 0.04216075516544557,
+   "kl": 0.004569981484177308,
+   "top1": 0.875,
+   "agreements": 1134,
+   "tokens": 1296,
+   "latent_relative_l2": 0.10799072512441321,
+   "next_input_relative_l2": 0.08445596587048211
+  },
+  {
+   "relative_l2": 0.2192446940237475,
+   "kl": 0.11997556248397741,
+   "top1": 0.7139756944444444,
+   "agreements": 1645,
+   "tokens": 2304,
+   "latent_relative_l2": 0.24595002165519367,
+   "next_input_relative_l2": 0.24595002165519367
+  },
+  {
+   "relative_l2": 0.24710040413572038,
+   "kl": 0.10684184051321435,
+   "top1": 0.80029296875,
+   "agreements": 3278,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.810813670511057,
+ "worst_logit_relative_l2": 0.24710040413572038,
+ "diffusion_condition_relative_l2": 0.04286311988671271,
+ "diffusion_output_relative_l2": 0.1448853869945135,
+ "final_latent_relative_l2": 0.1434940415838637,
+ "image_psnr_db": 30.105830419043862,
+ "decoder_only_psnr_db": 56.371178738045906
+}

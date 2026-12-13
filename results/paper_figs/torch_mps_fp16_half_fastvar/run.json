@@ -1,0 +1,584 @@
+{
+ "variant": "torch_mps_fp16_half_fastvar",
+ "experiment": "HART paper Figures 11-12 prompts",
+ "paper": "Tang et al., HART: Efficient Visual Generation with Hybrid Autoregressive Transformer, arXiv:2410.10812v1",
+ "load_s": 5.249207040993497,
+ "options": {
+  "device": "mps",
+  "autocast": "fp16",
+  "half_weights": true,
+  "fastvar": true,
+  "cfg": 4.5,
+  "more_smooth": true
+ },
+ "machine": {
+  "hardware": "Model Name: MacBook Pro\n      Chip: Apple M4 Pro\n      Total Number of Cores: 14 (10 Performance and 4 Efficiency)\n      Memory: 48 GB",
+  "gpu": "Total Number of Cores: 20",
+  "macos": "27.2.1",
+  "power": "Now drawing from 'AC Power'",
+  "lowpower": "",
+  "thermal": "Note: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "mlx": null,
+  "git": " (dirty)"
+ },
+ "torch": "2.15.0",
+ "protocol": {
+  "warmup": 2,
+  "repeats": 3,
+  "stage_sync": true,
+  "untimed_run": true
+ },
+ "summary_median_over_prompts_s": {
+  "text": 0.22503333300119266,
+  "ar_loop": 3.3538193335043616,
+  "final_scale": 1.2302284170000348,
+  "diffusion": 0.8753638330017566,
+  "decode": 0.9234039164948626,
+  "total": 6.617891041998519,
+  "untimed_total": 6.600100770498102
+ },
+ "all_bit_identical": true,
+ "images": [
+  {
+   "id": "fig11-1",
+   "seed": 0,
+   "prompt": "A boy and a girl fall in love.",
+   "file": "fig11-1.png",
+   "png_sha256": "1713578f5aca7dc5b6413e0e8660f406d22df49d08c383819c8cbb45fbefb496",
+   "pixels_sha256": "f10ce54a2358bf66d06b9b4887723d2db9f73c17d82207e6ef2e79efa130cb53",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.22243437499855645,
+    "ar_loop": 3.3440629999968223,
+    "final_scale": 1.2287694999977248,
+    "diffusion": 0.8749375420011347,
+    "decode": 0.9242182499874616,
+    "total": 6.598144041985506
+   },
+   "latency_s_runs": {
+    "text": [
+     0.22243437499855645,
+     0.22200041699397843,
+     0.22829995899519417
+    ],
+    "ar_loop": [
+     3.3440629999968223,
+     3.4568322919949424,
+     3.3409685410006205
+    ],
+    "final_scale": [
+     1.2252002089953749,
+     1.230410333009786,
+     1.2287694999977248
+    ],
+    "diffusion": [
+     0.8763023750070715,
+     0.8749375420011347,
+     0.8740367499995045
+    ],
+    "decode": [
+     0.9242182499874616,
+     0.9215002080018166,
+     0.9251516249933047
+    ],
+    "total": [
+     6.593142583995359,
+     6.706623666992527,
+     6.598144041985506
+    ]
+   },
+   "untimed_total_s": 6.585043375001987,
+   "peak_gb": {
+    "footprint_gb": 21.130039448,
+    "mps_driver_gb": 18.400821248
+   }
+  },
+  {
+   "id": "fig11-2",
+   "seed": 1,
+   "prompt": "Full body shot, a French woman, Photography, French Streets background, backlighting, rim light, Fujifilm.",
+   "file": "fig11-2.png",
+   "png_sha256": "347c689d4838060e9f19f038099b4b30131881537495054247c71fb6a913dfc1",
+   "pixels_sha256": "d8de6ab48a224b966adf2d45775b1c1f116e41340fc20340ef721dac2c871b5b",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.22047050000401214,
+    "ar_loop": 3.3488419159984915,
+    "final_scale": 1.2304410000069765,
+    "diffusion": 0.874667333002435,
+    "decode": 0.922981040988816,
+    "total": 6.600442124996334
+   },
+   "latency_s_runs": {
+    "text": [
+     0.22047050000401214,
+     0.22084195900242776,
+     0.2202905419981107
+    ],
+    "ar_loop": [
+     3.3565608329954557,
+     3.3488419159984915,
+     3.3421984580054414
+    ],
+    "final_scale": [
+     1.2304410000069765,
+     1.230159291997552,
+     1.2311464579979656
+    ],
+    "diffusion": [
+     0.8751579579984536,
+     0.874667333002435,
+     0.8743710419948911
+    ],
+    "decode": [
+     0.922981040988816,
+     0.9248495420033578,
+     0.9221765419933945
+    ],
+    "total": [
+     6.606727749996935,
+     6.600442124996334,
+     6.591334791999543
+    ]
+   },
+   "untimed_total_s": 6.602609166002367,
+   "peak_gb": {
+    "footprint_gb": 21.191921792,
+    "mps_driver_gb": 18.400821248
+   }
+  },
+  {
+   "id": "fig11-3",
+   "seed": 2,
+   "prompt": "Drone view of waves crashing against the rugged cliffs along Big Sur’s Garay Point beach. The crashing blue waters create white-tipped waves, while the golden light of the setting sun illuminates the rocky shore.",
+   "file": "fig11-3.png",
+   "png_sha256": "4db0de369dad4674ac94798ac9fd4992bc6c002638e08ef55dca6757c7324049",
+   "pixels_sha256": "ae3d2971520df25af27d07f11c6573746164aae6fb447d0130987b9e580697df",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.2215760830004001,
+    "ar_loop": 3.3497009159909794,
+    "final_scale": 1.2305156670045108,
+    "diffusion": 0.8743154589901678,
+    "decode": 0.9231944159982959,
+    "total": 6.6007913750072476
+   },
+   "latency_s_runs": {
+    "text": [
+     0.2227626250096364,
+     0.2215760830004001,
+     0.2207526670099469
+    ],
+    "ar_loop": [
+     3.3490676249930402,
+     3.3697432500048308,
+     3.3497009159909794
+    ],
+    "final_scale": [
+     1.229625500011025,
+     1.2318497079977533,
+     1.2305156670045108
+    ],
+    "diffusion": [
+     0.8743154589901678,
+     0.8762366669980111,
+     0.8733950000023469
+    ],
+    "decode": [
+     0.9239454170019599,
+     0.9231944159982959,
+     0.9227424999990035
+    ],
+    "total": [
+     6.6007913750072476,
+     6.623548250005115,
+     6.598016000003554
+    ]
+   },
+   "untimed_total_s": 6.589037208002992,
+   "peak_gb": {
+    "footprint_gb": 21.174866024,
+    "mps_driver_gb": 18.409209856
+   }
+  },
+  {
+   "id": "fig11-4",
+   "seed": 3,
+   "prompt": "A dog that has been meditating all the time",
+   "file": "fig11-4.png",
+   "png_sha256": "39fef13667191ffed37a9636cae0341f5f3adbb5ed7b61e83b47165afb5585c2",
+   "pixels_sha256": "8a8f1e2d5f982ead627c76fa2dd27eab93c23845127b53e9ccff0dc865a7d678",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.22179283300647512,
+    "ar_loop": 3.334936832994572,
+    "final_scale": 1.230015833993093,
+    "diffusion": 0.8755099160043756,
+    "decode": 0.9216435000125784,
+    "total": 6.589031582989264
+   },
+   "latency_s_runs": {
+    "text": [
+     0.22179283300647512,
+     0.22127108300628606,
+     0.2342982919944916
+    ],
+    "ar_loop": [
+     3.3494980830000713,
+     3.3314324999955716,
+     3.334936832994572
+    ],
+    "final_scale": [
+     1.230015833993093,
+     1.226126541994745,
+     1.2328830830083461
+    ],
+    "diffusion": [
+     0.8755099160043756,
+     0.8764309999969555,
+     0.8694384999980684
+    ],
+    "decode": [
+     0.9216435000125784,
+     0.9222923750057817,
+     0.9165462499950081
+    ],
+    "total": [
+     6.599704833002761,
+     6.5788095830066595,
+     6.589031582989264
+    ]
+   },
+   "untimed_total_s": 6.568666250008391,
+   "peak_gb": {
+    "footprint_gb": 21.175652456,
+    "mps_driver_gb": 18.409209856
+   }
+  },
+  {
+   "id": "fig11-5",
+   "seed": 4,
+   "prompt": "Editorial photoshoot of a old woman, high fashion 2000s fashion",
+   "file": "fig11-5.png",
+   "png_sha256": "fae9c6b00f8ab2b537647f0ba032de2dd159dda92e9361bf14222e0a64ff7dbd",
+   "pixels_sha256": "eff7536b8a04615fbb874e125c7e5d0a178595948cb9b6418bc6bb8189faa8b7",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.22763370799657423,
+    "ar_loop": 3.35614025000541,
+    "final_scale": 1.236465500012855,
+    "diffusion": 0.8768229169945698,
+    "decode": 0.9249006659956649,
+    "total": 6.616266375000123
+   },
+   "latency_s_runs": {
+    "text": [
+     0.2337439999973867,
+     0.22577512499992736,
+     0.22763370799657423
+    ],
+    "ar_loop": [
+     3.343187874997966,
+     3.392225249990588,
+     3.35614025000541
+    ],
+    "final_scale": [
+     1.236465500012855,
+     1.239285750009003,
+     1.2238219580031
+    ],
+    "diffusion": [
+     0.8768229169945698,
+     0.8867310829955386,
+     0.8689634170004865
+    ],
+    "decode": [
+     0.9249006659956649,
+     0.9470316670049215,
+     0.9171861250069924
+    ],
+    "total": [
+     6.616266375000123,
+     6.692115749989171,
+     6.594680082998821
+    ]
+   },
+   "untimed_total_s": 6.606513332997565,
+   "peak_gb": {
+    "footprint_gb": 21.176389736,
+    "mps_driver_gb": 18.409209856
+   }
+  },
+  {
+   "id": "fig12-1",
+   "seed": 5,
+   "prompt": "A alpaca made of colorful building blocks, cyberpunk.",
+   "file": "fig12-1.png",
+   "png_sha256": "c1902b9f480eb4c7016e771c6318641ff9bda491c0b02ef17eb138524cded774",
+   "pixels_sha256": "3c34bdb803c3689cb3df60a614e29713f1073a4410f4186d6bad3bab9d201235",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.22263775000465102,
+    "ar_loop": 3.3773870000004536,
+    "final_scale": 1.2436262919945875,
+    "diffusion": 0.8813660830055596,
+    "decode": 0.9236134169914294,
+    "total": 6.669899083004566
+   },
+   "latency_s_runs": {
+    "text": [
+     0.23762712499592453,
+     0.22263775000465102,
+     0.22149337499286048
+    ],
+    "ar_loop": [
+     3.3773870000004536,
+     3.400691832997836,
+     3.3301038750068983
+    ],
+    "final_scale": [
+     1.2542187090002699,
+     1.2436262919945875,
+     1.2364874579943717
+    ],
+    "diffusion": [
+     0.8821409160009352,
+     0.8813660830055596,
+     0.8804748749971623
+    ],
+    "decode": [
+     0.9429760000057286,
+     0.9206334589980543,
+     0.9236134169914294
+    ],
+    "total": [
+     6.695535749997362,
+     6.669899083004566,
+     6.593154540998512
+    ]
+   },
+   "untimed_total_s": 6.597592374993837,
+   "peak_gb": {
+    "footprint_gb": 21.176914024,
+    "mps_driver_gb": 18.409209856
+   }
+  },
+  {
+   "id": "fig12-2",
+   "seed": 6,
+   "prompt": "8k uhd A man looks up at the starry sky, lonely and ethereal, Minimalism, Chaotic composition Op Art.",
+   "file": "fig12-2.png",
+   "png_sha256": "50f359a6206aeba360747bfcf8644804283a8b440d9f52a84cac86b894d939e3",
+   "pixels_sha256": "eec5ca7339dab3954c6543613dfe1b34dc1feeb527b2b9998093f3c103bcf285",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.22978416699334048,
+    "ar_loop": 3.399516000004951,
+    "final_scale": 1.2291556660056813,
+    "diffusion": 0.9080254589935066,
+    "decode": 0.9478103750006994,
+    "total": 6.707920542001375
+   },
+   "latency_s_runs": {
+    "text": [
+     0.2251057499961462,
+     0.23181166699214373,
+     0.22978416699334048
+    ],
+    "ar_loop": [
+     3.4096229580027284,
+     3.375854750003782,
+     3.399516000004951
+    ],
+    "final_scale": [
+     1.225744333001785,
+     1.2291556660056813,
+     1.2764277499954915
+    ],
+    "diffusion": [
+     0.8922727919998579,
+     0.9080254589935066,
+     0.9224611660029041
+    ],
+    "decode": [
+     0.9478103750006994,
+     0.9620476249983767,
+     0.9302934160077712
+    ],
+    "total": [
+     6.701463290999527,
+     6.707920542001375,
+     6.759648166989791
+    ]
+   },
+   "untimed_total_s": 6.6307243749906775,
+   "peak_gb": {
+    "footprint_gb": 21.17984676,
+    "mps_driver_gb": 18.409209856
+   }
+  },
+  {
+   "id": "fig12-3",
+   "seed": 7,
+   "prompt": "A close-up photo of a person. The subject is a woman. She wore a blue coat with a gray dress underneath. She has blue eyes and blond hair, and wears a pair of earrings. Behind are blurred city buildings and streets.",
+   "file": "fig12-3.png",
+   "png_sha256": "7e0a27c3487b7f6d9501b1cea45c5d31e4b664d768daa00133f6b8876c947fc1",
+   "pixels_sha256": "32c1fb9eef4ea54bdc2139e9f613c1daefcdf42ae3170a06609cdef3514cabea",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.23566054200637154,
+    "ar_loop": 3.413224457995966,
+    "final_scale": 1.227689499995904,
+    "diffusion": 0.8752177499991376,
+    "decode": 0.9202843750099419,
+    "total": 6.667096625009435
+   },
+   "latency_s_runs": {
+    "text": [
+     0.24363054099376313,
+     0.23566054200637154,
+     0.22018354099418502
+    ],
+    "ar_loop": [
+     3.487322166998638,
+     3.413224457995966,
+     3.3503340000024764
+    ],
+    "final_scale": [
+     1.2560480829997687,
+     1.224516208996647,
+     1.227689499995904
+    ],
+    "diffusion": [
+     0.8909455420071026,
+     0.873189916004776,
+     0.8752177499991376
+    ],
+    "decode": [
+     0.9749310829938622,
+     0.9195940000063274,
+     0.9202843750099419
+    ],
+    "total": [
+     6.853824999998324,
+     6.667096625009435,
+     6.594697124994127
+    ]
+   },
+   "untimed_total_s": 6.605883832991822,
+   "peak_gb": {
+    "footprint_gb": 21.18730148,
+    "mps_driver_gb": 18.417598464
+   }
+  },
+  {
+   "id": "fig12-4",
+   "seed": 8,
+   "prompt": "A melting apple",
+   "file": "fig12-4.png",
+   "png_sha256": "715b855302ebe75e4f45a4a0b1eae48ba04d3ceb027b49117ff8b295983b5b26",
+   "pixels_sha256": "b9ad9403a6330b397ab5d7bbf9938f070857d640f3868794af351ad32f9768c3",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.230751083989162,
+    "ar_loop": 3.4273674160067458,
+    "final_scale": 1.2433950419945177,
+    "diffusion": 0.8800525420083432,
+    "decode": 0.9379275829996914,
+    "total": 6.772000791999744
+   },
+   "latency_s_runs": {
+    "text": [
+     0.22103649999189656,
+     0.230751083989162,
+     0.23271379100333434
+    ],
+    "ar_loop": [
+     3.3705373749980936,
+     3.4273674160067458,
+     3.5119642920035403
+    ],
+    "final_scale": [
+     1.2553390829998534,
+     1.2389393749908777,
+     1.2433950419945177
+    ],
+    "diffusion": [
+     0.8800525420083432,
+     0.9039735840051435,
+     0.8713672080048127
+    ],
+    "decode": [
+     0.9379275829996914,
+     0.9698428749979939,
+     0.9228387079929234
+    ],
+    "total": [
+     6.665789416991174,
+     6.772000791999744,
+     6.783179250007379
+    ]
+   },
+   "untimed_total_s": 6.745705334004015,
+   "peak_gb": {
+    "footprint_gb": 22.265991272,
+    "mps_driver_gb": 19.491340288
+   }
+  },
+  {
+   "id": "fig12-5",
+   "seed": 9,
+   "prompt": "beautiful lady, freckles, big smile, blue eyes, short ginger hair, dark makeup, wearing a floral blue vest top, soft light, dark grey background.",
+   "file": "fig12-5.png",
+   "png_sha256": "091611d91214eab5912012e3073da3f936d1a0d181ca01a5210757cc4fb20292",
+   "pixels_sha256": "b25556abddd193734bf15592441e482063debb81338a37038e887ea7f467885a",
+   "bit_identical_across_runs": true,
+   "latency_s": {
+    "text": 0.2274289159977343,
+    "ar_loop": 3.351498417003313,
+    "final_scale": 1.225552375006373,
+    "diffusion": 0.8702865420054877,
+    "decode": 0.9227355830080342,
+    "total": 6.619515708996914
+   },
+   "latency_s_runs": {
+    "text": [
+     0.23034104199905414,
+     0.22398575000988785,
+     0.2274289159977343
+    ],
+    "ar_loop": [
+     3.343431833010982,
+     3.4277351669879863,
+     3.351498417003313
+    ],
+    "final_scale": [
+     1.2259000419871882,
+     1.2252631660085171,
+     1.225552375006373
+    ],
+    "diffusion": [
+     0.8702865420054877,
+     0.8698076250002487,
+     0.8715957079984946
+    ],
+    "decode": [
+     0.9486546669941163,
+     0.9224264579970622,
+     0.9227355830080342
+    ],
+    "total": [
+     6.619515708996914,
+     6.670116042005247,
+     6.599731624999549
+    ]
+   },
+   "untimed_total_s": 6.593564666996826,
+   "peak_gb": {
+    "footprint_gb": 22.265745512,
+    "mps_driver_gb": 19.491340288
+   }
+  }
+ ],
+ "time": "2026-11-29 23:26:02"
+}

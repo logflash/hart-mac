@@ -1,0 +1,144 @@
+{
+ "backend": "mlx",
+ "strict": true,
+ "fastvar": true,
+ "prompt": "Stock photo, Chicken Broast, Al baik Broast vibrant colors, award winning photography, realistic photography",
+ "seed": 3,
+ "reference": "results/dumps/cuda_fp16_fastvar",
+ "text_valid_relative_l2": 0.0010668250918622162,
+ "text_all_relative_l2": 0.010969618615434877,
+ "stages": [
+  {
+   "relative_l2": 0.0011604767884571905,
+   "kl": 1.2574871620482826e-05,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 0.0,
+   "next_input_relative_l2": 0.0002184243022029161
+  },
+  {
+   "relative_l2": 0.002183694234959488,
+   "kl": 2.8391420957008055e-05,
+   "top1": 1.0,
+   "agreements": 4,
+   "tokens": 4,
+   "latent_relative_l2": 0.006761670813207022,
+   "next_input_relative_l2": 0.006551405806212848
+  },
+  {
+   "relative_l2": 0.003642057625296292,
+   "kl": 7.099746880416076e-05,
+   "top1": 1.0,
+   "agreements": 9,
+   "tokens": 9,
+   "latent_relative_l2": 0.0017552166431866274,
+   "next_input_relative_l2": 0.0017037904981654303
+  },
+  {
+   "relative_l2": 0.004269974146170429,
+   "kl": 9.987285098710378e-05,
+   "top1": 0.875,
+   "agreements": 14,
+   "tokens": 16,
+   "latent_relative_l2": 0.007569968796752976,
+   "next_input_relative_l2": 0.006807550752754751
+  },
+  {
+   "relative_l2": 0.006744106559455221,
+   "kl": 0.0002133857488288718,
+   "top1": 1.0,
+   "agreements": 25,
+   "tokens": 25,
+   "latent_relative_l2": 0.021052210589874384,
+   "next_input_relative_l2": 0.01924404116068798
+  },
+  {
+   "relative_l2": 0.008741114371806552,
+   "kl": 0.00027642590645146197,
+   "top1": 0.9795918367346939,
+   "agreements": 48,
+   "tokens": 49,
+   "latent_relative_l2": 0.00830470970972442,
+   "next_input_relative_l2": 0.0074856685286732545
+  },
+  {
+   "relative_l2": 0.01095895131345247,
+   "kl": 0.000366073175833994,
+   "top1": 0.9382716049382716,
+   "agreements": 76,
+   "tokens": 81,
+   "latent_relative_l2": 0.013503311535114616,
+   "next_input_relative_l2": 0.011792213440772234
+  },
+  {
+   "relative_l2": 0.015367816963310408,
+   "kl": 0.0005936173922759448,
+   "top1": 0.9513888888888888,
+   "agreements": 137,
+   "tokens": 144,
+   "latent_relative_l2": 0.02935810997985459,
+   "next_input_relative_l2": 0.02638129934096314
+  },
+  {
+   "relative_l2": 0.018984588866215773,
+   "kl": 0.0007028118248589229,
+   "top1": 0.95703125,
+   "agreements": 245,
+   "tokens": 256,
+   "latent_relative_l2": 0.030222422200844253,
+   "next_input_relative_l2": 0.024295860886704122
+  },
+  {
+   "relative_l2": 0.023240630316853483,
+   "kl": 0.0013061854249836018,
+   "top1": 0.9523809523809523,
+   "agreements": 420,
+   "tokens": 441,
+   "latent_relative_l2": 0.03381242375603466,
+   "next_input_relative_l2": 0.02636091866940927
+  },
+  {
+   "relative_l2": 0.028491995627063622,
+   "kl": 0.0020158085993045903,
+   "top1": 0.9245541838134431,
+   "agreements": 674,
+   "tokens": 729,
+   "latent_relative_l2": 0.0654325692800304,
+   "next_input_relative_l2": 0.05200526202061903
+  },
+  {
+   "relative_l2": 0.03269462184841555,
+   "kl": 0.002817071713632892,
+   "top1": 0.9050925925925926,
+   "agreements": 1173,
+   "tokens": 1296,
+   "latent_relative_l2": 0.09442416904408095,
+   "next_input_relative_l2": 0.07488302653649188
+  },
+  {
+   "relative_l2": 0.2775272429894322,
+   "kl": 0.20237395495976693,
+   "top1": 0.7369791666666666,
+   "agreements": 1698,
+   "tokens": 2304,
+   "latent_relative_l2": 0.22540847405408065,
+   "next_input_relative_l2": 0.22540847405408065
+  },
+  {
+   "relative_l2": 0.24181236263529263,
+   "kl": 0.0898354990726966,
+   "top1": 0.83154296875,
+   "agreements": 3406,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.8390646492434664,
+ "worst_logit_relative_l2": 0.2775272429894322,
+ "diffusion_condition_relative_l2": 0.03620390811412885,
+ "diffusion_output_relative_l2": 0.1252241467369171,
+ "final_latent_relative_l2": 0.12712884445170486,
+ "image_psnr_db": 31.33297383662668,
+ "decoder_only_psnr_db": 56.371178738045906
+}

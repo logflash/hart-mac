@@ -1,0 +1,144 @@
+{
+ "backend": "mlx",
+ "strict": true,
+ "fastvar": false,
+ "prompt": "Stock photo, Chicken Broast, Al baik Broast vibrant colors, award winning photography, realistic photography",
+ "seed": 3,
+ "reference": "results/dumps/cuda_fp16",
+ "text_valid_relative_l2": 0.0010668250918622162,
+ "text_all_relative_l2": 0.010969618615434877,
+ "stages": [
+  {
+   "relative_l2": 0.005128790709608087,
+   "kl": 7.424070188096778e-05,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 8.182543618671172e-05,
+   "next_input_relative_l2": 0.00022918347329852428
+  },
+  {
+   "relative_l2": 0.008444149287394538,
+   "kl": 0.00024402621732074004,
+   "top1": 1.0,
+   "agreements": 4,
+   "tokens": 4,
+   "latent_relative_l2": 0.01541153526333003,
+   "next_input_relative_l2": 0.015085101637647905
+  },
+  {
+   "relative_l2": 0.00998093694593626,
+   "kl": 0.0002727912774071388,
+   "top1": 1.0,
+   "agreements": 9,
+   "tokens": 9,
+   "latent_relative_l2": 0.011384040289999973,
+   "next_input_relative_l2": 0.010553741753268934
+  },
+  {
+   "relative_l2": 0.010523801709054374,
+   "kl": 0.0004414069215258825,
+   "top1": 0.9375,
+   "agreements": 15,
+   "tokens": 16,
+   "latent_relative_l2": 0.010945145004712272,
+   "next_input_relative_l2": 0.009719048682667627
+  },
+  {
+   "relative_l2": 0.012984969348414475,
+   "kl": 0.0006299507472983577,
+   "top1": 0.92,
+   "agreements": 23,
+   "tokens": 25,
+   "latent_relative_l2": 0.021086501364657794,
+   "next_input_relative_l2": 0.019376457031857176
+  },
+  {
+   "relative_l2": 0.015275019439118987,
+   "kl": 0.0007588393984815666,
+   "top1": 0.9795918367346939,
+   "agreements": 48,
+   "tokens": 49,
+   "latent_relative_l2": 0.014522925808498491,
+   "next_input_relative_l2": 0.01288349470591607
+  },
+  {
+   "relative_l2": 0.019416458755109316,
+   "kl": 0.0010781231786448676,
+   "top1": 0.9135802469135802,
+   "agreements": 74,
+   "tokens": 81,
+   "latent_relative_l2": 0.025466346647520004,
+   "next_input_relative_l2": 0.02261524286322219
+  },
+  {
+   "relative_l2": 0.023009898154433217,
+   "kl": 0.001300957368376648,
+   "top1": 0.9513888888888888,
+   "agreements": 137,
+   "tokens": 144,
+   "latent_relative_l2": 0.027819930524685715,
+   "next_input_relative_l2": 0.025088241319935665
+  },
+  {
+   "relative_l2": 0.027897440887719116,
+   "kl": 0.0015261062451013183,
+   "top1": 0.953125,
+   "agreements": 244,
+   "tokens": 256,
+   "latent_relative_l2": 0.05451554120935992,
+   "next_input_relative_l2": 0.04334751032261996
+  },
+  {
+   "relative_l2": 0.030241882993399905,
+   "kl": 0.00201850001275683,
+   "top1": 0.927437641723356,
+   "agreements": 409,
+   "tokens": 441,
+   "latent_relative_l2": 0.061127095699193904,
+   "next_input_relative_l2": 0.04786396963854066
+  },
+  {
+   "relative_l2": 0.0374156521986728,
+   "kl": 0.003228961966926938,
+   "top1": 0.9190672153635117,
+   "agreements": 670,
+   "tokens": 729,
+   "latent_relative_l2": 0.06982823776839807,
+   "next_input_relative_l2": 0.054201400438990424
+  },
+  {
+   "relative_l2": 0.03992279753865453,
+   "kl": 0.004096629524025462,
+   "top1": 0.8966049382716049,
+   "agreements": 1162,
+   "tokens": 1296,
+   "latent_relative_l2": 0.1077573155178558,
+   "next_input_relative_l2": 0.0866898845546255
+  },
+  {
+   "relative_l2": 0.043598226935754915,
+   "kl": 0.005598920609635672,
+   "top1": 0.8884548611111112,
+   "agreements": 2047,
+   "tokens": 2304,
+   "latent_relative_l2": 0.14611730129839756,
+   "next_input_relative_l2": 0.14611730129839756
+  },
+  {
+   "relative_l2": 0.03458716914824185,
+   "kl": 0.005032104588656174,
+   "top1": 0.904296875,
+   "agreements": 3704,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.9043487461644271,
+ "worst_logit_relative_l2": 0.043598226935754915,
+ "diffusion_condition_relative_l2": 0.014729449284570461,
+ "diffusion_output_relative_l2": 0.0481405943247262,
+ "final_latent_relative_l2": 0.08137378488151027,
+ "image_psnr_db": 35.96854048952684,
+ "decoder_only_psnr_db": 56.8029597612387
+}

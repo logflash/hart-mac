@@ -1,0 +1,144 @@
+{
+ "backend": "mlx",
+ "strict": false,
+ "fastvar": false,
+ "prompt": "photo of a 50 year old white photographer with two pet tigers, low angle, wide angle, dynamic pose, morbid, grim dark, very detailed, dense atmospheric, epic, dramatic, photorealistic, hyper ornate details,",
+ "seed": 0,
+ "reference": "results/dumps/cuda_fp16",
+ "text_valid_relative_l2": 0.000923347139075789,
+ "text_all_relative_l2": 0.013064323203593584,
+ "stages": [
+  {
+   "relative_l2": 0.004372690098664715,
+   "kl": 2.0033021804852116e-05,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 0.000762928698782685,
+   "next_input_relative_l2": 0.0007909588650489729
+  },
+  {
+   "relative_l2": 0.006814166611409578,
+   "kl": 0.0002113731659543849,
+   "top1": 1.0,
+   "agreements": 4,
+   "tokens": 4,
+   "latent_relative_l2": 0.005087760730029295,
+   "next_input_relative_l2": 0.004870446838710531
+  },
+  {
+   "relative_l2": 0.011628433931178777,
+   "kl": 0.0009148331502402472,
+   "top1": 1.0,
+   "agreements": 9,
+   "tokens": 9,
+   "latent_relative_l2": 0.020031417863082317,
+   "next_input_relative_l2": 0.018894288400397884
+  },
+  {
+   "relative_l2": 0.04406885547616445,
+   "kl": 0.013183079236024664,
+   "top1": 0.875,
+   "agreements": 14,
+   "tokens": 16,
+   "latent_relative_l2": 0.07756866526637694,
+   "next_input_relative_l2": 0.07086456949890213
+  },
+  {
+   "relative_l2": 0.18420943017836827,
+   "kl": 0.19637827400119,
+   "top1": 0.68,
+   "agreements": 17,
+   "tokens": 25,
+   "latent_relative_l2": 0.13790015066672626,
+   "next_input_relative_l2": 0.1260366223382468
+  },
+  {
+   "relative_l2": 0.2952835233352215,
+   "kl": 0.43624704072414017,
+   "top1": 0.5918367346938775,
+   "agreements": 29,
+   "tokens": 49,
+   "latent_relative_l2": 0.2468845977963049,
+   "next_input_relative_l2": 0.21903117376358427
+  },
+  {
+   "relative_l2": 0.5223442325744049,
+   "kl": 1.3455178208886822,
+   "top1": 0.35802469135802467,
+   "agreements": 29,
+   "tokens": 81,
+   "latent_relative_l2": 0.32588655757460155,
+   "next_input_relative_l2": 0.2920854604335066
+  },
+  {
+   "relative_l2": 0.6767563311642321,
+   "kl": 1.9143036995017815,
+   "top1": 0.13194444444444445,
+   "agreements": 19,
+   "tokens": 144,
+   "latent_relative_l2": 0.38485981840913974,
+   "next_input_relative_l2": 0.3584464209215522
+  },
+  {
+   "relative_l2": 0.7888465280712242,
+   "kl": 2.137949796380325,
+   "top1": 0.06640625,
+   "agreements": 17,
+   "tokens": 256,
+   "latent_relative_l2": 0.465262949002558,
+   "next_input_relative_l2": 0.4135968906762522
+  },
+  {
+   "relative_l2": 0.8688352789162628,
+   "kl": 2.8919365828823227,
+   "top1": 0.06349206349206349,
+   "agreements": 28,
+   "tokens": 441,
+   "latent_relative_l2": 0.5386016484202188,
+   "next_input_relative_l2": 0.4705002313705408
+  },
+  {
+   "relative_l2": 0.9516660071590577,
+   "kl": 3.422068033966338,
+   "top1": 0.04252400548696845,
+   "agreements": 31,
+   "tokens": 729,
+   "latent_relative_l2": 0.6232481920467826,
+   "next_input_relative_l2": 0.5503295918129597
+  },
+  {
+   "relative_l2": 1.0493004549030522,
+   "kl": 4.065546246691941,
+   "top1": 0.02854938271604938,
+   "agreements": 37,
+   "tokens": 1296,
+   "latent_relative_l2": 0.7366565263368651,
+   "next_input_relative_l2": 0.6598527544167252
+  },
+  {
+   "relative_l2": 1.1655473190108843,
+   "kl": 5.126683574424267,
+   "top1": 0.014756944444444444,
+   "agreements": 34,
+   "tokens": 2304,
+   "latent_relative_l2": 0.8601658097424034,
+   "next_input_relative_l2": 0.8601658097424034
+  },
+  {
+   "relative_l2": 1.2002870344086203,
+   "kl": 6.69310246424342,
+   "top1": 0.00244140625,
+   "agreements": 10,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.029520685641731034,
+ "worst_logit_relative_l2": 1.2002870344086203,
+ "diffusion_condition_relative_l2": 0.7296980639108096,
+ "diffusion_output_relative_l2": 0.5566558779310378,
+ "final_latent_relative_l2": 0.9376135664056847,
+ "image_psnr_db": 17.35057489342761,
+ "decoder_only_psnr_db": 59.54413979278417
+}

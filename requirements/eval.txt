@@ -1,0 +1,4 @@
+# image-quality metrics, on top of the team environment (pip install -e .)
+clean-fid==0.1.35
+open-clip-torch==4.2.2
+psutil

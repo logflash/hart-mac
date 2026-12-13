@@ -1,0 +1,144 @@
+{
+ "backend": "mps",
+ "strict": true,
+ "fastvar": true,
+ "prompt": "Stock photo, Chicken Broast, Al baik Broast vibrant colors, award winning photography, realistic photography",
+ "seed": 3,
+ "reference": "results/dumps/cuda_fp16_fastvar",
+ "text_valid_relative_l2": 0.0010198154983943337,
+ "text_all_relative_l2": 0.010640894356817398,
+ "stages": [
+  {
+   "relative_l2": 0.0017540932524323966,
+   "kl": 1.965470357950111e-05,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 0.00011230614264051278,
+   "next_input_relative_l2": 9.251590510841304e-05
+  },
+  {
+   "relative_l2": 0.0016642224071190183,
+   "kl": 1.9703586372456976e-05,
+   "top1": 1.0,
+   "agreements": 4,
+   "tokens": 4,
+   "latent_relative_l2": 0.005570280342747332,
+   "next_input_relative_l2": 0.005426433997788765
+  },
+  {
+   "relative_l2": 0.0034059989249520667,
+   "kl": 5.794988798127165e-05,
+   "top1": 1.0,
+   "agreements": 9,
+   "tokens": 9,
+   "latent_relative_l2": 0.005439314768625448,
+   "next_input_relative_l2": 0.005067681679388265
+  },
+  {
+   "relative_l2": 0.004038952683655477,
+   "kl": 8.904785322425013e-05,
+   "top1": 0.9375,
+   "agreements": 15,
+   "tokens": 16,
+   "latent_relative_l2": 0.009189191437965538,
+   "next_input_relative_l2": 0.008572161085370681
+  },
+  {
+   "relative_l2": 0.006016262306510411,
+   "kl": 0.00016378686005862224,
+   "top1": 1.0,
+   "agreements": 25,
+   "tokens": 25,
+   "latent_relative_l2": 0.010700917549519216,
+   "next_input_relative_l2": 0.009719482214552525
+  },
+  {
+   "relative_l2": 0.008561860078845698,
+   "kl": 0.0002466030168043159,
+   "top1": 0.9795918367346939,
+   "agreements": 48,
+   "tokens": 49,
+   "latent_relative_l2": 0.010394945980608165,
+   "next_input_relative_l2": 0.009349653689029153
+  },
+  {
+   "relative_l2": 0.010112007835489711,
+   "kl": 0.00032257733443533506,
+   "top1": 0.9629629629629629,
+   "agreements": 78,
+   "tokens": 81,
+   "latent_relative_l2": 0.014717505357409353,
+   "next_input_relative_l2": 0.013139683413561452
+  },
+  {
+   "relative_l2": 0.014233014849265598,
+   "kl": 0.0004997712891283618,
+   "top1": 0.9513888888888888,
+   "agreements": 137,
+   "tokens": 144,
+   "latent_relative_l2": 0.030928355145134652,
+   "next_input_relative_l2": 0.02784880358646371
+  },
+  {
+   "relative_l2": 0.017985239737928132,
+   "kl": 0.0006460811340397765,
+   "top1": 0.9375,
+   "agreements": 240,
+   "tokens": 256,
+   "latent_relative_l2": 0.026779212562499082,
+   "next_input_relative_l2": 0.021709711101327942
+  },
+  {
+   "relative_l2": 0.021802020722419855,
+   "kl": 0.0011379947050772974,
+   "top1": 0.9410430839002267,
+   "agreements": 415,
+   "tokens": 441,
+   "latent_relative_l2": 0.03179022601806703,
+   "next_input_relative_l2": 0.0247776328421697
+  },
+  {
+   "relative_l2": 0.027082921419204434,
+   "kl": 0.0018149189773526738,
+   "top1": 0.9355281207133059,
+   "agreements": 682,
+   "tokens": 729,
+   "latent_relative_l2": 0.06272387782313683,
+   "next_input_relative_l2": 0.05087842899694901
+  },
+  {
+   "relative_l2": 0.02933460661983479,
+   "kl": 0.002317198561292176,
+   "top1": 0.9066358024691358,
+   "agreements": 1175,
+   "tokens": 1296,
+   "latent_relative_l2": 0.08780811163714,
+   "next_input_relative_l2": 0.06880789292201916
+  },
+  {
+   "relative_l2": 0.1486568627116342,
+   "kl": 0.06116420087516859,
+   "top1": 0.8220486111111112,
+   "agreements": 1894,
+   "tokens": 2304,
+   "latent_relative_l2": 0.18279181661826288,
+   "next_input_relative_l2": 0.18279181661826288
+  },
+  {
+   "relative_l2": 0.1862704735457246,
+   "kl": 0.06355095882173076,
+   "top1": 0.851318359375,
+   "agreements": 3487,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.8686911437943075,
+ "worst_logit_relative_l2": 0.1862704735457246,
+ "diffusion_condition_relative_l2": 0.03138279420149229,
+ "diffusion_output_relative_l2": 0.11690250488783577,
+ "final_latent_relative_l2": 0.1151598290654749,
+ "image_psnr_db": 32.56455081761827,
+ "decoder_only_psnr_db": 69.41390751550477
+}

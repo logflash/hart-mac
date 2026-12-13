@@ -1,0 +1,144 @@
+{
+ "backend": "mps",
+ "strict": true,
+ "fastvar": true,
+ "prompt": "photo of a 50 year old white photographer with two pet tigers, low angle, wide angle, dynamic pose, morbid, grim dark, very detailed, dense atmospheric, epic, dramatic, photorealistic, hyper ornate details,",
+ "seed": 0,
+ "reference": "results/dumps/cuda_fp16_fastvar",
+ "text_valid_relative_l2": 0.0008811290796284717,
+ "text_all_relative_l2": 0.0133844409761046,
+ "stages": [
+  {
+   "relative_l2": 0.0016580191615477725,
+   "kl": 7.854708254036104e-06,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 0.0005264377508125577,
+   "next_input_relative_l2": 0.0005160500236412186
+  },
+  {
+   "relative_l2": 0.0011245840127127695,
+   "kl": 1.5121142665040846e-05,
+   "top1": 1.0,
+   "agreements": 4,
+   "tokens": 4,
+   "latent_relative_l2": 0.0020626600507269374,
+   "next_input_relative_l2": 0.0019645828630473813
+  },
+  {
+   "relative_l2": 0.002175829944336353,
+   "kl": 4.1567549880639574e-05,
+   "top1": 1.0,
+   "agreements": 9,
+   "tokens": 9,
+   "latent_relative_l2": 0.0031827883297743647,
+   "next_input_relative_l2": 0.0030330795471951535
+  },
+  {
+   "relative_l2": 0.0037792416024689784,
+   "kl": 0.0001272846995045482,
+   "top1": 1.0,
+   "agreements": 16,
+   "tokens": 16,
+   "latent_relative_l2": 0.005028974587052251,
+   "next_input_relative_l2": 0.004585633971627677
+  },
+  {
+   "relative_l2": 0.006102855217074971,
+   "kl": 0.00019773516414545633,
+   "top1": 1.0,
+   "agreements": 25,
+   "tokens": 25,
+   "latent_relative_l2": 0.006130718970545839,
+   "next_input_relative_l2": 0.005591446939819281
+  },
+  {
+   "relative_l2": 0.006981748488475725,
+   "kl": 0.00027285408599469135,
+   "top1": 1.0,
+   "agreements": 49,
+   "tokens": 49,
+   "latent_relative_l2": 0.009899402040427954,
+   "next_input_relative_l2": 0.008718938140817551
+  },
+  {
+   "relative_l2": 0.009501543336154326,
+   "kl": 0.00042797491743321514,
+   "top1": 1.0,
+   "agreements": 81,
+   "tokens": 81,
+   "latent_relative_l2": 0.01904330110231438,
+   "next_input_relative_l2": 0.01692425604827367
+  },
+  {
+   "relative_l2": 0.012824780108166681,
+   "kl": 0.0006528213409466348,
+   "top1": 0.9861111111111112,
+   "agreements": 142,
+   "tokens": 144,
+   "latent_relative_l2": 0.04169355100356939,
+   "next_input_relative_l2": 0.03747462354225124
+  },
+  {
+   "relative_l2": 0.01641648189534877,
+   "kl": 0.0008390546223067502,
+   "top1": 0.97265625,
+   "agreements": 249,
+   "tokens": 256,
+   "latent_relative_l2": 0.02199932263682743,
+   "next_input_relative_l2": 0.017659787595426905
+  },
+  {
+   "relative_l2": 0.01822968782420721,
+   "kl": 0.0012410076198590104,
+   "top1": 0.9433106575963719,
+   "agreements": 416,
+   "tokens": 441,
+   "latent_relative_l2": 0.031193315547437355,
+   "next_input_relative_l2": 0.023802113958358243
+  },
+  {
+   "relative_l2": 0.022717269344118107,
+   "kl": 0.0018707048831862506,
+   "top1": 0.9465020576131687,
+   "agreements": 690,
+   "tokens": 729,
+   "latent_relative_l2": 0.045351001518404904,
+   "next_input_relative_l2": 0.0335635758260333
+  },
+  {
+   "relative_l2": 0.025511141709307083,
+   "kl": 0.0022875267880297164,
+   "top1": 0.9421296296296297,
+   "agreements": 1221,
+   "tokens": 1296,
+   "latent_relative_l2": 0.07243757800085222,
+   "next_input_relative_l2": 0.05734086716640082
+  },
+  {
+   "relative_l2": 0.14531440169383542,
+   "kl": 0.07937278615437646,
+   "top1": 0.8077256944444444,
+   "agreements": 1861,
+   "tokens": 2304,
+   "latent_relative_l2": 0.1976934510517573,
+   "next_input_relative_l2": 0.1976934510517573
+  },
+  {
+   "relative_l2": 0.14718764462042191,
+   "kl": 0.07357056918115365,
+   "top1": 0.862060546875,
+   "agreements": 3531,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.87768490106867,
+ "worst_logit_relative_l2": 0.14718764462042191,
+ "diffusion_condition_relative_l2": 0.037670228736944054,
+ "diffusion_output_relative_l2": 0.1501143763191724,
+ "final_latent_relative_l2": 0.13251560014580016,
+ "image_psnr_db": 33.25765424020143,
+ "decoder_only_psnr_db": 71.058399536503
+}

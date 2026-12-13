@@ -1,0 +1,809 @@
+{
+ "machine": {
+  "chip": "Apple M4 Pro",
+  "model": "Mac16,7",
+  "ram_gb": 48,
+  "cpu_cores": {
+   "performance": "10",
+   "efficiency": "4"
+  },
+  "gpu_cores": 20,
+  "macos": "27.2.1",
+  "power": "Now drawing from 'AC Power'",
+  "low_power_mode": "",
+  "python": "3.12.15",
+  "mlx": "0.32.5",
+  "git": "1915035",
+  "mlx_device": {
+   "architecture": "applegpu_g16s",
+   "max_recommended_working_set_size": 40200896512,
+   "memory_size": 51539607552
+  }
+ },
+ "protocol": {
+  "prompts": "eval/latency_prompts.json",
+  "warmup": 2,
+  "repeats": 3,
+  "latency": "median over runs per prompt; summary over prompts",
+  "cache_limit_gb": null,
+  "settings": "cfg 4.5, more_smooth, system prompt, 300 tokens, EMA"
+ },
+ "time": "2026-12-02 17:00:15",
+ "variants": {
+  "fp16": {
+   "variant": "fp16",
+   "options": {},
+   "load_s": 2.4910224999766797,
+   "summary": {
+    "latency_median_s": 8.999189916503383,
+    "latency_mean_s": 8.999751786441266,
+    "latency_min_s": 8.984664999996312,
+    "latency_max_s": 9.017378832999384,
+    "mlx_peak_gb": 10.58442162,
+    "footprint_peak_gb": 31.64050772,
+    "all_bit_identical": true,
+    "blank_images": 0
+   },
+   "prompts": [
+    {
+     "id": "fig11-1",
+     "seed": 0,
+     "latency_s": 9.017317417019513,
+     "latency_runs_s": [
+      8.982346541975858,
+      9.021431875007693,
+      9.017317417019513
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.585752104,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "a3e2e0af85d8cd0928adc36d8eddd1afe97d8db96ae5d0c4d8cd7dc0a45cd3eb"
+    },
+    {
+     "id": "fig11-2",
+     "seed": 1,
+     "latency_s": 9.017378832999384,
+     "latency_runs_s": [
+      8.986973915976705,
+      9.017378832999384,
+      9.047528584022075
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.592535128,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "eb30119733bf13b7a099f2efd78d7949591823e5da5468b4f9ef7e76f4a2de69"
+    },
+    {
+     "id": "fig11-3",
+     "seed": 2,
+     "latency_s": 9.00773912499426,
+     "latency_runs_s": [
+      9.012178584001958,
+      9.00773912499426,
+      9.002542166999774
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.596500104,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "a7ee4f19c7c8ba3230ed1a66c9f8011473269f273b01c5e161d4d659dfe56e0a"
+    },
+    {
+     "id": "fig11-4",
+     "seed": 3,
+     "latency_s": 8.998407707986189,
+     "latency_runs_s": [
+      8.998407707986189,
+      8.974314916995354,
+      9.012442958017346
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.596352672,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "315425808444ae03592a2b059a1bdae8fa4f27ab17024fbb2d44ed35e5bee296"
+    },
+    {
+     "id": "fig11-5",
+     "seed": 4,
+     "latency_s": 8.98802779201651,
+     "latency_runs_s": [
+      8.98802779201651,
+      8.985208958009025,
+      8.990047083992977
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.59636908,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "540904d8712091978943f2efc6e4a59a2f5dbe62b69dfaed1403df520f41ac98"
+    },
+    {
+     "id": "fig12-1",
+     "seed": 5,
+     "latency_s": 9.006125125015387,
+     "latency_runs_s": [
+      9.006125125015387,
+      9.00543024999206,
+      9.0145560829842
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.596352696,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "4d5377ffcd874f0d6cc714c74eb3c532b733cc869a7c732d6d01e368f4bbbb61"
+    },
+    {
+     "id": "fig12-2",
+     "seed": 6,
+     "latency_s": 8.995038167020539,
+     "latency_runs_s": [
+      8.995038167020539,
+      9.001614124979824,
+      8.989262624992989
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.596401896,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "f2c0a155dcd78b348ee5e83ee76a6525db4e3f697918427aba03b4bc296d16fb"
+    },
+    {
+     "id": "fig12-3",
+     "seed": 7,
+     "latency_s": 8.984664999996312,
+     "latency_runs_s": [
+      8.990644834004343,
+      8.984664999996312,
+      8.983341499988455
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.596401968,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "57b5901f463d83ebc0f90edd5c7293a5891a07841d9731214e1162468358ea0a"
+    },
+    {
+     "id": "fig12-4",
+     "seed": 8,
+     "latency_s": 8.991093999997247,
+     "latency_runs_s": [
+      8.98619608298759,
+      8.991093999997247,
+      8.996663958998397
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.596418352,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "ddd85a594b5f18cd516682797e2ebcdfe1c6a411fc41953a823860aff7b5ffee"
+    },
+    {
+     "id": "fig12-5",
+     "seed": 9,
+     "latency_s": 8.98843462500372,
+     "latency_runs_s": [
+      8.98843462500372,
+      9.018139166000765,
+      8.985781291994499
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.600416048,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "c8cbc118309b22da238c3e22f6a718227f295f0d890946e514948abca94b6cb5"
+    },
+    {
+     "id": "mjhq-animals",
+     "seed": 0,
+     "latency_s": 9.00281929099583,
+     "latency_runs_s": [
+      9.00281929099583,
+      9.001291874999879,
+      9.02806949999649
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.600432456,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "2624bced459c0fcd22a3fd66cdfd10a54f4540abe9dd671d1f49d0870c784a53"
+    },
+    {
+     "id": "mjhq-art",
+     "seed": 1,
+     "latency_s": 9.0118577919784,
+     "latency_runs_s": [
+      9.016918458975852,
+      8.978197707998333,
+      9.0118577919784
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.600596296,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "a7412368810b867d13a29d5162996b0fe6e23001cb364728353bb21673c0c527"
+    },
+    {
+     "id": "mjhq-fashion",
+     "seed": 2,
+     "latency_s": 8.99002525000833,
+     "latency_runs_s": [
+      8.99002525000833,
+      9.006511582992971,
+      8.97887512500165
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.604905288,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "82ac4d744069b9fbb005bd96e50c3870b5b9b3fcdfd9a11f876fdb7a2aa91950"
+    },
+    {
+     "id": "mjhq-food",
+     "seed": 3,
+     "latency_s": 8.993817250011489,
+     "latency_runs_s": [
+      8.988154708000366,
+      8.993817250011489,
+      8.997283292002976
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.604938056,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "50afeab63c234a0a1f05534f68ac82131ac19025a1d934398169741a3c532276"
+    },
+    {
+     "id": "mjhq-indoor",
+     "seed": 4,
+     "latency_s": 8.999972125020577,
+     "latency_runs_s": [
+      8.993608457996743,
+      8.999972125020577,
+      9.011282166989986
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.604938056,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "e4a1343c4f23260e0e91ed1c2ebf5c5c884ec1a1baab842064a35a5c7377dd33"
+    },
+    {
+     "id": "mjhq-landscape",
+     "seed": 5,
+     "latency_s": 9.003309082996566,
+     "latency_runs_s": [
+      9.00314091600012,
+      9.008036625018576,
+      9.003309082996566
+     ],
+     "mlx_peak_gb": 10.58442162,
+     "footprint_peak_gb": 31.64050772,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "6451ab287de3bddce956037c4b3bb45712d0fa8efabafd82fba988dbd395a8a0"
+    }
+   ]
+  },
+  "fastvar": {
+   "variant": "fastvar",
+   "options": {
+    "fastvar": true
+   },
+   "load_s": 2.4246757910004817,
+   "summary": {
+    "latency_median_s": 5.7098742709931685,
+    "latency_mean_s": 5.710751880127646,
+    "latency_min_s": 5.6940980829822365,
+    "latency_max_s": 5.737989707995439,
+    "mlx_peak_gb": 10.584437748,
+    "footprint_peak_gb": 31.937139992,
+    "all_bit_identical": true,
+    "blank_images": 0
+   },
+   "prompts": [
+    {
+     "id": "fig11-1",
+     "seed": 0,
+     "latency_s": 5.714058875018964,
+     "latency_runs_s": [
+      5.724477499985369,
+      5.714058875018964,
+      5.694472291012062
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.881696344,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "9febecf6153ea0469a0d11f07e252d74419308c16bf0b163815ef3856b8dc308"
+    },
+    {
+     "id": "fig11-2",
+     "seed": 1,
+     "latency_s": 5.704559708014131,
+     "latency_runs_s": [
+      5.6982036249828525,
+      5.713403792004101,
+      5.704559708014131
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.888807048,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "0706907d0a244699dd6c361c3ee86d4a1f439f116463bb701cb47470af91251b"
+    },
+    {
+     "id": "fig11-3",
+     "seed": 2,
+     "latency_s": 5.708080292009981,
+     "latency_runs_s": [
+      5.690452290989924,
+      5.723942291981075,
+      5.708080292009981
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.892493496,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "3683856fca502d87bb48a868bac5c5fa222a2879e71bf0fa978fa3056cb9bddb"
+    },
+    {
+     "id": "fig11-4",
+     "seed": 3,
+     "latency_s": 5.696572749991901,
+     "latency_runs_s": [
+      5.694816292001633,
+      5.7342089579906315,
+      5.696572749991901
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.892575416,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "84fba563682edba882c15f549507ce08d764d3c8e3c44f9b8d5eba8a9578827d"
+    },
+    {
+     "id": "fig11-5",
+     "seed": 4,
+     "latency_s": 5.6974396250152495,
+     "latency_runs_s": [
+      5.6974396250152495,
+      5.684265999996569,
+      5.740681499999482
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.892853968,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "b52acf6d979ae496fa228ab76aa49f309bd31e0a4514fa067ac2a8cda38dcfb3"
+    },
+    {
+     "id": "fig12-1",
+     "seed": 5,
+     "latency_s": 5.70066320800106,
+     "latency_runs_s": [
+      5.692520957993111,
+      5.70066320800106,
+      5.717156958009582
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.89265736,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "e4edadda35c486a46cbe83f9de654081bac55b7bdfab051346f133fa5f83dd10"
+    },
+    {
+     "id": "fig12-2",
+     "seed": 6,
+     "latency_s": 5.709764375002123,
+     "latency_runs_s": [
+      5.709764375002123,
+      5.724323833012022,
+      5.7084829160012305
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.892640976,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "0e17c9705ef2f8c81674445a11ddb1a3e39f17f4d89e82d68035f01181e421bc"
+    },
+    {
+     "id": "fig12-3",
+     "seed": 7,
+     "latency_s": 5.7099841669842135,
+     "latency_runs_s": [
+      5.691653291985858,
+      5.7099841669842135,
+      5.713315166009124
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.89288676,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "187e83b8b36623d109b03428f2de5542d9caf9a12267afdc6413e415071df32a"
+    },
+    {
+     "id": "fig12-4",
+     "seed": 8,
+     "latency_s": 5.719159166997997,
+     "latency_runs_s": [
+      5.72494633300812,
+      5.689416209002957,
+      5.719159166997997
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.89288676,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "d86ec4cd37c0a4f55af931ff1a70d9470745d655fc8c578b07bd00057f3e5ef5"
+    },
+    {
+     "id": "fig12-5",
+     "seed": 9,
+     "latency_s": 5.6940980829822365,
+     "latency_runs_s": [
+      5.6940980829822365,
+      5.706668458005879,
+      5.69397324998863
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.896966376,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "903d4e0ed771936579540c4fe61eb7ddd9bdccf05cd77ae71ebeb177e5616bde"
+    },
+    {
+     "id": "mjhq-animals",
+     "seed": 0,
+     "latency_s": 5.70182308301446,
+     "latency_runs_s": [
+      5.691697542002657,
+      5.70182308301446,
+      5.710306165972725
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.897113832,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "a77c23ffd359fabefccf44f4de9c745b0e01eb4bef3224c2887ff2bf39d68390"
+    },
+    {
+     "id": "mjhq-art",
+     "seed": 1,
+     "latency_s": 5.717992791993311,
+     "latency_runs_s": [
+      5.703144750004867,
+      5.717992791993311,
+      5.74422720799339
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.896982784,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "e30b1e19e09c34fbfe51ec11916f4099f70709e8b2385e35f2b53ed58c71b0e5"
+    },
+    {
+     "id": "mjhq-fashion",
+     "seed": 2,
+     "latency_s": 5.721608250023564,
+     "latency_runs_s": [
+      5.698610958002973,
+      5.728797500021756,
+      5.721608250023564
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.901455616,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "62de44177cea326fa44e04ce57bdca479efd29a559c3760bed896714950fc46e"
+    },
+    {
+     "id": "mjhq-food",
+     "seed": 3,
+     "latency_s": 5.718501583003672,
+     "latency_runs_s": [
+      5.723228000017116,
+      5.718501583003672,
+      5.712326417007716
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.901488384,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "ba13fc56dd003b1c5b623a1ec447b2754d624c09a7f7afae511637e5fe27bd5e"
+    },
+    {
+     "id": "mjhq-indoor",
+     "seed": 4,
+     "latency_s": 5.737989707995439,
+     "latency_runs_s": [
+      5.737989707995439,
+      5.739358874998288,
+      5.711669708020054
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.90153756,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "0c220af3b1172cdebb8a10defda3314267e7945c32cea38e9b7946cfee87fc86"
+    },
+    {
+     "id": "mjhq-landscape",
+     "seed": 5,
+     "latency_s": 5.719734415994026,
+     "latency_runs_s": [
+      5.719734415994026,
+      5.71701229098835,
+      5.741757832991425
+     ],
+     "mlx_peak_gb": 10.584437748,
+     "footprint_peak_gb": 31.937139992,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "fdfb2c21bf69651fd8b891efe1509005a03724eefbd0e719c6b8a148f1ade54f"
+    }
+   ]
+  },
+  "w8": {
+   "variant": "w8",
+   "options": {
+    "quant_bits": 8
+   },
+   "load_s": 1.4463612089748494,
+   "summary": {
+    "latency_median_s": 9.321077146509197,
+    "latency_mean_s": 9.33625648443558,
+    "latency_min_s": 9.305077291995985,
+    "latency_max_s": 9.5487318749947,
+    "mlx_peak_gb": 9.948198132,
+    "footprint_peak_gb": 32.582850008,
+    "all_bit_identical": true,
+    "blank_images": 0
+   },
+   "prompts": [
+    {
+     "id": "fig11-1",
+     "seed": 0,
+     "latency_s": 9.324466042016866,
+     "latency_runs_s": [
+      9.324466042016866,
+      9.320120582997333,
+      9.34484983299626
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.533124232,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "3c4255dd9ec41becd1c655673694afa003eafc33af33039c5bd43a20c575ba26"
+    },
+    {
+     "id": "fig11-2",
+     "seed": 1,
+     "latency_s": 9.321078834007494,
+     "latency_runs_s": [
+      9.333988083992153,
+      9.315901333000511,
+      9.321078834007494
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.540152992,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "aa9d51c51e0b165e146d989d8ec683b37417aa8168886dce889e78ca32ef3c2b"
+    },
+    {
+     "id": "fig11-3",
+     "seed": 2,
+     "latency_s": 9.317737125005806,
+     "latency_runs_s": [
+      9.323944707983173,
+      9.315279166999971,
+      9.317737125005806
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.542463184,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "2c6b10bf799719ac125530bf7227f572e1d93c6f8a22c6ab2618bbf4f516ed9a"
+    },
+    {
+     "id": "fig11-4",
+     "seed": 3,
+     "latency_s": 9.324016041995492,
+     "latency_runs_s": [
+      9.30840687500313,
+      9.324016041995492,
+      9.337558750004973
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.542479592,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "d194c40c5c38e8cc1d40f730f0e9e946e39a3e0e9ac299fc7497af6bca259bfc"
+    },
+    {
+     "id": "fig11-5",
+     "seed": 4,
+     "latency_s": 9.322283415996935,
+     "latency_runs_s": [
+      9.310556750016985,
+      9.322283415996935,
+      9.325553667003987
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.542512384,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "e2b7dc727b80ea599948e4949b7da34721d6cecf5c9903307b2fa87c46c96307"
+    },
+    {
+     "id": "fig12-1",
+     "seed": 5,
+     "latency_s": 9.315065207978478,
+     "latency_runs_s": [
+      9.307341167004779,
+      9.315065207978478,
+      9.32670025000698
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.542528816,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "214e37d7ef0a7464e6d5fb5439f44ab23f14781537bdf0af85885cc9808125bc"
+    },
+    {
+     "id": "fig12-2",
+     "seed": 6,
+     "latency_s": 9.317096165992552,
+     "latency_runs_s": [
+      9.317096165992552,
+      9.312307499989402,
+      9.34225362498546
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.5425452,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "651eab0135badac91f4b79c771fdcbdcdc436c63dc69a7b11ce554e70a1666b2"
+    },
+    {
+     "id": "fig12-3",
+     "seed": 7,
+     "latency_s": 9.342063459014753,
+     "latency_runs_s": [
+      9.321639792004135,
+      9.34451954101678,
+      9.342063459014753
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.542627192,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "9d17000cb7d43385c63c081d2a7ab97573ca96ad45dc4fd697de38f979af6eb6"
+    },
+    {
+     "id": "fig12-4",
+     "seed": 8,
+     "latency_s": 9.34076650001225,
+     "latency_runs_s": [
+      9.333249584014993,
+      9.34076650001225,
+      9.344394582993118
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.542610808,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "1a5224f1399a0ae645074c0624c72e28fff3e9a2fa39a23a1ff1af325810eef5"
+    },
+    {
+     "id": "fig12-5",
+     "seed": 9,
+     "latency_s": 9.5487318749947,
+     "latency_runs_s": [
+      9.334373915975448,
+      9.780212290992495,
+      9.5487318749947
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.542659984,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "360a4e3a042d359c24d572fb400df76a37cf3b27df1cd35c6038a888281a4e27"
+    },
+    {
+     "id": "mjhq-animals",
+     "seed": 0,
+     "latency_s": 9.334906415984733,
+     "latency_runs_s": [
+      9.340383500006283,
+      9.334906415984733,
+      9.321335457992973
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.542660032,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "37bd2195272f3362ac195d3650576303c216288efdb75db9f29bdff94f4ad3d7"
+    },
+    {
+     "id": "mjhq-art",
+     "seed": 1,
+     "latency_s": 9.321075459010899,
+     "latency_runs_s": [
+      9.306094917003065,
+      9.321075459010899,
+      9.333574666990899
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.54267644,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "1cfea50b5cd5c1a826c49337d5608607b23190a4454cf86688c390d5347b475b"
+    },
+    {
+     "id": "mjhq-fashion",
+     "seed": 2,
+     "latency_s": 9.305077291995985,
+     "latency_runs_s": [
+      9.305077291995985,
+      9.300802208017558,
+      9.330892833007965
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.547165656,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "4fcb698d0221b5b2a8f234faa7f4d13b32eeb2c99b9cf6118989ee89df5a1533"
+    },
+    {
+     "id": "mjhq-food",
+     "seed": 3,
+     "latency_s": 9.307165499980329,
+     "latency_runs_s": [
+      9.30314579201513,
+      9.32340649998514,
+      9.307165499980329
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.54718204,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "3737fbccb9538b54169c1e526935421ea5e6dde36ab67c3fcd878362200efe0b"
+    },
+    {
+     "id": "mjhq-indoor",
+     "seed": 4,
+     "latency_s": 9.319595832988853,
+     "latency_runs_s": [
+      9.316563749976922,
+      9.319595832988853,
+      9.328959167003632
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.54734588,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "e6578921972fd0216383dc221d23c0f309a50a24a7c924b57ccbb9e234bebc5e"
+    },
+    {
+     "id": "mjhq-landscape",
+     "seed": 5,
+     "latency_s": 9.318978583993157,
+     "latency_runs_s": [
+      9.312600792007288,
+      9.32947654198506,
+      9.318978583993157
+     ],
+     "mlx_peak_gb": 9.948198132,
+     "footprint_peak_gb": 32.582850008,
+     "bit_identical": true,
+     "blank_or_nan": false,
+     "pixels_sha256": "664fe007144f62dd11a7eb679793444117a141c359b6d4ded252fba782a0a5b5"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "backend": "mps",
+ "strict": true,
+ "fastvar": false,
+ "prompt": "Stock photo, Chicken Broast, Al baik Broast vibrant colors, award winning photography, realistic photography",
+ "seed": 3,
+ "reference": "results/dumps/cuda_fp16",
+ "text_valid_relative_l2": 0.0010198154983943337,
+ "text_all_relative_l2": 0.010640894356817398,
+ "stages": [
+  {
+   "relative_l2": 0.0014898528884885389,
+   "kl": 3.150219087202943e-05,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 0.0001254375877988273,
+   "next_input_relative_l2": 0.00010312226688898027
+  },
+  {
+   "relative_l2": 0.0015035773078735336,
+   "kl": 1.834244260440688e-05,
+   "top1": 1.0,
+   "agreements": 4,
+   "tokens": 4,
+   "latent_relative_l2": 0.005505897550031909,
+   "next_input_relative_l2": 0.00534565306443321
+  },
+  {
+   "relative_l2": 0.0025004224986288166,
+   "kl": 2.9637894701208653e-05,
+   "top1": 1.0,
+   "agreements": 9,
+   "tokens": 9,
+   "latent_relative_l2": 0.0045723066536186895,
+   "next_input_relative_l2": 0.004313306456237791
+  },
+  {
+   "relative_l2": 0.0037879631978427353,
+   "kl": 8.150963767370801e-05,
+   "top1": 0.875,
+   "agreements": 14,
+   "tokens": 16,
+   "latent_relative_l2": 0.006059358752484186,
+   "next_input_relative_l2": 0.005730847507593725
+  },
+  {
+   "relative_l2": 0.005763244353820996,
+   "kl": 0.00014847878052266948,
+   "top1": 0.92,
+   "agreements": 23,
+   "tokens": 25,
+   "latent_relative_l2": 0.010597119901206735,
+   "next_input_relative_l2": 0.009770116174295533
+  },
+  {
+   "relative_l2": 0.007616801071655502,
+   "kl": 0.00021324310787136286,
+   "top1": 0.9795918367346939,
+   "agreements": 48,
+   "tokens": 49,
+   "latent_relative_l2": 0.02159879098889208,
+   "next_input_relative_l2": 0.01942000763763955
+  },
+  {
+   "relative_l2": 0.010131170695552964,
+   "kl": 0.000330175922737788,
+   "top1": 1.0,
+   "agreements": 81,
+   "tokens": 81,
+   "latent_relative_l2": 0.015388952343280884,
+   "next_input_relative_l2": 0.013510982662117475
+  },
+  {
+   "relative_l2": 0.014380618561972239,
+   "kl": 0.0005296784163623106,
+   "top1": 0.9444444444444444,
+   "agreements": 136,
+   "tokens": 144,
+   "latent_relative_l2": 0.02177537164603593,
+   "next_input_relative_l2": 0.01956361458588554
+  },
+  {
+   "relative_l2": 0.018251602715477995,
+   "kl": 0.0006502678875095645,
+   "top1": 0.94921875,
+   "agreements": 243,
+   "tokens": 256,
+   "latent_relative_l2": 0.02543209083168398,
+   "next_input_relative_l2": 0.020947667605688152
+  },
+  {
+   "relative_l2": 0.02252493376190615,
+   "kl": 0.001111339580964049,
+   "top1": 0.9365079365079365,
+   "agreements": 413,
+   "tokens": 441,
+   "latent_relative_l2": 0.03560948790353108,
+   "next_input_relative_l2": 0.026830508368487545
+  },
+  {
+   "relative_l2": 0.027657470184807968,
+   "kl": 0.0018113383396231965,
+   "top1": 0.9396433470507545,
+   "agreements": 685,
+   "tokens": 729,
+   "latent_relative_l2": 0.058047048194848995,
+   "next_input_relative_l2": 0.044572414650657005
+  },
+  {
+   "relative_l2": 0.030391257923030452,
+   "kl": 0.0023879073618701713,
+   "top1": 0.9220679012345679,
+   "agreements": 1195,
+   "tokens": 1296,
+   "latent_relative_l2": 0.08942199659927547,
+   "next_input_relative_l2": 0.07015700005474321
+  },
+  {
+   "relative_l2": 0.030924654750421894,
+   "kl": 0.002889056781749973,
+   "top1": 0.9188368055555556,
+   "agreements": 2117,
+   "tokens": 2304,
+   "latent_relative_l2": 0.12402801339871689,
+   "next_input_relative_l2": 0.12402801339871689
+  },
+  {
+   "relative_l2": 0.021920282808138337,
+   "kl": 0.0020463172380232736,
+   "top1": 0.932861328125,
+   "agreements": 3821,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.9300603110781928,
+ "worst_logit_relative_l2": 0.030924654750421894,
+ "diffusion_condition_relative_l2": 0.004504896019029943,
+ "diffusion_output_relative_l2": 0.03702875433509185,
+ "final_latent_relative_l2": 0.05977223150369962,
+ "image_psnr_db": 38.53600145979149,
+ "decoder_only_psnr_db": 69.97857855391358
+}

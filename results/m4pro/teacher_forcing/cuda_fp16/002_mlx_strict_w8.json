@@ -1,0 +1,144 @@
+{
+ "backend": "mlx",
+ "strict": true,
+ "fastvar": false,
+ "prompt": "the most impossibly detailed party, gorgeous, shadow, accent light, gourmet, models, perfect faces, anatomically correct, jhene aiko, usher, jojo, tamera mowry, talking and dancing, party, pots and pans, plants, skin, rich, svg, upscaled, hyper resolution, texture, the best resolution possible, 2560 x 2020, dimension, hyper detail, crystal clear resolution, fast shutter speed",
+ "seed": 2,
+ "reference": "results/dumps/cuda_fp16",
+ "text_valid_relative_l2": 0.0009356529560050839,
+ "text_all_relative_l2": 0.010314918436732433,
+ "stages": [
+  {
+   "relative_l2": 0.005215013380730611,
+   "kl": 0.00013610951105216384,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 8.17775030403432e-05,
+   "next_input_relative_l2": 0.00022435728411242676
+  },
+  {
+   "relative_l2": 0.00687130991234346,
+   "kl": 0.00018105680460546667,
+   "top1": 1.0,
+   "agreements": 4,
+   "tokens": 4,
+   "latent_relative_l2": 0.008797783356332842,
+   "next_input_relative_l2": 0.008455662570021333
+  },
+  {
+   "relative_l2": 0.010362422406368142,
+   "kl": 0.000404018675901302,
+   "top1": 1.0,
+   "agreements": 9,
+   "tokens": 9,
+   "latent_relative_l2": 0.014229692285363678,
+   "next_input_relative_l2": 0.013255024438313258
+  },
+  {
+   "relative_l2": 0.013150057361703911,
+   "kl": 0.0006076157277552443,
+   "top1": 1.0,
+   "agreements": 16,
+   "tokens": 16,
+   "latent_relative_l2": 0.015481462776800275,
+   "next_input_relative_l2": 0.014382153714743563
+  },
+  {
+   "relative_l2": 0.01636557733818542,
+   "kl": 0.0010379035132316661,
+   "top1": 0.96,
+   "agreements": 24,
+   "tokens": 25,
+   "latent_relative_l2": 0.021104761824494216,
+   "next_input_relative_l2": 0.01958909110401535
+  },
+  {
+   "relative_l2": 0.018851103634352266,
+   "kl": 0.0010492984600422943,
+   "top1": 0.8979591836734694,
+   "agreements": 44,
+   "tokens": 49,
+   "latent_relative_l2": 0.01734267828013646,
+   "next_input_relative_l2": 0.015486236772096588
+  },
+  {
+   "relative_l2": 0.022402753005692506,
+   "kl": 0.0012667273157627042,
+   "top1": 0.9506172839506173,
+   "agreements": 77,
+   "tokens": 81,
+   "latent_relative_l2": 0.030938075608932112,
+   "next_input_relative_l2": 0.028108919914148513
+  },
+  {
+   "relative_l2": 0.02619591965188034,
+   "kl": 0.0015515081854585706,
+   "top1": 0.9513888888888888,
+   "agreements": 137,
+   "tokens": 144,
+   "latent_relative_l2": 0.05396541765294521,
+   "next_input_relative_l2": 0.048503311397341486
+  },
+  {
+   "relative_l2": 0.03236736332571313,
+   "kl": 0.002000783536528917,
+   "top1": 0.953125,
+   "agreements": 244,
+   "tokens": 256,
+   "latent_relative_l2": 0.037078008607929355,
+   "next_input_relative_l2": 0.030383756192434472
+  },
+  {
+   "relative_l2": 0.034887338537385806,
+   "kl": 0.003120477499056419,
+   "top1": 0.927437641723356,
+   "agreements": 409,
+   "tokens": 441,
+   "latent_relative_l2": 0.057748140011372434,
+   "next_input_relative_l2": 0.04549680911737529
+  },
+  {
+   "relative_l2": 0.03844423576783372,
+   "kl": 0.004130587566527016,
+   "top1": 0.9135802469135802,
+   "agreements": 666,
+   "tokens": 729,
+   "latent_relative_l2": 0.07593233994009618,
+   "next_input_relative_l2": 0.05795852132972895
+  },
+  {
+   "relative_l2": 0.04311224330528467,
+   "kl": 0.005722688862593979,
+   "top1": 0.8912037037037037,
+   "agreements": 1155,
+   "tokens": 1296,
+   "latent_relative_l2": 0.1013967406287657,
+   "next_input_relative_l2": 0.07759802805063713
+  },
+  {
+   "relative_l2": 0.050670595779864894,
+   "kl": 0.009183647350164824,
+   "top1": 0.8897569444444444,
+   "agreements": 2050,
+   "tokens": 2304,
+   "latent_relative_l2": 0.14539323256740927,
+   "next_input_relative_l2": 0.14539323256740927
+  },
+  {
+   "relative_l2": 0.04432778197112371,
+   "kl": 0.00944347057538205,
+   "top1": 0.893310546875,
+   "agreements": 3659,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.8988466828906994,
+ "worst_logit_relative_l2": 0.050670595779864894,
+ "diffusion_condition_relative_l2": 0.017636698263823997,
+ "diffusion_output_relative_l2": 0.03909193133335855,
+ "final_latent_relative_l2": 0.08822561682207412,
+ "image_psnr_db": 39.00139082593717,
+ "decoder_only_psnr_db": 59.80788604974788
+}

@@ -1,0 +1,103 @@
+{
+ "source": "Tang et al., HART: Efficient Visual Generation with Hybrid Autoregressive Transformer, arXiv:2410.10812v1",
+ "seed_rule": "seed = index in this list (figure order); applied as torch.manual_seed(seed), np.random.seed(seed) and the model's g_seed (CUDA / MPS) or mx.random.key(seed) (MLX)",
+ "prompts": [
+  {
+   "id": "fig11-1",
+   "figure": 11,
+   "example": 1,
+   "source": "figure label",
+   "label": "A boy and a girl fall in love.",
+   "prompt": "A boy and a girl fall in love.",
+   "seed": 0
+  },
+  {
+   "id": "fig11-2",
+   "figure": 11,
+   "example": 2,
+   "source": "caption (full prompt for example 2)",
+   "label": "Full body shot, a French woman, Photography, French streets…",
+   "prompt": "Full body shot, a French woman, Photography, French Streets background, backlighting, rim light, Fujifilm.",
+   "note": "identical to the string in upstream app.py",
+   "seed": 1
+  },
+  {
+   "id": "fig11-3",
+   "figure": 11,
+   "example": 3,
+   "source": "caption (full prompt for example 3)",
+   "label": "Drone view of waves crashing against the rugged cliffs in Big Sur ..",
+   "prompt": "Drone view of waves crashing against the rugged cliffs along Big Sur’s Garay Point beach. The crashing blue waters create white-tipped waves, while the golden light of the setting sun illuminates the rocky shore.",
+   "note": "apostrophe is U+2019 as printed in the caption",
+   "seed": 2
+  },
+  {
+   "id": "fig11-4",
+   "figure": 11,
+   "example": 4,
+   "source": "figure label",
+   "label": "A dog that has been meditating all the time",
+   "prompt": "A dog that has been meditating all the time",
+   "note": "identical to the string in upstream app.py",
+   "seed": 3
+  },
+  {
+   "id": "fig11-5",
+   "figure": 11,
+   "example": 5,
+   "source": "figure label",
+   "label": "Editorial photoshoot of a old woman, high fashion 2000s fashion",
+   "prompt": "Editorial photoshoot of a old woman, high fashion 2000s fashion",
+   "seed": 4
+  },
+  {
+   "id": "fig12-1",
+   "figure": 12,
+   "example": 1,
+   "source": "figure label",
+   "label": "A alpaca made of colorful building blocks, cyberpunk.",
+   "prompt": "A alpaca made of colorful building blocks, cyberpunk.",
+   "seed": 5
+  },
+  {
+   "id": "fig12-2",
+   "figure": 12,
+   "example": 2,
+   "source": "caption (full prompt for example 2)",
+   "label": "A man looks up at the starry sky, lonely and ethereal, Minimalism..",
+   "prompt": "8k uhd A man looks up at the starry sky, lonely and ethereal, Minimalism, Chaotic composition Op Art.",
+   "note": "upstream app.py has the same text without the final period",
+   "seed": 6
+  },
+  {
+   "id": "fig12-3",
+   "figure": 12,
+   "example": 3,
+   "source": "caption (full prompt for example 3)",
+   "label": "The subject is a woman. She wore a blue coat with a gray dress …",
+   "prompt": "A close-up photo of a person. The subject is a woman. She wore a blue coat with a gray dress underneath. She has blue eyes and blond hair, and wears a pair of earrings. Behind are blurred city buildings and streets.",
+   "note": "the FastVAR repo's evaluation default has a variant with the typo 'blur red'",
+   "seed": 7
+  },
+  {
+   "id": "fig12-4",
+   "figure": 12,
+   "example": 4,
+   "source": "figure label",
+   "label": "A melting apple",
+   "prompt": "A melting apple",
+   "note": "upstream app.py has 'melting apple'",
+   "seed": 8
+  },
+  {
+   "id": "fig12-5",
+   "figure": 12,
+   "example": 5,
+   "source": "caption (full prompt for example 5)",
+   "label": "beautiful lady, freckles, big smile, blue eyes, short ginger hair …",
+   "prompt": "beautiful lady, freckles, big smile, blue eyes, short ginger hair, dark makeup, wearing a floral blue vest top, soft light, dark grey background.",
+   "note": "upstream hart/utils/constants.py has the same text without the final period",
+   "seed": 9
+  }
+ ]
+}

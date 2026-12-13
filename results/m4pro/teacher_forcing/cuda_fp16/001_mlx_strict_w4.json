@@ -1,0 +1,144 @@
+{
+ "backend": "mlx",
+ "strict": true,
+ "fastvar": false,
+ "prompt": "A basilisk, surrounded by an tentacle. Lovecraftian style. Digital art.",
+ "seed": 1,
+ "reference": "results/dumps/cuda_fp16",
+ "text_valid_relative_l2": 0.0010052284872539435,
+ "text_all_relative_l2": 0.015816917805012137,
+ "stages": [
+  {
+   "relative_l2": 0.08068388806769396,
+   "kl": 0.012244187256152193,
+   "top1": 1.0,
+   "agreements": 1,
+   "tokens": 1,
+   "latent_relative_l2": 0.009555224350325962,
+   "next_input_relative_l2": 0.009533570199672608
+  },
+  {
+   "relative_l2": 0.11584194576564856,
+   "kl": 0.056770653927356377,
+   "top1": 0.75,
+   "agreements": 3,
+   "tokens": 4,
+   "latent_relative_l2": 0.07550956870287698,
+   "next_input_relative_l2": 0.07211283353863064
+  },
+  {
+   "relative_l2": 0.1647177116315004,
+   "kl": 0.17400344396071632,
+   "top1": 0.5555555555555556,
+   "agreements": 5,
+   "tokens": 9,
+   "latent_relative_l2": 0.2872281187823827,
+   "next_input_relative_l2": 0.27062747898162764
+  },
+  {
+   "relative_l2": 0.2115946857095322,
+   "kl": 0.19131911714718147,
+   "top1": 0.375,
+   "agreements": 6,
+   "tokens": 16,
+   "latent_relative_l2": 0.28985884151793123,
+   "next_input_relative_l2": 0.25935465039302924
+  },
+  {
+   "relative_l2": 0.20416917669790832,
+   "kl": 0.18741271254714903,
+   "top1": 0.56,
+   "agreements": 14,
+   "tokens": 25,
+   "latent_relative_l2": 0.21832107380397867,
+   "next_input_relative_l2": 0.19703739171540346
+  },
+  {
+   "relative_l2": 0.26037454525661513,
+   "kl": 0.23021134716450833,
+   "top1": 0.42857142857142855,
+   "agreements": 21,
+   "tokens": 49,
+   "latent_relative_l2": 0.1928080629767117,
+   "next_input_relative_l2": 0.16969711026134476
+  },
+  {
+   "relative_l2": 0.284501005666303,
+   "kl": 0.21530992416064793,
+   "top1": 0.5925925925925926,
+   "agreements": 48,
+   "tokens": 81,
+   "latent_relative_l2": 0.17026533845935235,
+   "next_input_relative_l2": 0.14910867310407422
+  },
+  {
+   "relative_l2": 0.2952928108744622,
+   "kl": 0.18031287990597522,
+   "top1": 0.4444444444444444,
+   "agreements": 64,
+   "tokens": 144,
+   "latent_relative_l2": 0.16134504956539372,
+   "next_input_relative_l2": 0.14504950643955275
+  },
+  {
+   "relative_l2": 0.33283634741811113,
+   "kl": 0.15600456512135769,
+   "top1": 0.453125,
+   "agreements": 116,
+   "tokens": 256,
+   "latent_relative_l2": 0.21454178118524395,
+   "next_input_relative_l2": 0.17390714213145447
+  },
+  {
+   "relative_l2": 0.3168877581428396,
+   "kl": 0.20267509040743784,
+   "top1": 0.4671201814058957,
+   "agreements": 206,
+   "tokens": 441,
+   "latent_relative_l2": 0.1940139613415356,
+   "next_input_relative_l2": 0.15188454087981004
+  },
+  {
+   "relative_l2": 0.3585129427024287,
+   "kl": 0.2634121771138273,
+   "top1": 0.41289437585733885,
+   "agreements": 301,
+   "tokens": 729,
+   "latent_relative_l2": 0.22961859349621483,
+   "next_input_relative_l2": 0.17483109552584597
+  },
+  {
+   "relative_l2": 0.38439323047522506,
+   "kl": 0.30854378465817467,
+   "top1": 0.39814814814814814,
+   "agreements": 516,
+   "tokens": 1296,
+   "latent_relative_l2": 0.3081325122425216,
+   "next_input_relative_l2": 0.23484700523903687
+  },
+  {
+   "relative_l2": 0.43843400374570435,
+   "kl": 0.3888035380775903,
+   "top1": 0.3467881944444444,
+   "agreements": 799,
+   "tokens": 2304,
+   "latent_relative_l2": 0.3952452105262924,
+   "next_input_relative_l2": 0.3952452105262924
+  },
+  {
+   "relative_l2": 0.3949475255247151,
+   "kl": 0.4828730803017266,
+   "top1": 0.3134765625,
+   "agreements": 1284,
+   "tokens": 4096
+  }
+ ],
+ "tokens": 9451,
+ "top1": 0.3580573484287377,
+ "worst_logit_relative_l2": 0.43843400374570435,
+ "diffusion_condition_relative_l2": 0.251649328290525,
+ "diffusion_output_relative_l2": 0.2012689627778564,
+ "final_latent_relative_l2": 0.3230368946778342,
+ "image_psnr_db": 30.464355420319844,
+ "decoder_only_psnr_db": 62.189256392514224
+}

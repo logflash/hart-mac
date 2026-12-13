@@ -1,0 +1,70 @@
+{
+ "torch": "2.15.0",
+ "calls": {
+  "L1296_b0": {
+   "dtype": "torch.float16",
+   "mask": false,
+   "Lk": 3350,
+   "max_abs_q": 22.828125,
+   "max_abs_k": 27.96875,
+   "max_logit": 40.246455151587725,
+   "logit_range_p99": 38.640926361083984,
+   "mps_sdpa_fp16": 0.0002086515024879256,
+   "cpu_sdpa_fp16": 0.00021437554381832373,
+   "mps_sdpa_fp32": 1.936529676849571e-06,
+   "mps_fp16_matmul_fp32_softmax": 0.0004151166672590071
+  },
+  "L1296_b12": {
+   "dtype": "torch.float16",
+   "mask": false,
+   "Lk": 3350,
+   "max_abs_q": 20.328125,
+   "max_abs_k": 23.25,
+   "max_logit": 25.451986148022115,
+   "logit_range_p99": 10.620640754699707,
+   "mps_sdpa_fp16": 0.00020725005306006965,
+   "cpu_sdpa_fp16": 0.00021322467079324986,
+   "mps_sdpa_fp32": 8.403926144428592e-07,
+   "mps_fp16_matmul_fp32_softmax": 0.0007017530229037574
+  },
+  "L1296_b23": {
+   "dtype": "torch.float16",
+   "mask": false,
+   "Lk": 3350,
+   "max_abs_q": 290.5,
+   "max_abs_k": 111.5,
+   "max_logit": 1213.276132375002,
+   "logit_range_p99": 538.7865600585938,
+   "mps_sdpa_fp16": 0.00020237273073737602,
+   "cpu_sdpa_fp16": 0.0002076463282302116,
+   "mps_sdpa_fp32": 5.056007275280003e-06,
+   "mps_fp16_matmul_fp32_softmax": NaN
+  },
+  "L256_b0": {
+   "dtype": "torch.float16",
+   "mask": false,
+   "Lk": 884,
+   "max_abs_q": 18.09375,
+   "max_abs_k": 27.96875,
+   "max_logit": 38.11661277804524,
+   "logit_range_p99": 36.22409439086914,
+   "mps_sdpa_fp16": 0.00020711239642824013,
+   "cpu_sdpa_fp16": 0.00022269036239991539,
+   "mps_sdpa_fp32": 5.505714041308836e-07,
+   "mps_fp16_matmul_fp32_softmax": 0.00042982309388462357
+  },
+  "L256_b12": {
+   "dtype": "torch.float16",
+   "mask": false,
+   "Lk": 884,
+   "max_abs_q": 22.65625,
+   "max_abs_k": 22.4375,
+   "max_logit": 18.207111421972513,
+   "logit_range_p99": 8.019027709960938,
+   "mps_sdpa_fp16": 0.00020754914559392755,
+   "cpu_sdpa_fp16": 0.00021670482540626888,
+   "mps_sdpa_fp32": 5.548280537595906e-07,
+   "mps_fp16_matmul_fp32_softmax": 0.0007509371093361763
+  }
+ }
+}

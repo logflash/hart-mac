@@ -313,3 +313,36 @@ allocated and reserved CUDA counters are also retained as diagnostics. FID from
 only 128 or 256 generated images is strongly finite-sample biased and should be
 treated as exploratory; use the same prompt count for every backend and rely more
 heavily on paired CLIP comparisons or a larger image set for quality conclusions.
+
+# Reproducing the report
+
+The measurements behind the validation, profiling and M4 Pro results are committed, so their numbers can be
+checked without a GPU, models or CUDA traces:
+
+```bash
+python scripts/check_report.py       # recomputes the numbers from results/ (only needs Python)
+python scripts/report_figures.py     # redraws the two appendix figures (needs numpy and matplotlib)
+```
+
+To measure them again, use the environment above with `pip install -e '.[mlx,evaluation]'` and the models in
+`models/`:
+
+| Result in the report | Command | Committed data |
+|---|---|---|
+| Strict and accumulated replay, MPS and MLX | `python -m eval.teacher_forcing` (see "Teacher-forced replay") with `--ref results/dumps/cuda_fp16` or `cuda_fp16_fastvar` | `results/m4pro/teacher_forcing/` |
+| Replay in fp32, and the NVIDIA and CPU budgets | `python -m cuda.crosscheck --device mps --ref results/dumps/cuda_fp32 --impl upstream --precision fp32 --strict`; `cuda/run_crosscheck.sh` on the NVIDIA machine | `results/cuda/crosscheck/` |
+| Time and memory per stage, MLX on the M4 Pro | `python -m bench.profile_mlx --variant fp16` | `results/m4pro/profile/` |
+| Compute limit, memory bandwidth, MAC count | `python -m bench.matmul_peak`; `python -m bench.macs` | `results/matmul_peak.json`, `results/v2/bench_repro.jsonl` |
+| FastVAR and W8 latency, MLX on the M4 Pro | `python -m eval.latency_memory` | `results/m4pro/latency/` |
+| FastVAR and W8 on MPS, M4 Pro | `python -m bench.bench_torch --device mps --autocast fp16 --half --fastvar --runs 4 --warmup 1` (or `--w8`) | `results/v3/bench_mps_fixed.jsonl` |
+| CLIP score over 150 MJHQ-30K prompts | `python -m eval.generate_torch --per_category 15`, then `eval.metrics` and `eval.stats` ([guide](docs/3.5_evaluation.md)) | `results/m4pro/quality/` |
+| AWQ, prompt padding and other small changes | `experiments/` and `bench/bench.py` on the `mlx_mps_alt` branch | `results/m4pro/ablations/`, `results/quality_stats.json` |
+| Swap usage, Metal kernels, guidance cutoff | `eval/swap_trace.py` and `eval/quality_benchmark.py` on the `ar-swap-optimization` branch | |
+
+**CUDA traces.** The replay needs traces recorded on an NVIDIA GPU. They are too large for the repository (about
+1.5 GB per configuration), so only their manifests are included, in `results/dumps/`. To record the four validation
+prompts again, run `cuda/setup_env.sh` and `cuda/run_dumps.sh` on Linux and copy `results/dumps/` to the Mac
+([guide](docs/3.1_reference_implementation.md)).
+
+More detail: [validation](docs/3.1_reference_implementation.md), [optimization](docs/3.4_optimization.md),
+[evaluation](docs/3.5_evaluation.md), [CUDA scripts](cuda/README.md).
