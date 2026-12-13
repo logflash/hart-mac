@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: Apache Software License",
+    "License :: OSI Approved :: MIT License",
 ]
 dependencies = [
     "torch==2.15.0", "torchvision==0.29.2",
