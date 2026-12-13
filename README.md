@@ -340,8 +340,9 @@ overflow that can turn an MLX + FastVAR image black on `main`.
 ### 7. Diffusion models
 
 The report compares HART with SDXL, FLUX and SDXL-Turbo on an M4 Pro. Our measurements are in
-[`results/m4pro/latency/diffusion_baselines.jsonl`](results/m4pro/latency/diffusion_baselines.jsonl). To repeat them
-(about 55 GB of downloads; FLUX uses 42 GB of memory):
+[`results/m4pro/latency/diffusion_baselines.jsonl`](results/m4pro/latency/diffusion_baselines.jsonl). The report uses
+SDXL-Turbo at 1024×1024 with 4 steps; the file also has its native setting, 512×512 with 1 step. To repeat them (about
+55 GB of downloads; FLUX uses 42 GB of memory):
 
 ```bash
 git clone https://github.com/apple/ml-stable-diffusion.git baselines/ml-stable-diffusion

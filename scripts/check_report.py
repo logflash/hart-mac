@@ -91,9 +91,17 @@ def main():
     print(f"FastVAR, MLX on the M4 Pro: {a:.2f} s to {b:.2f} s ({a / b:.2f}x)")
 
     hart = load(M4 / "latency/mlx_16_prompts.json")
-    print(f"HART, MLX on the M4 Pro, 16 prompts: {hart['median_warm_latency_s']:.2f} s, {hart['peak_memory_gb']:.1f} GB")
-    for r in map(json.loads, (M4 / "latency/diffusion_baselines.jsonl").open()):
-        print(f"  {r['variant']:40s} {r['stages']['total']['median']:6.2f} s, {r['footprint_peak_gb']:4.1f} GB")
+    print(f"HART, MLX on the M4 Pro, 16 prompts: {hart['median_warm_latency_s']:.2f} s, "
+          f"{hart['peak_memory_gb']:.1f} GB (whole process, 2 GB buffer cache)")
+
+    print("\nHART and diffusion models on the M4 Pro (memory: peak of MLX's live buffers)")
+    rows = [(name, v[k]["summary"]["latency_median_s"], v[k]["summary"]["mlx_peak_gb"])
+            for k, name in (("fp16", "hart_1024"), ("fastvar", "hart_1024_fastvar"))]
+    rows += [(r["variant"], r["stages"]["total"]["median"], r.get("mlx_peak_gb"))
+             for r in map(json.loads, (M4 / "latency/diffusion_baselines.jsonl").open())]
+    for name, seconds, live in rows:
+        print(f"  {name:40s} {seconds:6.2f} s, " + (f"{live:4.1f} GB" if live else "not recorded"))
+    print()
 
     q = load(M4 / "quality/st_mps_fp16.json")["mps_fastvar"]
     print(f"FastVAR, MPS, CLIP change over {q['n']} prompts: {q['dclip']:+.2f} "
