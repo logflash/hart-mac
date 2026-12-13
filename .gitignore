@@ -165,6 +165,7 @@ cython_debug/
 # Generated evaluation reports, images, feature caches, and visualizations
 results/
 teacher-forcing-*.html
+/sites/
 
 ckpts/
 wandb/
