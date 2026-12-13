@@ -1,0 +1,146 @@
+{
+  "backend": "mlx",
+  "strict": false,
+  "fastvar": false,
+  "prompt": "A small cactus with a happy face in the Sahara desert.",
+  "seed": 0,
+  "reference": "samples/cuda-reference/site_cactus",
+  "text_valid_relative_l2": 0.0009538552194724803,
+  "text_all_relative_l2": 0.04379303059492706,
+  "stages": [
+    {
+      "relative_l2": 0.07388961301146953,
+      "kl": 0.007328942410643469,
+      "top1": 1.0,
+      "agreements": 1,
+      "tokens": 1,
+      "latent_relative_l2": 0.004076134978388901,
+      "next_input_relative_l2": 0.004109671968349823
+    },
+    {
+      "relative_l2": 0.13793306436166203,
+      "kl": 0.08247154999426937,
+      "top1": 0.25,
+      "agreements": 1,
+      "tokens": 4,
+      "latent_relative_l2": 0.01011013673554129,
+      "next_input_relative_l2": 0.009833443023008407
+    },
+    {
+      "relative_l2": 0.17134260423290965,
+      "kl": 0.14880140408081108,
+      "top1": 0.6666666666666666,
+      "agreements": 6,
+      "tokens": 9,
+      "latent_relative_l2": 0.17353631033911446,
+      "next_input_relative_l2": 0.1688445482462883
+    },
+    {
+      "relative_l2": 0.26740891518920723,
+      "kl": 0.48370945938166804,
+      "top1": 0.5,
+      "agreements": 8,
+      "tokens": 16,
+      "latent_relative_l2": 0.2622377761325246,
+      "next_input_relative_l2": 0.23882478644416025
+    },
+    {
+      "relative_l2": 0.3884896958811823,
+      "kl": 0.9082099559268323,
+      "top1": 0.36,
+      "agreements": 9,
+      "tokens": 25,
+      "latent_relative_l2": 0.3361873683704028,
+      "next_input_relative_l2": 0.31805750318091885
+    },
+    {
+      "relative_l2": 0.5883710086794229,
+      "kl": 2.0594872012280954,
+      "top1": 0.16326530612244897,
+      "agreements": 8,
+      "tokens": 49,
+      "latent_relative_l2": 0.4442624530937213,
+      "next_input_relative_l2": 0.40654194417398937
+    },
+    {
+      "relative_l2": 0.7609440744209048,
+      "kl": 3.2999363373572828,
+      "top1": 0.06172839506172839,
+      "agreements": 5,
+      "tokens": 81,
+      "latent_relative_l2": 0.5339799997322279,
+      "next_input_relative_l2": 0.48842678919021754
+    },
+    {
+      "relative_l2": 0.871345849536432,
+      "kl": 3.921887879217411,
+      "top1": 0.04861111111111111,
+      "agreements": 7,
+      "tokens": 144,
+      "latent_relative_l2": 0.5861698231314212,
+      "next_input_relative_l2": 0.5580106373263839
+    },
+    {
+      "relative_l2": 0.9813083697601653,
+      "kl": 4.032501802795202,
+      "top1": 0.046875,
+      "agreements": 12,
+      "tokens": 256,
+      "latent_relative_l2": 0.6496968056274591,
+      "next_input_relative_l2": 0.6000957954792719
+    },
+    {
+      "relative_l2": 0.9626562628670854,
+      "kl": 4.1848397300044,
+      "top1": 0.036281179138321996,
+      "agreements": 16,
+      "tokens": 441,
+      "latent_relative_l2": 0.7080632400963711,
+      "next_input_relative_l2": 0.6518103643945284
+    },
+    {
+      "relative_l2": 0.9858466793475006,
+      "kl": 4.246753947730724,
+      "top1": 0.03429355281207133,
+      "agreements": 25,
+      "tokens": 729,
+      "latent_relative_l2": 0.763309235879183,
+      "next_input_relative_l2": 0.7055665488594235
+    },
+    {
+      "relative_l2": 1.0352751397233262,
+      "kl": 4.713079058841038,
+      "top1": 0.022376543209876542,
+      "agreements": 29,
+      "tokens": 1296,
+      "latent_relative_l2": 0.8432044680700378,
+      "next_input_relative_l2": 0.7859054686143172
+    },
+    {
+      "relative_l2": 1.1757726687371934,
+      "kl": 6.105047475006875,
+      "top1": 0.015190972222222222,
+      "agreements": 35,
+      "tokens": 2304,
+      "latent_relative_l2": 0.9431107876863214,
+      "next_input_relative_l2": 0.9431107876863214
+    },
+    {
+      "relative_l2": 1.3281418014581978,
+      "kl": 7.531999719034641,
+      "top1": 0.004638671875,
+      "agreements": 19,
+      "tokens": 4096
+    }
+  ],
+  "tokens": 9451,
+  "top1": 0.01915141254893662,
+  "worst_logit_relative_l2": 1.3281418014581978,
+  "diffusion_condition_relative_l2": 0.7909310232129837,
+  "diffusion_output_relative_l2": 0.4952364990295603,
+  "final_latent_relative_l2": 0.989507257808053,
+  "image_psnr_db": 14.260196896259938,
+  "decoder_only_psnr_db": 58.55100877781817,
+  "image_lpips_alex": 0.3726506531238556,
+  "decoder_only_lpips_alex": 0.00017191596271004528
+}

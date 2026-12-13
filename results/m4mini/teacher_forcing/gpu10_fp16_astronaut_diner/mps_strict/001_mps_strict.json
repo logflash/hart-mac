@@ -1,0 +1,146 @@
+{
+  "backend": "mps",
+  "strict": true,
+  "fastvar": false,
+  "prompt": "an astronaut sitting in a diner, eating fries, cinematic, analog film",
+  "seed": 1,
+  "reference": "samples/cuda-reference/gpu10_fp16_astronaut_diner",
+  "text_valid_relative_l2": 0.0010288710797550034,
+  "text_all_relative_l2": 0.03411217056676806,
+  "stages": [
+    {
+      "relative_l2": 0.0021746426108323644,
+      "kl": 7.080319834664004e-05,
+      "top1": 1.0,
+      "agreements": 1,
+      "tokens": 1,
+      "latent_relative_l2": 0.006938261251354001,
+      "next_input_relative_l2": 0.006958893214642657
+    },
+    {
+      "relative_l2": 0.0012900518654342392,
+      "kl": 1.4490912694615196e-05,
+      "top1": 1.0,
+      "agreements": 4,
+      "tokens": 4,
+      "latent_relative_l2": 0.00159619376129008,
+      "next_input_relative_l2": 0.0015446885434020892
+    },
+    {
+      "relative_l2": 0.0025710084552472696,
+      "kl": 5.099802711259715e-05,
+      "top1": 1.0,
+      "agreements": 9,
+      "tokens": 9,
+      "latent_relative_l2": 0.007722581929433999,
+      "next_input_relative_l2": 0.00729032144330853
+    },
+    {
+      "relative_l2": 0.003316452897986785,
+      "kl": 7.932775996633134e-05,
+      "top1": 1.0,
+      "agreements": 16,
+      "tokens": 16,
+      "latent_relative_l2": 0.007208163015325364,
+      "next_input_relative_l2": 0.006774500490740468
+    },
+    {
+      "relative_l2": 0.004845221585164449,
+      "kl": 0.00014289249438933894,
+      "top1": 1.0,
+      "agreements": 25,
+      "tokens": 25,
+      "latent_relative_l2": 0.007432582351818307,
+      "next_input_relative_l2": 0.006936683301406894
+    },
+    {
+      "relative_l2": 0.00684035376664547,
+      "kl": 0.0002270869409788238,
+      "top1": 0.9795918367346939,
+      "agreements": 48,
+      "tokens": 49,
+      "latent_relative_l2": 0.014286723857483974,
+      "next_input_relative_l2": 0.012745057439350421
+    },
+    {
+      "relative_l2": 0.010796044577289778,
+      "kl": 0.00047569516155788853,
+      "top1": 1.0,
+      "agreements": 81,
+      "tokens": 81,
+      "latent_relative_l2": 0.0688074669663985,
+      "next_input_relative_l2": 0.06572284858645752
+    },
+    {
+      "relative_l2": 0.014199809603139447,
+      "kl": 0.0006948744546383736,
+      "top1": 0.9583333333333334,
+      "agreements": 138,
+      "tokens": 144,
+      "latent_relative_l2": 0.01992998204137318,
+      "next_input_relative_l2": 0.017963252342854088
+    },
+    {
+      "relative_l2": 0.020126733199365306,
+      "kl": 0.0010718830263477693,
+      "top1": 0.96484375,
+      "agreements": 247,
+      "tokens": 256,
+      "latent_relative_l2": 0.03863624331220145,
+      "next_input_relative_l2": 0.032398850586436156
+    },
+    {
+      "relative_l2": 0.022272534136938176,
+      "kl": 0.0016288076912086274,
+      "top1": 0.9501133786848073,
+      "agreements": 419,
+      "tokens": 441,
+      "latent_relative_l2": 0.05233505912068283,
+      "next_input_relative_l2": 0.040531983003678974
+    },
+    {
+      "relative_l2": 0.027360735013751723,
+      "kl": 0.00267661734760014,
+      "top1": 0.9245541838134431,
+      "agreements": 674,
+      "tokens": 729,
+      "latent_relative_l2": 0.060235063320755615,
+      "next_input_relative_l2": 0.0471567797644332
+    },
+    {
+      "relative_l2": 0.02911726502579382,
+      "kl": 0.0033205308550063764,
+      "top1": 0.9282407407407407,
+      "agreements": 1203,
+      "tokens": 1296,
+      "latent_relative_l2": 0.09629162043301427,
+      "next_input_relative_l2": 0.07312305859156601
+    },
+    {
+      "relative_l2": 0.03038541482806826,
+      "kl": 0.004007893021006513,
+      "top1": 0.9275173611111112,
+      "agreements": 2137,
+      "tokens": 2304,
+      "latent_relative_l2": 0.12635587745827828,
+      "next_input_relative_l2": 0.12635587745827828
+    },
+    {
+      "relative_l2": 0.02491483594910514,
+      "kl": 0.0030240860895325216,
+      "top1": 0.935546875,
+      "agreements": 3832,
+      "tokens": 4096
+    }
+  ],
+  "tokens": 9451,
+  "top1": 0.9347159030790393,
+  "worst_logit_relative_l2": 0.03038541482806826,
+  "diffusion_condition_relative_l2": 0.005201981563022081,
+  "diffusion_output_relative_l2": 0.027634589276667267,
+  "final_latent_relative_l2": 0.0675938515999641,
+  "image_psnr_db": 43.79701249575209,
+  "decoder_only_psnr_db": 74.34189602042747,
+  "image_lpips_alex": 0.0016392547404393554,
+  "decoder_only_lpips_alex": 5.3157149523030967e-05
+}

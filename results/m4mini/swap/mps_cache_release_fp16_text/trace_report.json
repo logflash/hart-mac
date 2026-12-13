@@ -1,0 +1,169 @@
+{
+  "summary": {
+    "backend": "mps",
+    "fastvar": false,
+    "cfg_cutoff": 0,
+    "mps_trim_memory": true,
+    "mps_fp16_text": true,
+    "mlx_cache_limit_gb": 2.0,
+    "n": 3,
+    "warmup": 1,
+    "note": "",
+    "page_bytes": 16384,
+    "completed_images": 3,
+    "latencies_s": [
+      19.67708941688761,
+      19.919525541830808,
+      20.259320124983788
+    ],
+    "mean_latency_s": 19.95197836123407,
+    "sampled_footprint_peak_gb": 13.8231
+  },
+  "mean_per_image": {
+    "seconds": 19.952,
+    "sys_swapin_gb": 0.067,
+    "sys_swapout_gb": 0.094,
+    "sys_compressed_gb": 2.847,
+    "sys_decompressed_gb": 3.147,
+    "proc_cpu_s": 0.843
+  },
+  "stages": [
+    {
+      "stage": "setup",
+      "seconds": 0.064,
+      "sys_swapin_gb": 0.0,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.115,
+      "sys_decompressed_gb": 0.013,
+      "proc_cpu_s": 0.036,
+      "proc_footprint_gb_at_start": 13.805,
+      "mps_tensor_gb_at_start": 6.486,
+      "mps_driver_gb_at_start": 13.059
+    },
+    {
+      "stage": "text",
+      "seconds": 0.579,
+      "sys_swapin_gb": 0.004,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.0,
+      "sys_decompressed_gb": 1.398,
+      "proc_cpu_s": 0.194,
+      "proc_footprint_gb_at_start": 12.701,
+      "mps_tensor_gb_at_start": 6.486,
+      "mps_driver_gb_at_start": 7.682
+    },
+    {
+      "stage": "ar_1",
+      "seconds": 0.373,
+      "sys_swapin_gb": 0.005,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.0,
+      "sys_decompressed_gb": 0.723,
+      "proc_cpu_s": 0.121,
+      "proc_footprint_gb_at_start": 8.416,
+      "mps_tensor_gb_at_start": 6.522,
+      "mps_driver_gb_at_start": 7.687
+    },
+    {
+      "stage": "ar_2_to_27",
+      "seconds": 2.598,
+      "sys_swapin_gb": 0.004,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.0,
+      "sys_decompressed_gb": 0.187,
+      "proc_cpu_s": 0.155,
+      "proc_footprint_gb_at_start": 8.419,
+      "mps_tensor_gb_at_start": 6.71,
+      "mps_driver_gb_at_start": 7.686
+    },
+    {
+      "stage": "ar_36",
+      "seconds": 1.676,
+      "sys_swapin_gb": 0.011,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.0,
+      "sys_decompressed_gb": 0.015,
+      "proc_cpu_s": 0.014,
+      "proc_footprint_gb_at_start": 9.496,
+      "mps_tensor_gb_at_start": 7.16,
+      "mps_driver_gb_at_start": 8.76
+    },
+    {
+      "stage": "ar_48",
+      "seconds": 3.373,
+      "sys_swapin_gb": 0.012,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.0,
+      "sys_decompressed_gb": 0.023,
+      "proc_cpu_s": 0.073,
+      "proc_footprint_gb_at_start": 9.495,
+      "mps_tensor_gb_at_start": 7.588,
+      "mps_driver_gb_at_start": 8.76
+    },
+    {
+      "stage": "ar_64",
+      "seconds": 7.462,
+      "sys_swapin_gb": 0.003,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.633,
+      "sys_decompressed_gb": 0.05,
+      "proc_cpu_s": 0.092,
+      "proc_footprint_gb_at_start": 11.639,
+      "mps_tensor_gb_at_start": 8.321,
+      "mps_driver_gb_at_start": 10.908
+    },
+    {
+      "stage": "diffusion",
+      "seconds": 1.825,
+      "sys_swapin_gb": 0.004,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.768,
+      "sys_decompressed_gb": 0.135,
+      "proc_cpu_s": 0.044,
+      "proc_footprint_gb_at_start": 13.781,
+      "mps_tensor_gb_at_start": 9.609,
+      "mps_driver_gb_at_start": 13.052
+    },
+    {
+      "stage": "decode",
+      "seconds": 2.003,
+      "sys_swapin_gb": 0.023,
+      "sys_swapout_gb": 0.094,
+      "sys_compressed_gb": 1.332,
+      "sys_decompressed_gb": 0.602,
+      "proc_cpu_s": 0.114,
+      "proc_footprint_gb_at_start": 13.783,
+      "mps_tensor_gb_at_start": 6.69,
+      "mps_driver_gb_at_start": 13.055
+    }
+  ],
+  "per_image": [
+    {
+      "seconds": 19.6772,
+      "sys_swapin_gb": 0.005013504,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.47251456,
+      "sys_decompressed_gb": 1.79208192,
+      "proc_cpu_s": 0.6654,
+      "image": 1
+    },
+    {
+      "seconds": 19.919600000000003,
+      "sys_swapin_gb": 0.112459776,
+      "sys_swapout_gb": 0.281214976,
+      "sys_compressed_gb": 6.601310208,
+      "sys_decompressed_gb": 2.577580032,
+      "proc_cpu_s": 0.7785999999999991,
+      "image": 2
+    },
+    {
+      "seconds": 20.2594,
+      "sys_swapin_gb": 0.08224768,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 1.466712064,
+      "sys_decompressed_gb": 5.070995456,
+      "proc_cpu_s": 1.086000000000002,
+      "image": 3
+    }
+  ]
+}

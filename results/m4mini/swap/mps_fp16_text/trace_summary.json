@@ -1,0 +1,20 @@
+{
+  "backend": "mps",
+  "fastvar": false,
+  "cfg_cutoff": 0,
+  "mps_trim_memory": false,
+  "mps_fp16_text": true,
+  "mlx_cache_limit_gb": 2.0,
+  "n": 3,
+  "warmup": 1,
+  "note": "",
+  "page_bytes": 16384,
+  "completed_images": 3,
+  "latencies_s": [
+    21.09022512473166,
+    30.4326275838539,
+    36.29885599995032
+  ],
+  "mean_latency_s": 29.273902902845293,
+  "sampled_footprint_peak_gb": 15.0532
+}

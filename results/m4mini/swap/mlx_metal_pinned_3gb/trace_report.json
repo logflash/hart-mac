@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "backend": "mlx",
+    "fastvar": false,
+    "cfg_cutoff": 0,
+    "mps_trim_memory": false,
+    "mps_fp16_text": false,
+    "mlx_cache_limit_gb": 2.0,
+    "n": 3,
+    "warmup": 1,
+    "note": "held 3 GB",
+    "page_bytes": 16384,
+    "completed_images": 3,
+    "latencies_s": [
+      17.87009304203093,
+      17.976379749830812,
+      18.02639125008136
+    ],
+    "mean_latency_s": 17.95762134731437,
+    "sampled_footprint_peak_gb": 9.7065
+  },
+  "mean_per_image": {
+    "seconds": 17.958,
+    "sys_swapin_gb": 0.007,
+    "sys_swapout_gb": 0.0,
+    "sys_compressed_gb": 0.0,
+    "sys_decompressed_gb": 1.066,
+    "proc_cpu_s": 1.691
+  },
+  "stages": [
+    {
+      "stage": "image",
+      "seconds": 17.958,
+      "sys_swapin_gb": 0.007,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.0,
+      "sys_decompressed_gb": 1.066,
+      "proc_cpu_s": 1.691,
+      "proc_footprint_gb_at_start": 7.023,
+      "mlx_active_gb_at_start": 4.683,
+      "mlx_cache_gb_at_start": 1.846
+    }
+  ],
+  "per_image": [
+    {
+      "seconds": 17.870099999999997,
+      "sys_swapin_gb": 0.013221888,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.0,
+      "sys_decompressed_gb": 3.16997632,
+      "proc_cpu_s": 1.9314999999999998,
+      "image": 1
+    },
+    {
+      "seconds": 17.976400000000005,
+      "sys_swapin_gb": 0.003948544,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.0,
+      "sys_decompressed_gb": 0.012140544,
+      "proc_cpu_s": 1.565900000000001,
+      "image": 2
+    },
+    {
+      "seconds": 18.026399999999995,
+      "sys_swapin_gb": 0.003014656,
+      "sys_swapout_gb": 0.0,
+      "sys_compressed_gb": 0.0,
+      "sys_decompressed_gb": 0.014630912,
+      "proc_cpu_s": 1.5762000000000018,
+      "image": 3
+    }
+  ]
+}

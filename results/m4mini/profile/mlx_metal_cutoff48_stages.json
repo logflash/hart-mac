@@ -1,0 +1,28 @@
+{
+ "name": "c48",
+ "hart_module": "/Users/temp/hart-mac-t1/hart/mlx_inference.py",
+ "fastvar": false,
+ "cfg_cutoff": 48,
+ "stages_s": {
+  "text": 0.361,
+  "ar_1": 0.288,
+  "ar_2": 0.025,
+  "ar_3": 0.032,
+  "ar_4": 0.032,
+  "ar_5": 0.035,
+  "ar_7": 0.061,
+  "ar_9": 0.09,
+  "ar_12": 0.152,
+  "ar_16": 0.252,
+  "ar_21": 0.459,
+  "ar_27": 0.809,
+  "ar_36": 1.6,
+  "ar_48": 1.662,
+  "ar_64": 3.76,
+  "diffusion": 0.799,
+  "decode": 1.509
+ },
+ "stage_total_s": 11.927,
+ "mean_latency_s": 11.927,
+ "mlx_allocator_peak_gb": 8.041
+}
