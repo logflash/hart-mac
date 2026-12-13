@@ -285,9 +285,21 @@ class TorchBackend:
             from hart.fastvar import install_fastvar
 
             install_fastvar(self.model)
-        self.text = load_text_model(args.text_model_path, self.device)
+        if args.mps_fp16_text:
+            self.text = load_text_model(
+                args.text_model_path, self.device, torch_dtype=torch.float16
+            )
+        else:
+            self.text = load_text_model(args.text_model_path, self.device)
         self.tokenizer = AutoTokenizer.from_pretrained(args.text_model_path)
         self.args = args
+        self.trim_memory = args.mps_trim_memory
+        if self.trim_memory:
+            full_mask = self.model.attn_bias_for_masking
+            self.model.attn_bias_for_masking = full_mask[:, :, :1, :1].clone()
+            del full_mask
+            gc.collect()
+            torch.mps.empty_cache()
 
     def sync(self):
         if self.device.type == "mps":
@@ -299,6 +311,8 @@ class TorchBackend:
         torch = self.torch
         from hart.utils import encode_prompts, llm_system_prompt
 
+        if self.trim_memory:
+            torch.mps.empty_cache()
         torch.manual_seed(seed)
         np.random.seed(seed)
         autocast = (
@@ -460,6 +474,8 @@ def generate(args, records, run_dir):
         "cfg_cutoff": args.cfg_cutoff,
         "cfg_mode": args.cfg_mode,
         "diffusion_steps": args.diffusion_steps,
+        "mps_trim_memory": args.mps_trim_memory,
+        "mps_fp16_text": args.mps_fp16_text,
         "load_s": load_seconds,
         **summarize_latency(latencies),
         "raw_warm_latencies_s": latencies,
@@ -750,13 +766,33 @@ Examples:
         "--cfg-mode",
         choices=("drop", "delta"),
         default="drop",
-        help="MLX only: after the cutoff, use no guidance or reuse the last guidance delta.",
+        help=(
+            "MLX only: after the cutoff, use no guidance or reuse the last "
+            "guidance delta."
+        ),
     )
     parser.add_argument(
         "--diffusion-steps",
         type=int,
         default=0,
-        help="MLX only: sampling steps of the residual diffusion head (0 keeps the checkpoint's 8).",
+        help=(
+            "MLX only: sampling steps of the residual diffusion head "
+            "(0 keeps the checkpoint's 8)."
+        ),
+    )
+    parser.add_argument(
+        "--mps-trim-memory",
+        action="store_true",
+        help=(
+            "MPS only: release the allocator's cached buffers before every image "
+            "and drop the attention mask that only training uses. "
+            "Images are unchanged."
+        ),
+    )
+    parser.add_argument(
+        "--mps-fp16-text",
+        action="store_true",
+        help="MPS only: load the text encoder's weights in fp16 instead of fp32.",
     )
     parser.add_argument("--max-token-length", type=int, default=300)
     parser.add_argument(
@@ -772,6 +808,19 @@ Examples:
         parser.error("--warmup cannot be negative")
     if args.mlx_cache_limit_gb < 0:
         parser.error("--mlx-cache-limit-gb cannot be negative")
+    if args.diffusion_steps < 0:
+        parser.error("--diffusion-steps cannot be negative")
+    if args.cfg_mode == "delta" and args.cfg_cutoff == 0:
+        parser.error("--cfg-mode delta requires --cfg-cutoff")
+    if args.backend != "mlx":
+        if args.cfg_cutoff != 0:
+            parser.error("--cfg-cutoff requires --backend mlx")
+        if args.diffusion_steps != 0:
+            parser.error("--diffusion-steps requires --backend mlx")
+    if args.mps_trim_memory and args.backend != "mps":
+        parser.error("--mps-trim-memory requires --backend mps")
+    if args.mps_fp16_text and args.backend != "mps":
+        parser.error("--mps-fp16-text requires --backend mps")
     args.reference_dir = args.reference_dir or str(
         Path(args.mjhq_root) / "mjhq30k_imgs"
     )
@@ -818,6 +867,8 @@ def main():
                 "cfg_cutoff": args.cfg_cutoff,
                 "cfg_mode": args.cfg_mode,
                 "diffusion_steps": args.diffusion_steps,
+                "mps_trim_memory": args.mps_trim_memory,
+                "mps_fp16_text": args.mps_fp16_text,
                 "more_smooth": args.more_smooth,
                 "system_prompt": True,
                 "context_tokens": args.max_token_length,
