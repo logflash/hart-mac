@@ -245,56 +245,67 @@ GROUP_STATS = mx.fast.metal_kernel(
         out[2 * index + 1] = squares;
     """,
 )
-GROUP_APPLY = {
-    silu: mx.fast.metal_kernel(
-        name="group_apply_silu" if silu else "group_apply",
-        input_names=["x", "gain", "offset"],
-        output_names=["out"],
-        source="""
-            uint index = thread_position_in_grid.x;
-            uint channel = index % gain_shape[0];
-            float value = float(x[index]) * gain[channel] + offset[channel];
-        """
-        + (
-            "out[index] = T(value / (1.0f + metal::exp(-value)));"
-            if silu
-            else "out[index] = T(value);"
-        ),
-    )
-    for silu in (True, False)
-}
+GROUP_APPLY = mx.fast.metal_kernel(
+    name="group_apply",
+    input_names=["x", "gain", "offset"],
+    output_names=["out"],
+    source="""
+        uint index = thread_position_in_grid.x;
+        uint channel = index % gain_shape[0];
+        float value = float(x[index]) * gain[channel] + offset[channel];
+        out[index] = T(value);
+    """,
+)
+GROUP_APPLY_SILU = mx.fast.metal_kernel(
+    name="group_apply_silu",
+    input_names=["x", "gain", "offset"],
+    output_names=["out"],
+    source="""
+        uint index = thread_position_in_grid.x;
+        uint channel = index % gain_shape[0];
+        float value = float(x[index]) * gain[channel] + offset[channel];
+        out[index] = T(value / (1.0f + metal::exp(-value)));
+    """,
+)
 
 
 def group_norm(weights, prefix, x, silu=False):
     _, height, width, channels = x.shape
-    per_group = channels // 32
+    groups = 32
+    per_group = channels // groups
+    values_per_group = height * width * per_group
     weight = weights[prefix + ".weight"].astype(mx.float32)
     bias = weights[prefix + ".bias"].astype(mx.float32)
+    if silu:
+        apply_kernel = GROUP_APPLY_SILU
+    else:
+        apply_kernel = GROUP_APPLY
     outputs = []
     for image in x:
-        partial = GROUP_STATS(
+        row_sums = GROUP_STATS(
             inputs=[image],
             template=[("T", x.dtype)],
-            grid=(height * 32, 1, 1),
-            threadgroup=(32, 1, 1),
-            output_shapes=[(height, 32, 2)],
+            grid=(height * groups, 1, 1),
+            threadgroup=(groups, 1, 1),
+            output_shapes=[(height, groups, 2)],
             output_dtypes=[mx.float32],
         )[0]
-        moments = partial.sum(axis=0) / (height * width * per_group)
-        mean = moments[:, 0]
-        variance = moments[:, 1] - mx.square(mean)
-        gain = mx.repeat(mx.rsqrt(variance + 1e-6), per_group) * weight
+        group_sums = row_sums.sum(axis=0)
+        mean = group_sums[:, 0] / values_per_group
+        mean_of_squares = group_sums[:, 1] / values_per_group
+        variance = mx.maximum(mean_of_squares - mx.square(mean), 0)
+        inverse_std = mx.rsqrt(variance + 1e-6)
+        gain = mx.repeat(inverse_std, per_group) * weight
         offset = bias - mx.repeat(mean, per_group) * gain
-        outputs.append(
-            GROUP_APPLY[silu](
-                inputs=[image, gain, offset],
-                template=[("T", x.dtype)],
-                grid=(image.size, 1, 1),
-                threadgroup=(256, 1, 1),
-                output_shapes=[image.shape],
-                output_dtypes=[x.dtype],
-            )[0]
-        )
+        normalized = apply_kernel(
+            inputs=[image, gain, offset],
+            template=[("T", x.dtype)],
+            grid=(image.size, 1, 1),
+            threadgroup=(256, 1, 1),
+            output_shapes=[image.shape],
+            output_dtypes=[x.dtype],
+        )[0]
+        outputs.append(normalized)
     return mx.stack(outputs)
 
 
@@ -302,8 +313,10 @@ def decode(weights, latent):
     """Decode a channels-last 64×64 latent to 1024×1024 RGB pixels in [0, 1]."""
 
     def block(x, p):
-        h = conv(weights, p + ".conv1", group_norm(weights, p + ".norm1", x, True))
-        h = conv(weights, p + ".conv2", group_norm(weights, p + ".norm2", h, True))
+        normed = group_norm(weights, p + ".norm1", x, silu=True)
+        h = conv(weights, p + ".conv1", normed)
+        normed = group_norm(weights, p + ".norm2", h, silu=True)
+        h = conv(weights, p + ".conv2", normed)
         if p + ".nin_shortcut.weight" in weights:
             x = conv(weights, p + ".nin_shortcut", x)
         return x + h
@@ -335,7 +348,7 @@ def decode(weights, latent):
     x = conv(
         weights,
         prefix + "conv_out",
-        group_norm(weights, prefix + "norm_out", x, True),
+        group_norm(weights, prefix + "norm_out", x, silu=True),
     )
     return (mx.clip(x, -1, 1) + 1) * 0.5
 
@@ -402,10 +415,13 @@ class Pipeline:
             path.parent / "tokenizer/pytorch_model.bin",
             ("vae.decoder.", "vae.quantize.", "vae.post_quant_conv."),
         )
-        self.schedule = create_diffusion(
-            str(getattr(args, "diffusion_steps", 0) or cfg["num_sampling_steps"]),
-            noise_schedule="cosine",
-        )
+        diffusion_steps = getattr(args, "diffusion_steps", 0)
+        self.diffusion_steps = diffusion_steps
+        if diffusion_steps == 0:
+            sampling_steps = str(cfg["num_sampling_steps"])
+        else:
+            sampling_steps = str(diffusion_steps)
+        self.schedule = create_diffusion(sampling_steps, noise_schedule="cosine")
 
         # Cache the resize weights used to accumulate each grid and prepare the next one.
         self.up = [resize_matrix(n, 64, "bicubic") for n in self.scales[:-1]]
@@ -433,15 +449,26 @@ class Pipeline:
             }
         self.cfg_cutoff = getattr(args, "cfg_cutoff", 0)
         self.cfg_mode = getattr(args, "cfg_mode", "drop")
+        if self.cfg_cutoff != 0 and self.cfg_cutoff not in self.scales[1:]:
+            raise ValueError(
+                "cfg_cutoff must be 0 or a grid size after the first: "
+                + str(self.scales[1:])
+            )
         self.delta_resize = {}
-        if self.cfg_cutoff and self.cfg_mode == "delta":
-            source = self.scales[self.scales.index(self.cfg_cutoff) - 1]
-            self.delta_resize = {
-                size: resize_matrix(source, size, "bicubic")
-                for size in self.scales
-                if size >= self.cfg_cutoff
-            }
-        mx.eval(self.weights, self.vae, self.up, self.down, self.levels, self.delta_resize)
+        if self.cfg_cutoff != 0 and self.cfg_mode == "delta":
+            cutoff_stage = self.scales.index(self.cfg_cutoff)
+            source = self.scales[cutoff_stage - 1]
+            for size in self.scales:
+                if size >= self.cfg_cutoff:
+                    self.delta_resize[size] = resize_matrix(source, size, "bicubic")
+        mx.eval(
+            self.weights,
+            self.vae,
+            self.up,
+            self.down,
+            self.levels,
+            self.delta_resize,
+        )
 
     def diffuse(self, condition, guidance, replay=None, single=False):
         """Sample a 32-channel correction for each token in the final grid."""
@@ -533,14 +560,22 @@ class Pipeline:
                     + (1 - variance_fraction)
                     * schedule.posterior_log_variance_clipped[step].item()
                 )
-                step_noise = normal((2 * x.shape[0], *x.shape[1:]) if single else x.shape)
-                x = x + mx.exp(0.5 * log_variance) * step_noise[: x.shape[0]]
+                if single:
+                    both_branches_shape = (2 * x.shape[0], x.shape[1], x.shape[2])
+                    noise_for_both_branches = normal(both_branches_shape)
+                    step_noise = noise_for_both_branches[: x.shape[0]]
+                else:
+                    step_noise = normal(x.shape)
+                x = x + mx.exp(0.5 * log_variance) * step_noise
 
         # Keep the conditioned half and convert its residual to the visual codebook’s scale, as in DiffLoss.sample.
         residual = x * 0.6
         if replay is not None:
             replay.observe_diffusion(condition, guidance, residual)
-        return residual if single else mx.split(residual, 2, axis=0)[0]
+        if single:
+            return residual
+        conditional_residual, _ = mx.split(residual, 2, axis=0)
+        return conditional_residual
 
     def generate(self, prompts, args):
 
@@ -617,6 +652,11 @@ class Pipeline:
         return x + restore(transformed, cached[1], chosen)
 
     def _generate_latent(self, prompts, args, replay=None):
+        if replay is not None:
+            if self.cfg_cutoff != 0 or self.diffusion_steps != 0:
+                raise ValueError(
+                    "Teacher-forced replay needs cfg_cutoff 0 and diffusion_steps 0."
+                )
         mx.random.seed(args.seed)
         if replay is None:
             context, text_positions = self.text(prompts, args.use_llm_system_prompt)
@@ -653,15 +693,23 @@ class Pipeline:
         delta = None
         for stage, size in enumerate(self.scales):
             x = x + self.levels[stage]
-            if self.cfg_cutoff and size == self.cfg_cutoff:
-                x, text_positions = x[:batch], text_positions[:batch]
-                scale, shift = scale[:batch], shift[:batch]
-                kv_cache = {i: (k[:batch], v[:batch]) for i, (k, v) in kv_cache.items()}
-                if fastvar_cache:
-                    fastvar_cache = [
-                        tuple(out[:batch] for out in pair) for pair in fastvar_cache
-                    ]
-            single = bool(self.cfg_cutoff) and size >= self.cfg_cutoff
+            if self.cfg_cutoff != 0 and size == self.cfg_cutoff:
+                x = x[:batch]
+                text_positions = text_positions[:batch]
+                scale = scale[:batch]
+                shift = shift[:batch]
+                for block_index in kv_cache:
+                    keys, values = kv_cache[block_index]
+                    kv_cache[block_index] = (keys[:batch], values[:batch])
+                if fastvar_cache is not None:
+                    conditional_cache = []
+                    for pair in fastvar_cache:
+                        first_output, second_output = pair
+                        conditional_cache.append(
+                            (first_output[:batch], second_output[:batch])
+                        )
+                    fastvar_cache = conditional_cache
+            single = self.cfg_cutoff != 0 and size >= self.cfg_cutoff
             angles = stage_rotary_angles(stage, size, text_positions)
             pruned = self.fastvar and size in FASTVAR_RATIOS
             outputs = []
@@ -696,13 +744,16 @@ class Pipeline:
             if single:
                 logits = logits.astype(mx.float32)
                 if delta is not None:
-                    logits = logits + guidance * resize(
-                        delta, self.delta_resize[size]
-                    ).reshape(batch, -1, delta.shape[-1])
+                    resized_delta = resize(delta, self.delta_resize[size])
+                    resized_delta = resized_delta.reshape(batch, -1, delta.shape[-1])
+                    logits = logits + guidance * resized_delta
             else:
                 pos_logits, neg_logits = mx.split(logits.astype(mx.float32), 2, axis=0)
                 logits = (1 + guidance) * pos_logits - guidance * neg_logits
-                if self.delta_resize and self.scales[stage + 1] == self.cfg_cutoff:
+                next_is_cutoff = (
+                    stage < last_stage and self.scales[stage + 1] == self.cfg_cutoff
+                )
+                if self.cfg_mode == "delta" and next_is_cutoff:
                     delta = (pos_logits - neg_logits).reshape(batch, size, size, -1)
             top_k = 600 if stage < 7 else 300
             if replay is not None:
@@ -753,6 +804,9 @@ class Pipeline:
                 latent, next_grid = replay.transition(stage, latent, next_grid)
             next_grid = next_grid.reshape(batch, -1, 32)
             word = linear(weights, "word_embed", next_grid.astype(mx.float16))
-            x = word if single else mx.concatenate([word, word], axis=0)
+            if single:
+                x = word
+            else:
+                x = mx.concatenate([word, word], axis=0)
             mx.eval(x, latent, list(kv_cache.values()))
         return latent
